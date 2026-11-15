@@ -23,3 +23,4 @@ Il codice deve essere scritto bene e seguire le best practices: è un criterio d
 - Gestione esplicita degli errori (niente `except: pass`), con messaggi utili.
 - Commit piccoli e messaggi chiari.
 - Nel `.gitignore`: `.env`, `gare.db`, cache, e qualsiasi dato personale.
+- Aggiorna il README man mano: a ogni milestone che aggiunge un comando o un passo eseguibile, aggiorna la sezione d'uso/setup del README nello stesso commit. I dettagli di presentazione (panoramica, scelte, risultati) si rifiniscono alla milestone finale.
