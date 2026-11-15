@@ -1,0 +1,43 @@
+{
+  "cig": "8758704730",
+  "oggetto": "Servizio di pulizia, sanificazione, servizi integrati e servizi accessori di interesse per la Regione Siciliana ed enti di cui all’art.1 della legge n.10/2000, articolato in 12 lotti territoriali e funzionali",
+  "stazione_appaltante": "Ufficio Speciale Centrale Unica di Committenza per l'acquisizione di beni e servizi della Regione Siciliana",
+  "tipo_appalto": "servizi",
+  "cpv": "90910000-9",
+  "regione": "Sicilia",
+  "importo_base": 53757268.32,
+  "criterio_aggiudicazione": "offerta economicamente più vantaggiosa",
+  "scadenza_offerte": "2021-11-04",
+  "durata": "48 mesi oltre opzione di un ulteriore anno",
+  "requisiti": [
+    "fatturato complessivo globale d'impresa 2018-2020 non inferiore al valore annuale del lotto",
+    "fatturato specifico per servizi analoghi 2018-2020 non inferiore al 50% del valore annuale del lotto",
+    "possesso certificazione UNI EN ISO 9001:2015 valida",
+    "possesso certificazione UNI EN ISO 45001:2018 valida",
+    "iscrizione Registro Imprese o equivalente UE",
+    "assenza cause di esclusione art.80 D.Lgs. 50/2016",
+    "rispetto obblighi ambientali, sociali e di lavoro",
+    "applicazione contratti collettivi di lavoro di settore"
+  ],
+  "documenti_richiesti": [
+    "domanda di partecipazione",
+    "dichiarazione fatturato economico-finanziario",
+    "dichiarazione fatturato tecnico-professionale",
+    "PASSOE ANAC",
+    "cauzione provvisoria",
+    "ricevuta pagamento contributo ANAC",
+    "DGUE",
+    "certificazioni ISO 9001 e 45001",
+    "attestazione sopralluogo o dichiarazione sostitutiva",
+    "schema di convenzione firmato",
+    "dichiarazione patto di integrità",
+    "dichiarazione accettazione protocolli legalità",
+    "dichiarazione antimafia",
+    "offerta tecnica dettagliata",
+    "schede tecniche e di sicurezza prodotti e attrezzature",
+    "lista detergenti e prodotti conformi CAM",
+    "lista prodotti disinfettanti autorizzati",
+    "offerta economica firmata digitalmente"
+  ],
+  "cpv_divisione": "90"
+}

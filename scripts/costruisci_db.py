@@ -30,6 +30,13 @@ TENTATIVI_DOWNLOAD = 30
 BLOCCO_DOWNLOAD = 1024 * 1024
 RIGHE_CAMPIONE = 500
 MAX_PER_GRUPPO_CAMPIONE = 5
+# Coppie (divisione CPV, regione) delle gare di prova: nel campione con più righe,
+# così il confronto con lo storico funziona anche offline.
+COPPIE_GARANTITE = [
+    ("42", "Piemonte"), ("90", "Campania"), ("90", "Toscana"),
+    ("90", "Sicilia"), ("90", "Emilia-Romagna"), ("90", "Lombardia"),
+]
+MAX_PER_COPPIA_GARANTITA = 40
 
 # Solo le colonne grezze necessarie: quelle personali (rup, aggiudicatario, cf_aggiudicatario) restano fuori.
 COLONNE_GREZZE = [
@@ -259,23 +266,30 @@ def scrivi_db(gare: Iterable[dict[str, object]], percorso: Path) -> int:
     return righe
 
 
+def distribuite(gruppo: list[dict[str, str]], quante: int) -> list[dict[str, str]]:
+    """Fino a `quante` righe prese a intervalli regolari: scelta deterministica che copre tutto il gruppo."""
+    passo = max(len(gruppo) // quante, 1)
+    return gruppo[::passo][:quante]
+
+
 def scegli_campione(righe: dict[str, dict[str, str]]) -> list[dict[str, str]]:
-    """Fino a MAX_PER_GRUPPO_CAMPIONE righe per coppia (divisione CPV, regione), partendo dai
-    gruppi più numerosi, fino a RIGHE_CAMPIONE righe. Dentro ogni gruppo le righe sono prese a
-    intervalli regolari nell'ordine per CIG, così la scelta è deterministica e copre tutto il gruppo."""
+    """Le COPPIE_GARANTITE con fino a MAX_PER_COPPIA_GARANTITA righe ciascuna, più la varietà:
+    fino a MAX_PER_GRUPPO_CAMPIONE righe per ogni altra coppia (divisione CPV, regione), partendo
+    dai gruppi più numerosi, fino a RIGHE_CAMPIONE righe. Le righe sono in ordine di CIG."""
     gruppi: dict[tuple, list[dict[str, str]]] = defaultdict(list)
     for cig in sorted(righe):
         gara = trasforma(righe[cig])
         if gara["cpv_divisione"] and gara["regione"]:
             gruppi[(gara["cpv_divisione"], gara["regione"])].append(righe[cig])
-    campione: list[dict[str, str]] = []
+    garantite = [r for chiave in COPPIE_GARANTITE for r in distribuite(gruppi.get(chiave, []), MAX_PER_COPPIA_GARANTITA)]
+    varieta: list[dict[str, str]] = []
     for chiave in sorted(gruppi, key=lambda k: (-len(gruppi[k]), k)):
-        gruppo = gruppi[chiave]
-        passo = max(len(gruppo) // MAX_PER_GRUPPO_CAMPIONE, 1)
-        campione.extend(gruppo[::passo][:MAX_PER_GRUPPO_CAMPIONE])
-        if len(campione) >= RIGHE_CAMPIONE:
+        if chiave in COPPIE_GARANTITE:
+            continue
+        varieta.extend(distribuite(gruppi[chiave], MAX_PER_GRUPPO_CAMPIONE))
+        if len(varieta) >= RIGHE_CAMPIONE:
             break
-    return campione[:RIGHE_CAMPIONE]
+    return garantite + varieta[:RIGHE_CAMPIONE]
 
 
 def scrivi_campione(righe: list[dict[str, str]], percorso: Path) -> None:

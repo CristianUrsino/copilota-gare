@@ -1,0 +1,36 @@
+{
+  "cig": null,
+  "oggetto": "Convenzione quadro per l’affidamento del servizio di pulizie e prestazioni accessorie degli immobili e delle aree delle Amministrazioni situate nel territorio della Regione Toscana suddiviso in 6 lotti",
+  "stazione_appaltante": "Città Metropolitana di Firenze",
+  "tipo_appalto": "servizi",
+  "cpv": "90900000-6",
+  "regione": "Toscana",
+  "importo_base": 165000000.0,
+  "criterio_aggiudicazione": "offerta economicamente più vantaggiosa",
+  "scadenza_offerte": "2025-10-06",
+  "durata": "72 mesi",
+  "requisiti": [
+    "Iscrizione registro Camera di Commercio o registro artigianato coerente con attività",
+    "Fatturato globale minimo 1 milione euro negli ultimi 3 anni",
+    "Esecuzione almeno due servizi analoghi di almeno 500.000 euro ciascuno negli ultimi 10 anni",
+    "Applicazione CCNL settore pulizie o equivalente tutela",
+    "Garanzia provvisoria pari all'1% dell'importo del lotto",
+    "Impegno a garantire salario minimo orario di 9 euro",
+    "Divieto di avvalimento",
+    "Subappalto massimo 50% del contratto attuativo"
+  ],
+  "documenti_richiesti": [
+    "Domanda di partecipazione firmata digitalmente",
+    "DGUE compilato e firmato digitalmente",
+    "Atto di costituzione RTI/Consorzio/GEIE se costituiti",
+    "Dichiarazioni aggiuntive modello A.1.ter firmato digitalmente",
+    "Offerta tecnica firmata digitalmente",
+    "Dichiarazione segreti tecnici/commerciali",
+    "Offerta economica firmata digitalmente",
+    "Garanzia provvisoria",
+    "Ricevuta pagamento contributo ANAC",
+    "Ricevuta pagamento imposta di bollo",
+    "Patto di integrità firmato digitalmente"
+  ],
+  "cpv_divisione": "90"
+}

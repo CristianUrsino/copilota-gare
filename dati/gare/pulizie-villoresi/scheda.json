@@ -1,0 +1,31 @@
+{
+  "cig": "B18A2C439A",
+  "oggetto": "Affidamento del servizio di pulizia delle sedi del Consorzio di bonifica Est Ticino Villoresi per 24 mesi, con opzione di rinnovo per ulteriori 24 mesi",
+  "stazione_appaltante": "Consorzio di Bonifica Est Ticino Villoresi",
+  "tipo_appalto": "servizi",
+  "cpv": "90919200-4",
+  "regione": "Lombardia",
+  "importo_base": 248426.82,
+  "criterio_aggiudicazione": "offerta economicamente più vantaggiosa",
+  "scadenza_offerte": "2024-06-20",
+  "durata": "24 mesi con opzione di rinnovo per ulteriori 24 mesi",
+  "requisiti": [
+    "Iscrizione al Registro delle Imprese o Albo provinciale delle Imprese artigiane con fascia di classificazione minima lotto 1: c, lotto 2: a, lotto 3: b, lotto 4: b",
+    "Polizza assicurativa responsabilità civile con massimale annuo minimo €500000",
+    "Esecuzione negli ultimi 3 anni di almeno 2 servizi analoghi per importo almeno pari alla base d'asta del lotto",
+    "Possesso requisiti cumulativi in caso di partecipazione in forma aggregata, con capogruppo mandataria con requisiti maggioritari"
+  ],
+  "documenti_richiesti": [
+    "Modello E-DGUE firmato digitalmente",
+    "Dichiarazione di accettazione termini e condizioni e validità offerta",
+    "Documenti di costituzione raggruppamenti o consorzi se partecipazione aggregata",
+    "Documentazione avvalimento se utilizzato",
+    "Garanzia provvisoria pari al 2% del valore complessivo della procedura per lotto",
+    "Impegni operatore economico ai sensi art. 102 d.lgs. 36/2023",
+    "Certificazioni di qualità se possedute",
+    "Ricevuta versamento contributo ANAC",
+    "Patto di integrità accettato",
+    "Documento d’offerta firmato digitalmente"
+  ],
+  "cpv_divisione": "90"
+}

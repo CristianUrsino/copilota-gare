@@ -1,0 +1,35 @@
+{
+  "cig": "A002A3CB28",
+  "oggetto": "Servizio di manutenzione programmata, pulizia, sanificazione, disinfestazione e raccolta differenziata dei rifiuti presso il Complesso Vanvitelliano - Reggia di Caserta",
+  "stazione_appaltante": "Reggia di Caserta",
+  "tipo_appalto": "servizi",
+  "cpv": "90910000-9",
+  "regione": "Campania",
+  "importo_base": 2940605.78,
+  "criterio_aggiudicazione": "offerta economicamente più vantaggiosa",
+  "scadenza_offerte": "2023-10-02",
+  "durata": "3 anni",
+  "requisiti": [
+    "Iscrizione Registro Imprese fascia F o Albo Imprese Artigiane",
+    "Fatturato minimo annuo 1.250.000 euro nel triennio 2020-2022",
+    "Certificazione UNI EN ISO 9001:2015",
+    "Certificazione SA 8000 responsabilità sociale",
+    "Certificazione UNI EN ISO 14001:2015 conformità ambientale",
+    "Certificazione ISO 45001:2018 sicurezza sul lavoro",
+    "Certificazione ISO/IEC 27001:2013 sicurezza delle informazioni",
+    "Elenco attrezzature tecniche e materiali conformi ai CAM"
+  ],
+  "documenti_richiesti": [
+    "Domanda di partecipazione",
+    "Garanzia provvisoria 2% importo base",
+    "Attestato di sopralluogo",
+    "Relazione tecnica",
+    "Elenco prodotti e quantità conformi CAM",
+    "Elenco macchinari e attrezzature conformi CAM",
+    "Offerta economica",
+    "Certificazioni di qualità e conformità",
+    "Dichiarazioni antimafia e requisiti di ordine generale",
+    "Documentazione amministrativa completa"
+  ],
+  "cpv_divisione": "90"
+}

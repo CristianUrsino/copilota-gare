@@ -1,0 +1,29 @@
+{
+  "cig": "8774497FF9",
+  "oggetto": "Servizio di pulizia e servizio a chiamata per la sanificazione anti Covid-19 presso le sedi della Regione Emilia-Romagna",
+  "stazione_appaltante": "Sport e Salute S.p.A.",
+  "tipo_appalto": "servizi",
+  "cpv": null,
+  "regione": "Emilia-Romagna",
+  "importo_base": 192533.11,
+  "criterio_aggiudicazione": null,
+  "scadenza_offerte": null,
+  "durata": null,
+  "requisiti": [
+    "idoneità tecnico-professionale",
+    "rispetto norme sicurezza D.Lgs. 81/08",
+    "formazione personale minimo 32 ore",
+    "uso prodotti conformi Decreto Ministero Ambiente 29/01/2021",
+    "personale con rapporto di lavoro subordinato",
+    "rispetto contratti collettivi nazionali e territoriali"
+  ],
+  "documenti_richiesti": [
+    "elenco dipendenti addetti con generalità e qualifiche",
+    "schede di sicurezza prodotti chimici",
+    "programma di formazione personale",
+    "documentazione idoneità tecnico-professionale",
+    "elenco prodotti detergenti con etichetta Ecolabel",
+    "registro firme personale giornaliero"
+  ],
+  "cpv_divisione": null
+}

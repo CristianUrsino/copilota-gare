@@ -6,3 +6,4 @@ pypdf
 python-docx
 beautifulsoup4
 markdown-it-py
+pydantic

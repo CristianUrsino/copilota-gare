@@ -1,0 +1,30 @@
+{
+  "cig": "BB868288CC",
+  "oggetto": "Affidamento del servizio noleggio di erogatori di acqua a rete idrica e del relativo servizio di manutenzione e sanificazione, da destinare al Palazzo della Regione Piemonte",
+  "stazione_appaltante": "Regione Piemonte",
+  "tipo_appalto": "servizi",
+  "cpv": "42933000-5",
+  "regione": "Piemonte",
+  "importo_base": 188280.0,
+  "criterio_aggiudicazione": "offerta economicamente più vantaggiosa",
+  "scadenza_offerte": "2026-06-28",
+  "durata": "48 mesi",
+  "requisiti": [
+    "Iscrizione Registro Imprese o Albo Imprese Artigiane",
+    "Fatturato globale negli ultimi 3 anni non inferiore al valore dell’affidamento",
+    "Esecuzione negli ultimi 10 anni di servizi analoghi con almeno 10 erogatori"
+  ],
+  "documenti_richiesti": [
+    "Documento di gara unico europeo (DGUE)",
+    "Pagamento contributo ANAC",
+    "Informativa privacy",
+    "Modello tracciabilità flussi finanziari",
+    "Patto di integrità",
+    "Documento Unico di Valutazione dei Rischi Interferenti (DUVRI)",
+    "Offerta tecnica",
+    "Offerta economica",
+    "Eventuale procura",
+    "Contratto di avvalimento se presente"
+  ],
+  "cpv_divisione": "42"
+}
