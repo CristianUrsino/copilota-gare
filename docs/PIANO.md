@@ -88,7 +88,7 @@ Il Modulo 5 non è ancora stato studiato: le voci relative sono provvisorie e si
 | Fonte | Contenuto | Come si prende | Dove finisce |
 |---|---|---|---|
 | ANAC open data (OCDS) e MIT banca dati SCP (bandi, esiti) | storico gare: oggetto, settore, CPV, regione, importi, ribasso | script di download e filtro | SQLite `gare.db` (`query_db`) |
-| Portali delle stazioni appaltanti | 5-8 gare di prova (bando, disciplinare, capitolato) | a mano, una cartella per gara: `dati/gare/<CIG>/` | cartelle + Chroma |
+| Portali delle stazioni appaltanti | 5-8 gare di prova (bando, disciplinare, capitolato) | a mano, una cartella per gara: `dati/gare/<CIG o nome>/` | cartelle + Chroma |
 | Bandi dell'utente | gara da analizzare | upload dall'app | cartella della gara + Chroma |
 | Codice dei contratti (D.Lgs. 36/2023) | testo normativo | a mano, una volta | Chroma |
 | Profilo azienda | azienda finta: fatturato, certificazioni, settori | scritto a mano | file letto dall'assistente |
@@ -106,7 +106,7 @@ Licenza dei dati MIT: CC-BY 4.0, da citare nel README.
 5. **Estrazione a due livelli.** Campi affidabili in modo rigido (CIG, stazione appaltante, CPV, regione, importo base, scadenza, criterio); requisiti come lista best-effort.
 6. **Codice dei contratti spezzato per articolo**, con il numero dell'articolo nei metadati, perché le citazioni siano precise.
 7. **SQL del modello in sola lettura**: connessione read-only, solo `SELECT`, numero di righe limitato.
-8. **Nessun dato personale nel campione** su GitHub: niente nomi né codici fiscali di aggiudicatari e RUP.
+8. **Dati personali.** Dal dataset strutturato dello storico si escludono le colonne con nomi e codici fiscali di aggiudicatari e RUP: è un dato aggregato e massivo. I documenti pubblici delle gare (bandi, disciplinari, capitolati) si tengono invece come pubblicati, anche se citano il RUP per nome: sono atti pubblici ufficiali e il RUP vi compare in veste istituzionale.
 9. **Test minimi già alle milestone 4 e 7**, non solo alla 9.
 10. **BM25 e re-ranking si aggiungono uno alla volta**, misurando sulla griglia, e si tengono solo se migliorano.
 11. **Le medie dello storico sono indicative**: gli esiti coprono solo una parte delle gare, e va detto nelle risposte e nel README.

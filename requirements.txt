@@ -1,0 +1,8 @@
+python-dotenv
+openai
+numpy
+chromadb==1.5.9
+pypdf
+python-docx
+beautifulsoup4
+markdown-it-py
