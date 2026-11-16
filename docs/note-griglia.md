@@ -24,7 +24,7 @@ Emersi dalla griglia dopo le correzioni (commit 3166bfd); risultati in `docs/gri
 - Il controllo del retrieval in `valuta.py` conta solo i chunk restituiti da `cerca_documenti`: se l'agente legge lo stesso documento con `leggi_file` risulta un falso negativo (es. **sicilia-certificazioni**, che legge il disciplinare con `leggi_file` e risponde bene) → sistemato in `valuta.py` (milestone 10, passo 0): conta anche la lettura dello stesso documento con i tool sui file.
 - L'agente aggiunge il nome della gara alla query di `cerca_documenti` anche con `--gara`, dove il filtro è già fisso, e questo peggiora il recupero → milestone 10/13.
 - Scheda decisione, **pulizie-sportesalute-er**: gli obblighi di esecuzione del capitolato vengono segnati come requisiti obbligatori (anche con gpt-4.1). Non cambia il verdetto perché sono tutti "da verificare" → specialista normativo / critico, milestone 13.
-- **villoresi-non-nei-documenti**: la risposta giusta "non è stato trovato" non passa il controllo, perché non è tra le formule di "non trovato" della griglia (falso negativo del controllo sulla risposta, non della ricerca) → da aggiungere alla griglia.
+- **villoresi-non-nei-documenti**: la risposta giusta "non è stato trovato" non passa il controllo, perché non è tra le formule di "non trovato" della griglia (falso negativo del controllo sulla risposta, non della ricerca) → sistemato: `valuta.py` riconosce le formule di "non trovato" per famiglia. Baseline della milestone 10 ricalcolata sulle stesse risposte: risposta 9,0/16.
 
 ## Milestone 10: prove sulla ricerca
 

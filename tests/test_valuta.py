@@ -1,6 +1,7 @@
 """Test di scripts/valuta.py sul percorso d'errore, con un Runner finto (nessuna chiamata a OpenAI)."""
 import asyncio
 
+import pytest
 from agents import MaxTurnsExceeded
 from agents.tool_context import ToolContext
 
@@ -45,6 +46,40 @@ def test_retrieval_un_altro_documento_o_un_allegato_non_vale() -> None:
 
 def test_retrieval_lo_stesso_nome_file_di_un_altra_gara_non_vale() -> None:
     assert valuta.controlla_retrieval(SICILIA, [], [], ["disciplinare.pdf"], "pulizie-villoresi") is False
+
+
+DOMANDA_NON_TROVATO = {"fatti_attesi": [valuta.NON_TROVATO], "fatti_vietati": []}
+
+
+@pytest.mark.parametrize("risposta", [
+    "Nei documenti della gara non è stato trovato alcun dato sull'aggiudicatario.",
+    "Il ribasso non risulta dai documenti indicizzati.",
+    "Il nome del vincitore non è indicato nel disciplinare.",
+    "L'esito non è riportato nei documenti.",
+    "Nel bando l'aggiudicatario non compare.",
+    "Le informazioni sull'aggiudicazione non sono presenti.",
+    "Non ho trovato informazioni sull’esito della gara.",  # apostrofo tipografico
+    "Nessuna informazione sull'aggiudicazione nei documenti.",
+])
+def test_formule_di_non_trovato(risposta: str) -> None:
+    esito, mancanti, _ = valuta.controlla_risposta(risposta, DOMANDA_NON_TROVATO, non_trovato=[])
+    assert esito is True and mancanti == []
+
+
+@pytest.mark.parametrize("risposta", [
+    "La gara è stata aggiudicata a Pulizie Rapide S.r.l. con un ribasso del 12,5%.",
+    "La scadenza per le offerte è il 20/06/2024 alle ore 12:00 (disciplinare.pdf).",
+    "Il servizio non solo comprende la pulizia, ma anche la sanificazione.",
+])
+def test_una_risposta_con_il_dato_non_e_non_trovato(risposta: str) -> None:
+    esito, mancanti, _ = valuta.controlla_risposta(risposta, DOMANDA_NON_TROVATO, non_trovato=[])
+    assert esito is False and mancanti == ["non trovato"]
+
+
+def test_le_frasi_della_griglia_valgono_ancora() -> None:
+    esito, _, _ = valuta.controlla_risposta("Il disciplinare tace sul punto.", DOMANDA_NON_TROVATO,
+                                            non_trovato=["tace sul punto"])
+    assert esito is True
 
 
 def test_esecuzione_in_errore_conserva_la_traccia(monkeypatch) -> None:

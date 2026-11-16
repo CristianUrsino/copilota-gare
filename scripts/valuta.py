@@ -16,6 +16,7 @@ come media. Il report va in docs/griglia-risultati.md.
 import argparse
 import json
 import os
+import re
 import sqlite3
 import sys
 from contextlib import closing
@@ -73,6 +74,25 @@ def normalizza(testo: str) -> str:
     return testo.lower().replace("’", "'").replace(" ", " ")
 
 
+# Le formule di "non trovato" per famiglia (oltre alle frasi "non_trovato" della griglia):
+# "non è (stato) trovato/indicato/riportato/presente...", "non risulta/compare/contiene...",
+# "non ho trovato", "nessun dato/riferimento...". Si confrontano sul testo normalizzato.
+FORMULE_NON_TROVATO = re.compile(
+    r"\bnon (?:è|e'|sono) (?:stat[oaie] )?"
+    r"(?:trovat|indicat|riportat|present|specificat|menzionat|citat|previst|disponibil|richiest|reperibil|possibil)"
+    r"|\bnon (?:risult|compar|contien|conteng|riport|indic|menzion|cit|prevede|preved|specific|richied)\w*"
+    r"|\bnon (?:ho|abbiamo) (?:trovato|individuato|reperito)|\bnon trovo\b|\bnon dispongo\b"
+    r"|\bnon c'è\b|\bnon ci sono\b"
+    r"|\bnessun[ao]? (?:dato|informazion|riferiment|indicazion|requisit|menzion|traccia)"
+)
+
+
+def dice_non_trovato(testo: str, non_trovato: list[str]) -> bool:
+    """True se la risposta (già normalizzata) dice che l'informazione non c'è: una formula delle
+    famiglie in FORMULE_NON_TROVATO o una delle frasi della griglia."""
+    return bool(FORMULE_NON_TROVATO.search(testo)) or any(normalizza(f) in testo for f in non_trovato)
+
+
 def alternative(fatto: str | list[str], non_trovato: list[str]) -> list[str]:
     if fatto == NON_TROVATO:
         return non_trovato
@@ -121,10 +141,14 @@ def controlla_risposta(risposta: str, domanda: dict, non_trovato: list[str]) -> 
     if not domanda["fatti_attesi"] and not domanda["fatti_vietati"]:
         return None, [], []
     testo = normalizza(risposta)
+    def presente(fatto: str | list[str]) -> bool:
+        if fatto == NON_TROVATO:
+            return dice_non_trovato(testo, non_trovato)
+        return any(normalizza(a) in testo for a in alternative(fatto, non_trovato))
+
     mancanti = [
         "non trovato" if fatto == NON_TROVATO else " / ".join(alternative(fatto, non_trovato))
-        for fatto in domanda["fatti_attesi"]
-        if not any(normalizza(a) in testo for a in alternative(fatto, non_trovato))
+        for fatto in domanda["fatti_attesi"] if not presente(fatto)
     ]
     vietati = [fatto for fatto in domanda["fatti_vietati"] if normalizza(fatto) in testo]
     return not mancanti and not vietati, mancanti, vietati
