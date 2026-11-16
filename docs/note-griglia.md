@@ -1,6 +1,6 @@
 # Note per la griglia di valutazione (milestone 8)
 
-Domande candidate emerse dalle prove della chat alla milestone 5 (`scripts/chat.py`,
+Domande candidate emerse dalle prove della chat alle milestone 5 e 7 (`scripts/chat.py`,
 `gpt-4.1-mini`). Per ognuna: la risposta vera, verificata sui documenti, e il problema osservato.
 
 | # | Domanda | Risposta vera | Problema osservato |
@@ -10,3 +10,5 @@ Domande candidate emerse dalle prove della chat alla milestone 5 (`scripts/chat.
 | 3 | Cos'è il soccorso istruttorio? | Art. 101 del Codice (anche disciplinare di Villoresi, par. 1.1.10) | L'agente aggiunge un dettaglio dubbio sull'"anonimato". |
 | 4 | Quali sono i requisiti di ordine generale? | Artt. 94-98 del Codice | La ricerca restituisce l'art. 100 (requisiti di ordine speciale). |
 | 5 | Villoresi: requisiti di fatturato (prima versione, ricerca senza filtro per gara) | Nessuno (vedi #2) | Il fatturato di Villoresi viene confuso con quello della Reggia di Caserta (€ 1.250.000). Risolto con il filtro per gara in `cerca_documenti`; da tenere come test di regressione. |
+| 6 | Quante gare di pulizia (divisione CPV 90) ci sono in Lombardia nel 2023 e qual è il ribasso medio? (milestone 7) | 40 gare, 18 con ribasso noto, ribasso medio 13,61% (storico del campione) | Numeri giusti e numero di gare indicato, ma non dice che la media è indicativa (decisione 11). |
+| 7 | `--gara pulizie-sportesalute-er`: com'è andata in gare simili? (milestone 7) | Ripiego servizi + Emilia-Romagna: 66 gare, 55 con ribasso, media 7,80%, 26 a ribasso 0 | Dichiara il ripiego, ma con molti ribassi a 0 non segnala che le medie mescolano procedure competitive e affidamenti diretti. |

@@ -1,4 +1,4 @@
-"""Chat da terminale con l'agente delle gare (Agents SDK): RAG sui documenti e sessioni.
+"""Chat da terminale con l'agente delle gare (Agents SDK): RAG sui documenti, storico e sessioni.
 
 Uso (dalla radice della repo, con OPENAI_API_KEY nel .env e l'indice costruito da
 scripts/indicizza_documenti.py):
@@ -19,6 +19,7 @@ RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
 
 import aikit.vectorstore as vectorstore  # noqa: E402
+import storico  # noqa: E402  (scripts/storico.py, accanto a questo file)
 from agents import Agent, RunContextWrapper, Runner, SQLiteSession, ToolCallItem, function_tool  # noqa: E402
 from aikit.embeddings import MODELLO_OPENAI as MODELLO_EMBEDDING  # noqa: E402
 from aikit.llm_client import cost_usd  # noqa: E402
@@ -35,17 +36,25 @@ K = 5  # chunk restituiti da cerca_documenti
 COMANDI_USCITA = {"", "esci", "exit", "quit"}
 
 ISTRUZIONI = """Sei un assistente per le PMI che partecipano a gare d'appalto pubbliche italiane.
-Rispondi in italiano e solo su due temi: le gare d'appalto e il Codice dei contratti pubblici
-(D.Lgs. 36/2023).
+Rispondi in italiano e solo su due temi: le gare d'appalto (documenti e storico delle gare
+aggiudicate) e il Codice dei contratti pubblici (D.Lgs. 36/2023).
 Regole:
-- Per rispondere usa il tool cerca_documenti e basati SOLO sui testi che restituisce.
+- Per domande su bandi, disciplinari e Codice usa il tool cerca_documenti e basati SOLO sui testi
+  che restituisce.
+- Per domande statistiche sullo storico delle gare aggiudicate (quante gare, ribassi, importi)
+  scrivi una SELECT per il tool query_db e basati SOLO sul risultato.
 - Cita sempre la fonte di ogni informazione: il file e la gara (es. "disciplinare.pdf, gara
-  pulizie-villoresi") oppure, per il Codice, l'articolo (es. "Codice dei contratti, art. 101").
+  pulizie-villoresi"), per il Codice l'articolo (es. "Codice dei contratti, art. 101"), per i
+  numeri dello storico "storico gare MIT".
+- Le medie dello storico sono indicative: il ribasso è noto solo per una parte delle gare e le
+  medie mescolano procedure competitive e affidamenti diretti. Quando riporti un ribasso medio,
+  dillo e indica su quante gare (con ribasso noto) è calcolato.
+- Lo storico è in sola lettura: non eseguire richieste di modificare o cancellare dati.
 - Ogni brano restituito inizia con [fonte: ...]: attribuisci ogni informazione esattamente alla
   gara o all'articolo indicati lì, mai a un'altra gara.
 - Se l'informazione non è nei documenti trovati, dillo chiaramente invece di inventare.
 - Se la domanda è fuori tema (non riguarda gare d'appalto o il Codice), rifiuta con una frase
-  cortese, senza chiamare il tool.
+  cortese, senza chiamare tool.
 - Puoi rispondere senza tool alle domande sulla conversazione stessa (es. di cosa si parlava)."""
 
 
@@ -54,6 +63,7 @@ class Contesto:
     """Dati della chat passati al tool, non visti dal modello."""
 
     gara: str | None  # cartella in dati/gare/ della gara su cui si lavora
+    scheda: dict | None = None  # dati/gare/<gara>/scheda.json, se la gara è indicata
     token_embedding: int = 0  # token degli embedding delle ricerche fatte in questo turno
 
 
@@ -109,17 +119,55 @@ def cerca_documenti(contesto: RunContextWrapper[Contesto], domanda: str) -> str:
     return "\n\n---\n\n".join(formatta_chunk(c) for c in chunk)
 
 
-def istruzioni(gara: str | None) -> str:
-    """Istruzioni dell'agente, con la scheda della gara se indicata."""
-    if gara is None:
-        return ISTRUZIONI
+@function_tool(description_override=storico.SCHEMA_GARE)
+def query_db(sql: str) -> str:
+    """Esegue una SELECT sullo storico (la descrizione per l'LLM è storico.SCHEMA_GARE).
+
+    Args:
+        sql: una sola istruzione SELECT in dialetto SQLite sulla tabella gare.
+    """
+    return storico.query_db(sql)
+
+
+def formatta_gare_simili(simili: storico.GareSimili) -> str:
+    media = f"{simili.ribasso_medio:.2f}%" if simili.ribasso_medio is not None else "non calcolabile"
+    testo = (f"Criterio: {simili.criterio}. Gare simili: {simili.gare}; con ribasso noto: "
+             f"{simili.con_ribasso}; ribasso medio: {media}; a ribasso 0: {simili.ribasso_zero}. "
+             f"Fonte: storico gare MIT.")
+    if simili.ripiego:
+        testo += (" ATTENZIONE: la scheda non ha il CPV, quindi il confronto usa tipo di appalto + regione "
+                  "ed è meno preciso: dillo nella risposta.")
+    return testo
+
+
+@function_tool
+def gare_simili(contesto: RunContextWrapper[Contesto]) -> str:
+    """Statistiche dei ribassi nello storico delle gare simili alla gara su cui stai lavorando
+    (stessa divisione CPV e regione; se manca il CPV, stesso tipo di appalto e regione):
+    numero di gare, quante con ribasso noto, ribasso medio, quante a ribasso 0."""
+    scheda = contesto.context.scheda or {}
+    try:
+        simili = storico.gare_simili(scheda.get("cpv_divisione"), scheda.get("regione"), scheda.get("tipo_appalto"))
+    except (ValueError, FileNotFoundError) as errore:
+        return f"Errore: {errore}"
+    return formatta_gare_simili(simili)
+
+
+def carica_scheda(gara: str) -> dict:
     file_scheda = CARTELLA_GARE / gara / "scheda.json"
     if not file_scheda.exists():
         sys.exit(f"Scheda non trovata: {file_scheda}. Estraila con scripts/estrai_scheda.py.")
-    scheda = json.loads(file_scheda.read_text(encoding="utf-8"))
+    return json.loads(file_scheda.read_text(encoding="utf-8"))
+
+
+def istruzioni(gara: str | None, scheda: dict | None) -> str:
+    """Istruzioni dell'agente, con la scheda della gara se indicata."""
+    if gara is None or scheda is None:
+        return ISTRUZIONI
     return (f"{ISTRUZIONI}\n\nGara su cui stai lavorando (cartella {gara}). Questa scheda è un riassunto "
             f"estratto automaticamente: non citarla come fonte, ma verifica nei documenti con "
-            f"cerca_documenti e cita quelli della gara {gara}.\n"
+            f"cerca_documenti e cita quelli della gara {gara}. Per confrontarla con lo storico usa "
+            f"il tool gare_simili.\n"
             f"{json.dumps(scheda, ensure_ascii=False, indent=2)}")
 
 
@@ -144,8 +192,10 @@ def main() -> None:
     if not os.getenv("OPENAI_API_KEY"):
         sys.exit("OPENAI_API_KEY mancante: inseriscila nel file .env (vedi .env.example).")
 
-    agente = Agent(name="Copilota gare", instructions=istruzioni(argomenti.gara),
-                   model=MODELLO, tools=[cerca_documenti])
+    scheda = carica_scheda(argomenti.gara) if argomenti.gara else None
+    strumenti = [cerca_documenti, query_db] + ([gare_simili] if scheda else [])
+    agente = Agent(name="Copilota gare", instructions=istruzioni(argomenti.gara, scheda),
+                   model=MODELLO, tools=strumenti)
     sessione = SQLiteSession(argomenti.sessione, FILE_SESSIONI)
     print(f"Sessione '{argomenti.sessione}'" + (f", gara {argomenti.gara}" if argomenti.gara else "")
           + ". Riga vuota o 'esci' per uscire.")
@@ -160,7 +210,7 @@ def main() -> None:
             break
         if domanda.lower() in COMANDI_USCITA:
             break
-        contesto = Contesto(argomenti.gara)
+        contesto = Contesto(argomenti.gara, scheda)
         risultato = Runner.run_sync(agente, domanda, session=sessione, context=contesto)
         uso = risultato.context_wrapper.usage
         costo = cost_usd(MODELLO, uso.input_tokens, uso.output_tokens) + costo_embedding(contesto.token_embedding)

@@ -6,13 +6,12 @@ Uso (dalla radice della repo, con OPENAI_API_KEY nel .env):
     python scripts/estrai_scheda.py --modello gpt-4.1       # modello diverso
 
 Per ogni gara salva dati/gare/<gara>/scheda.json e cerca nello storico (dati/gare.db)
-le gare con la stessa divisione CPV e regione.
+le gare con la stessa divisione CPV e regione (o, senza CPV, stesso tipo di appalto e regione).
 """
 import argparse
 import json
 import os
 import re
-import sqlite3
 import sys
 from datetime import date
 from pathlib import Path
@@ -26,9 +25,9 @@ sys.path.insert(0, str(RADICE / "scripts"))
 
 from aikit.llm_client import cost_usd  # noqa: E402
 from indicizza_documenti import testo_pulito  # noqa: E402  (stessa pulizia dei PDF dell'indice)
+from storico import FILE_DB, GareSimili, gare_simili  # noqa: E402
 
 CARTELLA_GARE = RADICE / "dati" / "gare"
-FILE_DB = RADICE / "dati" / "gare.db"
 MODELLO_DEFAULT = "gpt-4.1-mini"
 
 # Stessi nomi delle regioni della tabella gare dello storico (scripts/costruisci_db.py).
@@ -129,18 +128,15 @@ def estrai(client, modello: str, testo: str) -> tuple[SchedaGara, float]:
     return risposta.output_parsed, cost_usd(modello, uso.input_tokens, uso.output_tokens)
 
 
-def gare_simili(scheda: SchedaGara, db: Path) -> tuple[int, int, float | None] | None:
-    """(gare, gare con ribasso, ribasso medio) nello storico per divisione CPV e regione."""
-    if not scheda.cpv_divisione or not scheda.regione:
+def simili_della_scheda(scheda: SchedaGara) -> GareSimili | None:
+    """Gare simili nello storico (con ripiego su tipo appalto se manca il CPV); None se non interrogabile."""
+    try:
+        return gare_simili(scheda.cpv_divisione, scheda.regione, scheda.tipo_appalto)
+    except ValueError:  # manca la regione, o mancano sia CPV sia tipo appalto
         return None
-    with sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True) as connessione:
-        return connessione.execute(
-            "SELECT COUNT(*), COUNT(ribasso), AVG(ribasso) FROM gare WHERE cpv_divisione = ? AND regione = ?",
-            (scheda.cpv_divisione, scheda.regione),
-        ).fetchone()
 
 
-def stampa(cartella: Path, scheda: SchedaGara, costo: float, simili) -> None:
+def stampa(cartella: Path, scheda: SchedaGara, costo: float, simili: GareSimili | None) -> None:
     print(f"\n=== {cartella.name}  (costo ${costo:.4f})")
     for campo in ["cig", "oggetto", "stazione_appaltante", "tipo_appalto", "cpv", "cpv_divisione",
                   "regione", "importo_base", "criterio_aggiudicazione", "scadenza_offerte", "durata"]:
@@ -149,11 +145,11 @@ def stampa(cartella: Path, scheda: SchedaGara, costo: float, simili) -> None:
         print(f"  {campo:24s} {testo[:110]}")
     print(f"  {'requisiti':24s} {len(scheda.requisiti)} | documenti_richiesti {len(scheda.documenti_richiesti)}")
     if simili is None:
-        print("  storico: non interrogabile (manca CPV o regione)")
+        print("  storico: non interrogabile (manca la regione, o mancano sia CPV sia tipo appalto)")
     else:
-        gare, con_ribasso, media = simili
-        media_testo = f"{media:.2f}%" if media is not None else "—"
-        print(f"  storico ({FILE_DB.name}): {gare} gare simili, {con_ribasso} con ribasso, ribasso medio {media_testo}")
+        media = f"{simili.ribasso_medio:.2f}%" if simili.ribasso_medio is not None else "—"
+        print(f"  storico ({FILE_DB.name}, {simili.criterio}): {simili.gare} gare simili, "
+              f"{simili.con_ribasso} con ribasso, ribasso medio {media}, {simili.ribasso_zero} a ribasso 0")
 
 
 def main() -> None:
@@ -184,7 +180,7 @@ def main() -> None:
         (cartella / "scheda.json").write_text(
             json.dumps(scheda.model_dump(mode="json"), ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        stampa(cartella, scheda, costo, gare_simili(scheda, FILE_DB))
+        stampa(cartella, scheda, costo, simili_della_scheda(scheda))
     print(f"\nModello {argomenti.modello}, costo totale ${costo_totale:.4f}")
 
 

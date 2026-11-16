@@ -33,7 +33,7 @@ python scripts/costruisci_db.py            # costruisce dati/gare.db dal campion
 python scripts/costruisci_db.py --scarica  # costruisce dati/gare.db dai dati completi del MIT (~500 MB)
 python scripts/indicizza_documenti.py      # costruisce l'indice Chroma (gare + Codice); richiede OPENAI_API_KEY nel .env
 python scripts/estrai_scheda.py            # estrae la scheda di ogni gara in dati/gare/<gara>/scheda.json; richiede OPENAI_API_KEY
-python scripts/chat.py --sessione <nome>   # chat con l'agente (documenti + Codice); richiede l'indice e OPENAI_API_KEY
+python scripts/chat.py --sessione <nome>   # chat con l'agente (documenti, Codice, storico); richiede indice, gare.db e OPENAI_API_KEY
 python scripts/chat.py --sessione <nome> --gara pulizie-villoresi   # ... su una gara (cartella in dati/gare/, serve la scheda.json)
 pytest                                     # test automatici (nessuna chiamata all'LLM)
 ```
