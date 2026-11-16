@@ -52,3 +52,29 @@ tool 15,0, retrieval **6,7** (da 9,0), risposta **7,0** (da 8,7).
   migliora).
 - Pista futura: l'unico guadagno (ordine-generale, l'art. 95 che entra nei risultati) dice che
   BM25 aiuta sui riferimenti normativi; da riprovare con domande nuove, non della griglia.
+
+**Re-ranking Cohere: scartato.** Schema della lezione M3 L05: 20 candidati dalla ricerca semantica,
+riordinati da Cohere `rerank-v3.5` (multilingue), restituiti i primi 5. Baseline ricalcolata
+(commit aeaaa7b): tool 15,3, retrieval 9,0, risposta 9,0. Con il re-ranking, giro pulito
+(nessuna ricerca ripiegata sull'ordine semantico, contate da `valuta.py`): tool 15,3, retrieval
+**7,3**, risposta 9,0; costo della griglia da $0,147 a $0,199.
+- Peggiorate: villoresi-fatturato (retrieval e risposta da 3/3 a 0/3: con "requisiti fatturato"
+  Cohere mette davanti l'art. 100 del Codice e i chunk 031/034/037 al posto del 030, e la risposta
+  perde la polizza RC), soccorso-istruttorio (retrieval da 3/3 a 0/3: i paragrafi dei disciplinari
+  sul soccorso istruttorio superano l'art. 101 del Codice; la risposta resta giusta).
+- Migliorate: caserta-importo (retrieval da 0/3 a 1/3, solo nella ripetizione che usa il tool);
+  caserta-certificazioni (risposta da 0/3 a 3/3, ma non per la ricerca: il chunk 050 continua a non
+  essere recuperato).
+- Invariate le altre domande delle note: villoresi-scadenza, villoresi-criterio (prezzo fisso) e
+  ordine-generale restano 0/3 sul retrieval.
+- Causa comune con BM25: le query dell'agente sono di due o tre parole generiche ("requisiti
+  fatturato", "soccorso istruttorio"); il reranker sceglie i passi più pertinenti a quelle parole,
+  non alla domanda dell'utente, e i paragrafi generici dei disciplinari o del Codice battono il
+  passo atteso. Il collo di bottiglia sembra la query, non l'ordinamento → da riprendere con la
+  riscrittura della query o con il critico (milestone 13).
+
+**Conclusione comune a BM25 e re-ranking.** Il limite della ricerca è la query dell'agente (poche
+parole generiche, frequenti in tutti i disciplinari e nel Codice), non il modo di ordinare i
+risultati: sia BM25 sia il re-ranking riordinano bene rispetto a quelle parole, e peggiorano proprio
+le domande in cui la query è più generica. Pista per la milestone 13: riscrittura della query
+(usare la domanda dell'utente, o espanderla) o un critico che controlli se i passi rispondono.
