@@ -9,8 +9,8 @@ from costruisci_db import COLONNE_GARE, scrivi_db
 from decisione import (
     CON_RISERVA, MODELLO_REQUISITI, NON_PARTECIPARE, PARTECIPARE, Controllo, Profilo, Requisito,
     ValutazioneRequisito, ValutazioniRequisiti, valuta_requisiti,
-    avviso_scadenza, con_chunk_precedente, controllo_importo, controllo_regione, decidi, gruppo_procedura,
-    id_precedente, in_markdown, leggi_profilo, statistiche_storico, unisci_valutazioni, verdetto,
+    avviso_scadenza, controllo_importo, controllo_regione, decidi, gruppo_procedura,
+    in_markdown, leggi_profilo, statistiche_storico, unisci_valutazioni, verdetto,
 )
 
 PROFILO = Profilo(regioni=["Emilia-Romagna", "Lombardia"], fatturato_medio=2_330_000,
@@ -116,23 +116,6 @@ def test_evidenza_trascritta_dalle_righe_valide() -> None:
                                       TESTO_PROFILO)
     assert risultato.esito == "mancante" and risultato.nota is None
     assert risultato.evidenza_profilo == "- Dipendenti: 85 | - Possedute: ISO 9001:2015 (qualità)"
-
-
-@pytest.mark.parametrize("id_chunk, precedente", [
-    ("gara-disciplinare-051", "gara-disciplinare-050"),
-    ("pulizie-villoresi-disciplinare-010", "pulizie-villoresi-disciplinare-009"),
-    ("gara-disciplinare-001", None),
-    ("senza-numero", None),
-])
-def test_id_precedente(id_chunk: str, precedente: str | None) -> None:
-    assert id_precedente(id_chunk) == precedente
-
-
-def test_con_chunk_precedente() -> None:
-    passi = [{"id": "g-d-051", "testo": "SA 8000"}, {"id": "g-d-001", "testo": "inizio"}]
-    risultato = con_chunk_precedente(passi, {"g-d-050": "b) possesso delle seguenti certificazioni:"})
-    assert risultato == [{"id": "g-d-051", "testo": "b) possesso delle seguenti certificazioni:\nSA 8000"},
-                         {"id": "g-d-001", "testo": "inizio"}]
 
 
 def test_il_costo_usa_il_prezzo_del_modello_scelto() -> None:

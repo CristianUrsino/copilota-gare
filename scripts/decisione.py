@@ -221,25 +221,6 @@ class Requisito:
     nota: str | None = None  # correzioni fatte in codice
 
 
-def id_precedente(id_chunk: str) -> str | None:
-    """L'id del chunk precedente nello stesso documento ("<gara>-<file>-NNN", numerati da 001)."""
-    prefisso, _, numero = id_chunk.rpartition("-")
-    if not prefisso or not numero.isdigit() or int(numero) <= 1:
-        return None
-    return f"{prefisso}-{int(numero) - 1:0{len(numero)}d}"
-
-
-def con_chunk_precedente(passi: list[dict], testi_per_id: dict[str, str]) -> list[dict]:
-    """Ogni passo con davanti il testo del chunk precedente, se c'è: l'intestazione di un elenco
-    (es. "possesso delle seguenti certificazioni") spesso sta nel chunk prima. L'id resta quello
-    del passo recuperato."""
-    risultato = []
-    for passo in passi:
-        precedente = testi_per_id.get(id_precedente(passo["id"]) or "")
-        risultato.append(passo | {"testo": f"{precedente}\n{passo['testo']}"} if precedente else passo)
-    return risultato
-
-
 def righe_numerate(testo_profilo: str) -> dict[int, str]:
     """Le righe non vuote del profilo, numerate da 1 come nel messaggio al modello."""
     return {n: riga.strip() for n, riga in enumerate(testo_profilo.splitlines(), start=1) if riga.strip()}

@@ -17,7 +17,7 @@ Domande candidate emerse dalle prove della chat alle milestone 5 e 7 (`scripts/c
 
 Emersi dalla griglia dopo le correzioni (commit 3166bfd); risultati in `docs/griglia-risultati.md`.
 
-- **caserta-certificazioni**: la ISO 9001 sta nel chunk `manutenzione-pulizia-reggia-caserta-disciplinare-050`, ma viene recuperato il 051 → retrieval, milestone 10.
+- **caserta-certificazioni**: la ISO 9001 sta nel chunk `manutenzione-pulizia-reggia-caserta-disciplinare-050`, ma viene recuperato il 051 → risolto alla milestone 10: la ricerca restituisce anche il chunk precedente di ogni risultato.
 - **villoresi-scadenza**: la tabella "Caratteristiche della procedura" nel chunk `pulizie-villoresi-disciplinare-005` non viene recuperata → milestone 10.
 - **regressione-fatturato-senza-gara**: le fasce di iscrizione al registro vengono lette come requisiti di fatturato → da verificare con il critico (milestone 13).
 - Ricerche ripetute identiche (fino a 6 volte nella stessa risposta) → da limitare con il critico/orchestrazione, milestone 13.
@@ -78,3 +78,15 @@ parole generiche, frequenti in tutti i disciplinari e nel Codice), non il modo d
 risultati: sia BM25 sia il re-ranking riordinano bene rispetto a quelle parole, e peggiorano proprio
 le domande in cui la query è più generica. Pista per la milestone 13: riscrittura della query
 (usare la domanda dell'utente, o espanderla) o un critico che controlli se i passi rispondono.
+
+**Chunk precedente nei risultati: tenuto.** `chat.cerca` restituisce ogni risultato preceduto dal
+chunk che lo precede nello stesso documento (stesso file della gara, o stesso articolo del Codice),
+senza duplicati e nell'ordine del documento; il controllo del retrieval conta anche questi chunk.
+Risultato: tool 15,0, retrieval **10,0** (da 9,0), risposta **11,0** (da 9,0); costo medio per
+risposta $0,0029 come prima ($0,148 la griglia, contro $0,147).
+- Migliorate: caserta-certificazioni (retrieval e risposta da 0/3 a 3/3: il chunk 050 con la ISO
+  9001 arriva come precedente del 051), regressione-fatturato-senza-gara (risposta da 0/3 a 3/3).
+- Oscillazione nota: caserta-importo sul tool (da 1/3 a 0/3: risponde dalla scheda senza tool).
+- Invariate le altre domande delle note: villoresi-scadenza, villoresi-criterio (prezzo fisso) e
+  ordine-generale restano 0/3.
+- Schede decisione rilanciate sulle 3 gare di prova: verdetti ed esiti dei requisiti invariati.

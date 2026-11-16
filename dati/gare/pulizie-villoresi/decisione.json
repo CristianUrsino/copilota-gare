@@ -10,7 +10,7 @@
       "obbligatorio": true,
       "esito": "posseduto",
       "evidenza_profilo": "- Iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20)",
-      "motivo": "Il profilo aziendale riporta l'iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20), che è superiore alle fasce minime richieste per tutti i lotti.",
+      "motivo": "Il profilo aziendale indica iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20), che è superiore alle fasce minime richieste per tutti i lotti.",
       "fonte_file": "disciplinare.pdf",
       "fonte_chunk": "pulizie-villoresi-disciplinare-034",
       "nota": null
@@ -20,7 +20,7 @@
       "obbligatorio": true,
       "esito": "posseduto",
       "evidenza_profilo": "- Polizza assicurativa RCT/RCO in corso di validità, massimale € 5.000.000 per sinistro e per anno",
-      "motivo": "Il profilo aziendale indica una polizza assicurativa RCT/RCO in corso di validità, con massimale di € 5.000.000 per sinistro e per anno, superiore alla soglia richiesta.",
+      "motivo": "Il profilo aziendale riporta una polizza assicurativa RCT/RCO in corso di validità con massimale di € 5.000.000 per sinistro e per anno, superiore alla soglia richiesta.",
       "fonte_file": "disciplinare.pdf",
       "fonte_chunk": "pulizie-villoresi-disciplinare-107",
       "nota": null
@@ -30,9 +30,9 @@
       "obbligatorio": true,
       "esito": "posseduto",
       "evidenza_profilo": "- Pulizia uffici comunali — Comune di Modena — € 1.200.000 (contratto triennale 2022–2024) | - Sanificazione plessi scolastici — ente pubblico ER — € 640.000/anno (2023–2024) | - Pulizia sede ASL — € 480.000/anno (2021–2023)",
-      "motivo": "Il profilo riporta almeno 3 servizi analoghi svolti nel triennio 2022–2024, con importi che, sommati, superano la base d'asta di tutti i lotti (es. solo il contratto Comune di Modena è € 1.200.000 triennale; altri servizi annuali sono di importo rilevante).",
+      "motivo": "Il profilo riporta almeno 2 servizi analoghi negli ultimi 3 anni: Pulizia uffici comunali (Comune di Modena, € 1.200.000 triennale 2022–2024) e Sanificazione plessi scolastici (ente pubblico ER, € 640.000/anno 2023–2024), oltre a Pulizia sede ASL (€ 480.000/anno 2021–2023). Gli importi coprono ampiamente le basi d'asta dei lotti indicati.",
       "fonte_file": "disciplinare.pdf",
-      "fonte_chunk": "pulizie-villoresi-disciplinare-032",
+      "fonte_chunk": "pulizie-villoresi-disciplinare-031",
       "nota": null
     },
     {
@@ -40,9 +40,9 @@
       "obbligatorio": false,
       "esito": "da verificare",
       "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo aziendale non indica partecipazione in forma aggregata, né fornisce dati su eventuali partner o quote di possesso dei requisiti. Non è possibile verificare la situazione aggregata dal solo profilo.",
+      "motivo": "Il profilo non indica nulla sulla partecipazione in forma aggregata, né sulla presenza di altri soggetti o sulla ripartizione dei requisiti. Non è possibile valutare il possesso di questo requisito dal profilo fornito.",
       "fonte_file": "disciplinare.pdf",
-      "fonte_chunk": "pulizie-villoresi-disciplinare-035",
+      "fonte_chunk": "pulizie-villoresi-disciplinare-034",
       "nota": null
     }
   ],
@@ -98,5 +98,5 @@
   },
   "errore_storico": null,
   "modello": "gpt-4.1",
-  "costo_usd": 0.02000092
+  "costo_usd": 0.02059292
 }

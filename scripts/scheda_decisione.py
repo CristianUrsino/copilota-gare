@@ -20,7 +20,6 @@ from pydantic import ValidationError
 RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
 
-import aikit.vectorstore as vectorstore  # noqa: E402
 import chat  # noqa: E402  (scripts/chat.py: la stessa ricerca di cerca_documenti)
 import decisione  # noqa: E402
 from storico import FILE_DB  # noqa: E402
@@ -46,11 +45,8 @@ def main() -> None:
         sys.exit(f"Profilo azienda non leggibile: {errore}")
 
     def cerca_passi(requisito: str) -> tuple[list[dict], int]:
-        passi, token = chat.cerca(requisito, argomenti.gara, k=decisione.PASSI_PER_REQUISITO, solo_gara=True)
-        precedenti = [i for i in (decisione.id_precedente(p["id"]) for p in passi) if i]
-        trovati = vectorstore.apri_collection(chat.COLLECTION).get(ids=precedenti) if precedenti else None
-        testi = dict(zip(trovati["ids"], trovati["documents"])) if trovati else {}
-        return decisione.con_chunk_precedente(passi, testi), token
+        # chat.cerca aggiunge già a ogni passo il chunk che lo precede nello stesso documento.
+        return chat.cerca(requisito, argomenti.gara, k=decisione.PASSI_PER_REQUISITO, solo_gara=True)
 
     try:
         requisiti, costo_modello, token_embedding = decisione.valuta_requisiti(

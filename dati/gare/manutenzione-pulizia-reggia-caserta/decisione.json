@@ -12,17 +12,17 @@
       "obbligatorio": true,
       "esito": "posseduto",
       "evidenza_profilo": "- Iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20)",
-      "motivo": "Il profilo aziendale riporta l'iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20). La fascia g è superiore alla fascia F richiesta dalla gara, quindi il requisito risulta soddisfatto.",
+      "motivo": "Il profilo aziendale riporta iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20). La fascia g è superiore alla fascia F richiesta dalla gara.",
       "fonte_file": "disciplinare.pdf",
-      "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-047",
+      "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-046",
       "nota": null
     },
     {
       "requisito": "Fatturato minimo annuo 1.250.000 euro nel triennio 2020-2022",
       "obbligatorio": true,
       "esito": "da verificare",
-      "evidenza_profilo": "- 2022: € 2.100.000 | - 2023: € 2.300.000 | - 2024: € 2.600.000 | - Media triennio: ~€ 2.330.000",
-      "motivo": "Il profilo riporta i fatturati per il triennio 2022: €2.100.000, 2023: €2.300.000, 2024: €2.600.000. Tuttavia, manca il dato relativo al 2020 e al 2021, mentre la gara richiede esplicitamente il triennio 2020-2022. Non è possibile verificare se la soglia sia stata raggiunta per tutti gli anni richiesti.",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo aziendale riporta i fatturati per il triennio 2022-2024, ma non fornisce dati per il 2020 e il 2021. Non è possibile verificare il possesso del requisito per il triennio richiesto (2020-2022).",
       "fonte_file": "disciplinare.pdf",
       "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-047",
       "nota": null
@@ -42,7 +42,7 @@
       "obbligatorio": true,
       "esito": "mancante",
       "evidenza_profilo": "- Possedute: ISO 9001:2015 (qualità), ISO 14001:2015 (ambiente) | - In corso di acquisizione: ISO 45001 (salute e sicurezza), prevista 2026",
-      "motivo": "Il profilo aziendale non riporta tra le certificazioni possedute la SA 8000, né la indica come in corso di acquisizione. Pertanto, il requisito risulta mancante.",
+      "motivo": "Il profilo aziendale non riporta tra le certificazioni possedute la SA 8000, né la indica come in corso di acquisizione. Quindi il requisito risulta mancante.",
       "fonte_file": "disciplinare.pdf",
       "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-051",
       "nota": null
@@ -62,7 +62,7 @@
       "obbligatorio": true,
       "esito": "mancante",
       "evidenza_profilo": "- In corso di acquisizione: ISO 45001 (salute e sicurezza), prevista 2026",
-      "motivo": "Il profilo aziendale indica la ISO 45001 come 'in corso di acquisizione', prevista per il 2026. La certificazione non è posseduta alla data richiesta, quindi il requisito risulta mancante.",
+      "motivo": "Il profilo aziendale indica la ISO 45001 come 'in corso di acquisizione', prevista per il 2026. Non è quindi posseduta alla data richiesta.",
       "fonte_file": "disciplinare.pdf",
       "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-051",
       "nota": null
@@ -72,7 +72,7 @@
       "obbligatorio": true,
       "esito": "mancante",
       "evidenza_profilo": "- Possedute: ISO 9001:2015 (qualità), ISO 14001:2015 (ambiente) | - In corso di acquisizione: ISO 45001 (salute e sicurezza), prevista 2026",
-      "motivo": "Il profilo aziendale non riporta tra le certificazioni possedute la ISO/IEC 27001:2013, né la indica come in corso di acquisizione. Pertanto, il requisito risulta mancante.",
+      "motivo": "Il profilo aziendale non riporta tra le certificazioni possedute la ISO/IEC 27001:2013, né la indica come in corso di acquisizione. Quindi il requisito risulta mancante.",
       "fonte_file": "disciplinare.pdf",
       "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-051",
       "nota": null
@@ -82,9 +82,9 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo aziendale non contiene alcun elenco di attrezzature tecniche, materiali o dichiarazioni di conformità ai CAM. Non è possibile verificare il requisito.",
-      "fonte_file": "capitolato.pdf",
-      "fonte_chunk": "manutenzione-pulizia-reggia-caserta-capitolato-034",
+      "motivo": "Il profilo aziendale non contiene alcun elenco di attrezzature tecniche o materiali, né informazioni sulla loro conformità ai CAM. Non è possibile verificare il possesso del requisito.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-052",
       "nota": null
     }
   ],
@@ -140,5 +140,5 @@
   },
   "errore_storico": null,
   "modello": "gpt-4.1",
-  "costo_usd": 0.03719468
+  "costo_usd": 0.036704679999999996
 }

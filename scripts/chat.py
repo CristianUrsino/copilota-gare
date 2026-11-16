@@ -75,12 +75,56 @@ class Contesto:
     file_consultati: list[str] = field(default_factory=list)  # file letti o trovati dai tool sui file nel turno
 
 
+def id_precedente(id_chunk: str) -> str | None:
+    """L'id del chunk precedente nello stesso documento: "<gara>-<file>-NNN" (da 001) o
+    "codice-art-<numero>-NN" (da 01, per articolo); None per il primo chunk."""
+    prefisso, _, numero = id_chunk.rpartition("-")
+    if not prefisso or not numero.isdigit() or int(numero) <= 1:
+        return None
+    return f"{prefisso}-{int(numero) - 1:0{len(numero)}d}"
+
+
+def stesso_documento(a: dict, b: dict) -> bool:
+    """Due chunk dello stesso file della stessa gara, o dello stesso articolo del Codice."""
+    if a.get("tipo") == "normativa" or b.get("tipo") == "normativa":
+        return a.get("tipo") == b.get("tipo") == "normativa" and a.get("articolo") == b.get("articolo")
+    return a.get("gara") == b.get("gara") and a.get("fonte") == b.get("fonte")
+
+
+def con_precedenti(chunk: list[dict], precedenti: dict[str, dict]) -> list[dict]:
+    """I chunk con, subito prima di ognuno, il suo chunk precedente (se è in `precedenti` ed è
+    dello stesso documento): l'intestazione di un elenco o di un paragrafo spesso sta nel chunk
+    prima. Senza duplicati: un precedente già tra i risultati compare una volta sola."""
+    risultato: list[dict] = []
+    for c in chunk:
+        ids = [r["id"] for r in risultato]
+        if c["id"] not in ids:
+            risultato.append(c)
+            ids.append(c["id"])
+        precedente = precedenti.get(id_precedente(c["id"]) or "")
+        if precedente and precedente["id"] not in ids and stesso_documento(precedente, c):
+            risultato.insert(ids.index(c["id"]), precedente)  # subito prima, anche se c era già nella lista
+    return risultato
+
+
+def leggi_precedenti(collection, chunk: list[dict]) -> dict[str, dict]:
+    """I chunk precedenti dei risultati, letti dalla collection per id (nella forma dei risultati)."""
+    ids = list(dict.fromkeys(i for i in (id_precedente(c["id"]) for c in chunk) if i))
+    if not ids:
+        return {}
+    dati = collection.get(ids=ids, include=["documents", "metadatas"])
+    return {i: {"id": i, "testo": t, "score": None, "precedente": True, **(m or {})}
+            for i, t, m in zip(dati["ids"], dati["documents"], dati["metadatas"])}
+
+
 def cerca(domanda: str, gara: str | None, k: int = K, solo_gara: bool = False) -> tuple[list[dict], int]:
-    """I k chunk più simili alla domanda e i token dell'embedding della domanda.
+    """I k chunk più simili alla domanda, ognuno preceduto dal chunk che lo precede nello stesso
+    documento (vedi con_precedenti: al massimo 2k chunk), e i token dell'embedding della domanda.
 
     Se la gara è indicata, solo i chunk suoi e quelli del Codice (con solo_gara, senza il
     Codice: è la ricerca dei requisiti della scheda decisione). Stesso formato di
-    aikit.vectorstore.search, che però non accetta filtri: dict {"id", "testo", "score", ...metadata}.
+    aikit.vectorstore.search, che però non accetta filtri: dict {"id", "testo", "score", ...metadata};
+    i chunk aggiunti come precedenti hanno "precedente": True e "score" None.
     L'embedding si chiede direttamente all'API (stesso modello di aikit) per leggerne i token.
     """
     collection = vectorstore.apri_collection(COLLECTION)
@@ -96,7 +140,7 @@ def cerca(domanda: str, gara: str | None, k: int = K, solo_gara: bool = False) -
             risposta["ids"][0], risposta["documents"][0], risposta["distances"][0], risposta["metadatas"][0]
         )
     ]
-    return chunk, embedding.usage.total_tokens
+    return con_precedenti(chunk, leggi_precedenti(collection, chunk)), embedding.usage.total_tokens
 
 
 def costo_embedding(token: int) -> float:

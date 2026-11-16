@@ -14,7 +14,7 @@
       "obbligatorio": true,
       "esito": "posseduto",
       "evidenza_profilo": "- Iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20)",
-      "motivo": "Il profilo indica l'iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g, che attesta l'idoneità tecnico-professionale richiesta per il settore delle pulizie.",
+      "motivo": "Il profilo indica l'iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia g, che attesta l'idoneità tecnico-professionale richiesta per il settore delle pulizie. Non sono presenti dettagli su altri documenti specifici richiesti dal DUVRI, ma la classificazione e l'iscrizione sono elementi fondamentali per la dimostrazione dell'idoneità.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-010",
       "nota": null
@@ -24,7 +24,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "- Polizza assicurativa RCT/RCO in corso di validità, massimale € 5.000.000 per sinistro e per anno",
-      "motivo": "Il profilo riporta la presenza di una polizza assicurativa RCT/RCO in corso di validità, ma non fornisce informazioni specifiche sulla gestione della sicurezza, nomina del RSPP o procedure DUVRI. Non si menziona esplicitamente il rispetto del D.Lgs. 81/08.",
+      "motivo": "Il profilo riporta la presenza di una polizza assicurativa RCT/RCO in corso di validità, ma non menziona esplicitamente la nomina del Responsabile del Servizio di Prevenzione e Protezione né dettagli sulle procedure di sicurezza adottate. Non si fa riferimento diretto al D.Lgs. 81/08 o al DUVRI.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-008",
       "nota": null
@@ -34,7 +34,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo non riporta alcuna informazione sulla formazione specifica del personale, né sul numero di ore svolte.",
+      "motivo": "Il profilo non contiene alcuna informazione sulla formazione svolta dal personale, né sul numero di ore né sulle modalità di verifica dell'apprendimento.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-043",
       "nota": null
@@ -44,7 +44,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo non contiene informazioni sui prodotti utilizzati né sulla loro conformità al Decreto Ministero Ambiente 29/01/2021.",
+      "motivo": "Il profilo non riporta alcuna informazione sui prodotti utilizzati né sulla loro conformità al Decreto Ministero Ambiente 29/01/2021 o sul possesso di etichette ambientali.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-012",
       "nota": null
@@ -54,7 +54,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "- Dipendenti: 85",
-      "motivo": "Il profilo indica che l’azienda ha 85 dipendenti, ma non specifica se tutti sono assunti con rapporto di lavoro subordinato né fornisce dettagli sulle modalità di assunzione.",
+      "motivo": "Il profilo indica che l'azienda ha 85 dipendenti, ma non specifica esplicitamente che siano tutti assunti con rapporto di lavoro subordinato né fornisce dettagli sulle posizioni assicurative o sulle comunicazioni richieste.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-035",
       "nota": null
@@ -64,7 +64,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo non riporta alcuna informazione sull’applicazione dei contratti collettivi nazionali o territoriali di categoria.",
+      "motivo": "Il profilo non contiene alcuna dichiarazione o evidenza circa l'applicazione dei contratti collettivi nazionali o territoriali di categoria ai propri dipendenti.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-066",
       "nota": null
@@ -120,5 +120,5 @@
   },
   "errore_storico": null,
   "modello": "gpt-4.1",
-  "costo_usd": 0.027475459999999997
+  "costo_usd": 0.02706946
 }
