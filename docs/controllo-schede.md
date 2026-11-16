@@ -123,6 +123,26 @@ le competitive.
 
 **Verdetto atteso: non partecipare** (SA 8000, ISO 45001 e ISO 27001 mancanti).
 
+## Con il profilo aggiornato (classificazione e polizza RC)
+
+Il profilo aggiunge due dati: iscrizione con **fascia di classificazione g** del DM 274/1997
+(volume d'affari fino a € 4.131.655,20, coerente con il fatturato medio di € 2,33 mln) e **polizza
+RCT/RCO con massimale € 5.000.000** per sinistro e per anno. Le fasce sono cumulative: chi è in
+fascia g soddisfa le richieste di fascia a-f. Controlli e storico non cambiano.
+
+| Gara | Requisiti che cambiano | Verdetto atteso |
+|---|---|---|
+| pulizie-villoresi | fascia (richiesta c, lotti 2-4 a-b) → posseduto; polizza RC ≥ € 500.000 → posseduto | **partecipare** |
+| pulizie-sportesalute-er | nessuno: il capitolato non chiede né fascia né polizza | **partecipare con riserva** (invariato) |
+| manutenzione-pulizia-reggia-caserta | fascia F → posseduto; fatturato 2020-2022 resta da verificare | **non partecipare** (invariato: SA 8000, ISO 45001, ISO 27001 mancanti) |
+
+Villoresi: tutti i requisiti obbligatori sono posseduti, l'importo è sotto il contratto più grande e
+la gara è in regione. Resta la voce "requisiti cumulativi in caso di partecipazione aggregata",
+che non si applica a chi partecipa da solo (non obbligatoria). Rischio noto: la regola del verdetto
+conta *qualunque* requisito "da verificare", anche non obbligatorio; se la scheda segna quella voce
+"da verificare", il verdetto diventa "partecipare con riserva" per una regola che non riguarda
+Nitida.
+
 ## Nota sulle gare scelte
 
 Con questo profilo nessuna gara di prova porta a *partecipare*: il profilo non indica la fascia di
