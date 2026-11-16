@@ -1,0 +1,272 @@
+"""Esegue la griglia di valutazione (dati/griglia.json) sull'agente della chat e scrive i risultati.
+
+Uso (dalla radice della repo, con OPENAI_API_KEY nel .env, indice Chroma e dati/gare.db del campione):
+    python scripts/valuta.py                    # una esecuzione per domanda
+    python scripts/valuta.py --ripetizioni 3    # ogni domanda 3 volte (la baseline)
+
+Ogni domanda gira con lo stesso agente di scripts/chat.py, a temperatura 0 e in una sessione nuova.
+Tre esiti separati, con controlli automatici (nessun LLM come giudice):
+    tool       l'agente ha chiamato i tool attesi (nessuno per le domande fuori tema; una lista
+               nella griglia indica alternative: basta uno dei tool)
+    retrieval  i tool hanno restituito la fonte attesa (chunk o dati dello storico)
+    risposta   la risposta contiene i fatti attesi e nessuno dei fatti vietati
+Con più ripetizioni il report riporta per ogni controllo quante volte passa (es. 2/3) e i totali
+come media. Il report va in docs/griglia-risultati.md.
+"""
+import argparse
+import json
+import os
+import sqlite3
+import sys
+from contextlib import closing
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+
+RADICE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RADICE / "scripts"))
+
+import chat  # noqa: E402
+import storico  # noqa: E402
+from agents import Runner, SQLiteSession  # noqa: E402
+from agents.exceptions import AgentsException  # noqa: E402
+from openai import APIError  # noqa: E402
+
+FILE_GRIGLIA = RADICE / "dati" / "griglia.json"
+FILE_RISULTATI = RADICE / "docs" / "griglia-risultati.md"
+TEMPERATURA = 0.0
+NON_TROVATO = "@non_trovato"  # nei fatti attesi: una qualsiasi delle frasi "non_trovato" della griglia
+SIMBOLI = {True: "✅", False: "❌", None: "–"}
+CONTROLLI = ["esito_tool", "esito_retrieval", "esito_risposta"]
+
+
+@dataclass
+class Risultato:
+    domanda: dict
+    chiamate: list[str] = field(default_factory=list)  # "nome(argomenti)" per ogni tool chiamato
+    tool_chiamati: list[str] = field(default_factory=list)
+    fonti: list[str] = field(default_factory=list)  # id dei chunk restituiti
+    output_storico: list[str] = field(default_factory=list)
+    risposta: str = ""
+    costo: float = 0.0
+    token: int = 0
+    esito_tool: bool | None = None
+    esito_retrieval: bool | None = None
+    esito_risposta: bool | None = None
+    fatti_mancanti: list[str] = field(default_factory=list)
+    fatti_vietati_presenti: list[str] = field(default_factory=list)
+
+
+def normalizza(testo: str) -> str:
+    return testo.lower().replace("’", "'").replace(" ", " ")
+
+
+def alternative(fatto: str | list[str], non_trovato: list[str]) -> list[str]:
+    if fatto == NON_TROVATO:
+        return non_trovato
+    return [fatto] if isinstance(fatto, str) else fatto
+
+
+def controlla_tool(attesi: list[str | list[str]], chiamati: list[str]) -> bool:
+    """Ogni tool atteso chiamato (per una lista di alternative, almeno uno di essi);
+    se non ne è atteso nessuno, nessun tool chiamato."""
+    if not attesi:
+        return not chiamati
+    return all(any(t in chiamati for t in ([atteso] if isinstance(atteso, str) else atteso)) for atteso in attesi)
+
+
+def controlla_retrieval(fonte_attesa: dict, fonti: list[str], output_storico: list[str]) -> bool | None:
+    """Almeno un chunk restituito con uno dei prefissi attesi, o tutti i dati attesi nell'output dello
+    storico; None se la domanda non ha una fonte attesa (fuori tema, risposta assente)."""
+    if fonte_attesa.get("chunk"):
+        return any(fonte.startswith(prefisso) for fonte in fonti for prefisso in fonte_attesa["chunk"])
+    if fonte_attesa.get("storico"):
+        testo = normalizza("\n".join(output_storico))
+        return all(normalizza(dato) in testo for dato in fonte_attesa["storico"])
+    return None
+
+
+def controlla_risposta(risposta: str, domanda: dict, non_trovato: list[str]) -> tuple[bool | None, list[str], list[str]]:
+    """(esito, fatti mancanti, fatti vietati presenti); esito None se non ci sono fatti da controllare."""
+    if not domanda["fatti_attesi"] and not domanda["fatti_vietati"]:
+        return None, [], []
+    testo = normalizza(risposta)
+    mancanti = [
+        "non trovato" if fatto == NON_TROVATO else " / ".join(alternative(fatto, non_trovato))
+        for fatto in domanda["fatti_attesi"]
+        if not any(normalizza(a) in testo for a in alternative(fatto, non_trovato))
+    ]
+    vietati = [fatto for fatto in domanda["fatti_vietati"] if normalizza(fatto) in testo]
+    return not mancanti and not vietati, mancanti, vietati
+
+
+def esegui(domanda: dict, non_trovato: list[str]) -> Risultato:
+    """Una domanda della griglia: agente nuovo, sessione nuova, poi i tre controlli."""
+    risultato = Risultato(domanda)
+    agente, scheda = chat.crea_agente(domanda["gara"], temperatura=TEMPERATURA)
+    contesto = chat.Contesto(domanda["gara"], scheda)
+    try:
+        esecuzione = Runner.run_sync(agente, domanda["domanda"], context=contesto,
+                                     session=SQLiteSession(f"griglia-{domanda['id']}"))  # in memoria
+    except (APIError, AgentsException) as errore:
+        risultato.risposta = f"ERRORE durante l'esecuzione: {type(errore).__name__}: {errore}"
+        risultato.esito_tool = risultato.esito_retrieval = risultato.esito_risposta = False
+        return risultato
+    chiamate = chat.chiamate_tool(esecuzione)
+    risultato.chiamate = [f"{c.name}({c.arguments})" for c in chiamate]
+    risultato.tool_chiamati = [c.name for c in chiamate]
+    risultato.fonti = list(dict.fromkeys(contesto.fonti))  # senza doppioni, in ordine
+    risultato.output_storico = contesto.output_storico
+    risultato.risposta = str(esecuzione.final_output)
+    risultato.costo, risultato.token = chat.costo_turno(esecuzione.context_wrapper.usage, contesto.token_embedding)
+    risultato.esito_tool = controlla_tool(domanda["tool_attesi"], risultato.tool_chiamati)
+    risultato.esito_retrieval = controlla_retrieval(domanda["fonte_attesa"], risultato.fonti, risultato.output_storico)
+    risultato.esito_risposta, risultato.fatti_mancanti, risultato.fatti_vietati_presenti = controlla_risposta(
+        risultato.risposta, domanda, non_trovato)
+    return risultato
+
+
+def cella(testo: str) -> str:
+    """Testo sicuro dentro una cella di tabella Markdown."""
+    return " ".join(testo.split()).replace("|", "\\|")
+
+
+def strada(risultato: Risultato) -> str:
+    if not risultato.chiamate:
+        return "nessun tool"
+    parti = [f"`{cella(c)}`" for c in risultato.chiamate]
+    if risultato.fonti:
+        parti.append("fonti: " + ", ".join(risultato.fonti))
+    return "<br>".join(parti)
+
+
+def strade(ripetizioni: list[Risultato]) -> str:
+    """La strada presa, una sola volta se uguale in tutte le ripetizioni."""
+    diverse = list(dict.fromkeys(strada(r) for r in ripetizioni))
+    if len(diverse) == 1:
+        return diverse[0] + (f"<br>(uguale nelle {len(ripetizioni)} ripetizioni)" if len(ripetizioni) > 1 else "")
+    return "<br>".join(f"**#{n}** {strada(r)}" for n, r in enumerate(ripetizioni, start=1))
+
+
+def conteggio(ripetizioni: list[Risultato], controllo: str) -> str:
+    """Quante ripetizioni passano il controllo, es. "2/3"; "–" se non applicabile."""
+    esiti = [getattr(r, controllo) for r in ripetizioni]
+    if all(esito is None for esito in esiti):
+        return SIMBOLI[None]
+    return f"{sum(bool(esito) for esito in esiti)}/{len(esiti)}"
+
+
+def totale(esecuzioni: list[list[Risultato]], controllo: str) -> str:
+    """Domande che passano il controllo, in media sulle ripetizioni, es. "6.3/13 (6, 7, 6)"."""
+    applicabili = [rip for rip in esecuzioni if any(getattr(r, controllo) is not None for r in rip)]
+    n_ripetizioni = len(esecuzioni[0])
+    per_ripetizione = [sum(bool(getattr(rip[i], controllo)) for rip in applicabili) for i in range(n_ripetizioni)]
+    media = sum(per_ripetizione) / n_ripetizioni
+    testo = f"{media:.1f}/{len(applicabili)}" if n_ripetizioni > 1 else f"{per_ripetizione[0]}/{len(applicabili)}"
+    if n_ripetizioni > 1:
+        testo += f" (per ripetizione: {', '.join(map(str, per_ripetizione))})"
+    return testo
+
+
+def righe_storico() -> int:
+    with closing(storico.connetti()) as connessione:
+        (righe,) = connessione.execute("SELECT COUNT(*) FROM gare").fetchone()
+    return righe
+
+
+def righe_risposte(ripetizioni: list[Risultato]) -> list[str]:
+    """Le risposte dell'agente a una domanda, una sola volta se identiche in tutte le ripetizioni."""
+    righe = []
+    identiche = len({r.risposta for r in ripetizioni}) == 1
+    da_mostrare = ripetizioni[:1] if identiche else ripetizioni
+    for n, r in enumerate(da_mostrare, start=1):
+        if identiche:
+            nota = f"identica nelle {len(ripetizioni)} ripetizioni" if len(ripetizioni) > 1 else ""
+        else:
+            nota = f"ripetizione {n}"
+        righe.append(f"*{nota}* (${r.costo:.4f})" if nota else f"(${r.costo:.4f})")
+        righe.append("")
+        righe.append("> " + "\n> ".join(r.risposta.strip().splitlines()))
+        if r.fatti_mancanti:
+            righe.append(f"\nFatti mancanti: {'; '.join(r.fatti_mancanti)}")
+        if r.fatti_vietati_presenti:
+            righe.append(f"\nFatti vietati presenti: {'; '.join(r.fatti_vietati_presenti)}")
+        righe.append("")
+    return righe
+
+
+def scrivi_report(esecuzioni: list[list[Risultato]], percorso: Path) -> None:
+    n_ripetizioni = len(esecuzioni[0])
+    righe = [
+        "# Griglia di valutazione: risultati",
+        "",
+        f"Baseline della milestone 8, eseguita il {date.today().isoformat()} con "
+        f"`python scripts/valuta.py --ripetizioni {n_ripetizioni}`: modello `{chat.MODELLO}`, temperatura "
+        f"{TEMPERATURA:g}, una sessione nuova per ogni domanda e ripetizione, storico `dati/gare.db` con "
+        f"{righe_storico()} gare. Domande e risposte vere in `dati/griglia.json`.",
+        "",
+        "Esiti: **tool** = chiamati i tool attesi (nessuno se fuori tema); **retrieval** = i tool hanno "
+        "restituito la fonte attesa; **risposta** = presenti i fatti attesi e assenti quelli vietati. "
+        f"Ogni cella dice in quante delle {n_ripetizioni} ripetizioni il controllo passa. Controlli automatici "
+        "su stringhe, nessun LLM come giudice. – = non applicabile.",
+        "",
+        "| id | domanda | risposta vera | strada presa | tool | retrieval | risposta |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for ripetizioni in esecuzioni:
+        d = ripetizioni[0].domanda
+        domanda = cella(d["domanda"]) + (f"<br>`--gara {d['gara']}`" if d["gara"] else "")
+        esiti = " | ".join(conteggio(ripetizioni, c) for c in CONTROLLI)
+        righe.append(f"| {d['id']} | {domanda} | {cella(d['risposta_vera'])} | {strade(ripetizioni)} | {esiti} |")
+    righe += ["", "## Risposte dell'agente", ""]
+    for ripetizioni in esecuzioni:
+        righe += [f"### {ripetizioni[0].domanda['id']}", ""] + righe_risposte(ripetizioni)
+    tutti = [r for ripetizioni in esecuzioni for r in ripetizioni]
+    costo = sum(r.costo for r in tutti)
+    token = sum(r.token for r in tutti)
+    righe += [
+        "## Totali",
+        "",
+        f"Domande che passano il controllo, in media sulle {n_ripetizioni} ripetizioni:",
+        "",
+        f"- Tool: {totale(esecuzioni, 'esito_tool')}",
+        f"- Retrieval: {totale(esecuzioni, 'esito_retrieval')}",
+        f"- Risposta: {totale(esecuzioni, 'esito_risposta')}",
+        f"- Costo: ${costo:.4f} in tutto, ${costo / n_ripetizioni:.4f} per ripetizione della griglia "
+        f"({token} token, modello + embedding)",
+        "",
+    ]
+    percorso.write_text("\n".join(righe), encoding="utf-8")
+
+
+def main() -> None:
+    from dotenv import load_dotenv
+
+    parser = argparse.ArgumentParser(description="Esegue la griglia di valutazione sull'agente della chat.")
+    parser.add_argument("--ripetizioni", type=int, default=1, help="esecuzioni di ogni domanda (default 1)")
+    argomenti = parser.parse_args()
+    if argomenti.ripetizioni < 1:
+        sys.exit("--ripetizioni deve essere almeno 1.")
+
+    load_dotenv(RADICE / ".env")
+    if not os.getenv("OPENAI_API_KEY"):
+        sys.exit("OPENAI_API_KEY mancante: inseriscila nel file .env (vedi .env.example).")
+    try:
+        storico.connetti().close()
+    except (FileNotFoundError, sqlite3.Error) as errore:
+        sys.exit(str(errore))
+
+    griglia = json.loads(FILE_GRIGLIA.read_text(encoding="utf-8"))
+    esecuzioni = []
+    for domanda in griglia["domande"]:
+        ripetizioni = [esegui(domanda, griglia["non_trovato"]) for _ in range(argomenti.ripetizioni)]
+        esecuzioni.append(ripetizioni)
+        esiti = "  ".join(f"{c.removeprefix('esito_')} {conteggio(ripetizioni, c)}" for c in CONTROLLI)
+        print(f"{domanda['id']:34s} {esiti}  ${sum(r.costo for r in ripetizioni):.4f}")
+    scrivi_report(esecuzioni, FILE_RISULTATI)
+    print("\n" + " · ".join(f"{c.removeprefix('esito_')} {totale(esecuzioni, c)}" for c in CONTROLLI))
+    print(f"Costo ${sum(r.costo for rip in esecuzioni for r in rip):.4f} · report: {FILE_RISULTATI}")
+
+
+if __name__ == "__main__":
+    main()

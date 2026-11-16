@@ -12,7 +12,7 @@ import argparse
 import json
 import os
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parent.parent
@@ -20,7 +20,9 @@ sys.path.insert(0, str(RADICE))
 
 import aikit.vectorstore as vectorstore  # noqa: E402
 import storico  # noqa: E402  (scripts/storico.py, accanto a questo file)
-from agents import Agent, RunContextWrapper, Runner, SQLiteSession, ToolCallItem, function_tool  # noqa: E402
+from agents import (  # noqa: E402
+    Agent, ModelSettings, RunContextWrapper, Runner, SQLiteSession, ToolCallItem, Usage, function_tool,
+)
 from aikit.embeddings import MODELLO_OPENAI as MODELLO_EMBEDDING  # noqa: E402
 from aikit.llm_client import cost_usd  # noqa: E402
 from openai import OpenAI  # noqa: E402
@@ -65,6 +67,8 @@ class Contesto:
     gara: str | None  # cartella in dati/gare/ della gara su cui si lavora
     scheda: dict | None = None  # dati/gare/<gara>/scheda.json, se la gara è indicata
     token_embedding: int = 0  # token degli embedding delle ricerche fatte in questo turno
+    fonti: list[str] = field(default_factory=list)  # id dei chunk restituiti da cerca_documenti nel turno
+    output_storico: list[str] = field(default_factory=list)  # risultati di query_db e gare_simili nel turno
 
 
 def cerca(domanda: str, gara: str | None, k: int = K) -> tuple[list[dict], int]:
@@ -116,17 +120,20 @@ def cerca_documenti(contesto: RunContextWrapper[Contesto], domanda: str) -> str:
         return "Errore: l'indice dei documenti è vuoto (va costruito con scripts/indicizza_documenti.py)."
     chunk, token = cerca(domanda, contesto.context.gara)
     contesto.context.token_embedding += token
+    contesto.context.fonti.extend(c["id"] for c in chunk)
     return "\n\n---\n\n".join(formatta_chunk(c) for c in chunk)
 
 
 @function_tool(description_override=storico.SCHEMA_GARE)
-def query_db(sql: str) -> str:
+def query_db(contesto: RunContextWrapper[Contesto], sql: str) -> str:
     """Esegue una SELECT sullo storico (la descrizione per l'LLM è storico.SCHEMA_GARE).
 
     Args:
         sql: una sola istruzione SELECT in dialetto SQLite sulla tabella gare.
     """
-    return storico.query_db(sql)
+    risultato = storico.query_db(sql)
+    contesto.context.output_storico.append(risultato)
+    return risultato
 
 
 def formatta_gare_simili(simili: storico.GareSimili) -> str:
@@ -150,7 +157,9 @@ def gare_simili(contesto: RunContextWrapper[Contesto]) -> str:
         simili = storico.gare_simili(scheda.get("cpv_divisione"), scheda.get("regione"), scheda.get("tipo_appalto"))
     except (ValueError, FileNotFoundError) as errore:
         return f"Errore: {errore}"
-    return formatta_gare_simili(simili)
+    risultato = formatta_gare_simili(simili)
+    contesto.context.output_storico.append(risultato)
+    return risultato
 
 
 def carica_scheda(gara: str) -> dict:
@@ -171,9 +180,32 @@ def istruzioni(gara: str | None, scheda: dict | None) -> str:
             f"{json.dumps(scheda, ensure_ascii=False, indent=2)}")
 
 
+def crea_agente(gara: str | None, temperatura: float | None = None) -> tuple[Agent, dict | None]:
+    """L'agente della chat e la scheda della gara (None senza gara).
+
+    temperatura None lascia il default del modello (la chat); la griglia usa 0.
+    """
+    scheda = carica_scheda(gara) if gara else None
+    strumenti = [cerca_documenti, query_db] + ([gare_simili] if scheda else [])
+    agente = Agent(name="Copilota gare", instructions=istruzioni(gara, scheda), model=MODELLO,
+                   tools=strumenti, model_settings=ModelSettings(temperature=temperatura))
+    return agente, scheda
+
+
+def costo_turno(uso: Usage, token_embedding: int) -> tuple[float, int]:
+    """Costo in dollari e token totali di un turno: modello + embedding delle ricerche."""
+    costo = cost_usd(MODELLO, uso.input_tokens, uso.output_tokens) + costo_embedding(token_embedding)
+    return costo, uso.input_tokens + uso.output_tokens + token_embedding
+
+
+def chiamate_tool(risultato) -> list:
+    """Le chiamate ai tool (nome, arguments) fatte dall'agente in un turno."""
+    return [item.raw_item for item in risultato.new_items if isinstance(item, ToolCallItem)]
+
+
 def stampa_traccia(risultato) -> None:
     """Le chiamate ai tool fatte dall'agente in questo turno."""
-    chiamate = [item.raw_item for item in risultato.new_items if isinstance(item, ToolCallItem)]
+    chiamate = chiamate_tool(risultato)
     if not chiamate:
         print("   (nessun tool chiamato)")
     for chiamata in chiamate:
@@ -192,10 +224,7 @@ def main() -> None:
     if not os.getenv("OPENAI_API_KEY"):
         sys.exit("OPENAI_API_KEY mancante: inseriscila nel file .env (vedi .env.example).")
 
-    scheda = carica_scheda(argomenti.gara) if argomenti.gara else None
-    strumenti = [cerca_documenti, query_db] + ([gare_simili] if scheda else [])
-    agente = Agent(name="Copilota gare", instructions=istruzioni(argomenti.gara, scheda),
-                   model=MODELLO, tools=strumenti)
+    agente, scheda = crea_agente(argomenti.gara)
     sessione = SQLiteSession(argomenti.sessione, FILE_SESSIONI)
     print(f"Sessione '{argomenti.sessione}'" + (f", gara {argomenti.gara}" if argomenti.gara else "")
           + ". Riga vuota o 'esci' per uscire.")
@@ -213,8 +242,7 @@ def main() -> None:
         contesto = Contesto(argomenti.gara, scheda)
         risultato = Runner.run_sync(agente, domanda, session=sessione, context=contesto)
         uso = risultato.context_wrapper.usage
-        costo = cost_usd(MODELLO, uso.input_tokens, uso.output_tokens) + costo_embedding(contesto.token_embedding)
-        token = uso.input_tokens + uso.output_tokens + contesto.token_embedding
+        costo, token = costo_turno(uso, contesto.token_embedding)
         costo_totale += costo
         token_totali += token
         stampa_traccia(risultato)

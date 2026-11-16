@@ -35,6 +35,7 @@ python scripts/indicizza_documenti.py      # costruisce l'indice Chroma (gare + 
 python scripts/estrai_scheda.py            # estrae la scheda di ogni gara in dati/gare/<gara>/scheda.json; richiede OPENAI_API_KEY
 python scripts/chat.py --sessione <nome>   # chat con l'agente (documenti, Codice, storico); richiede indice, gare.db e OPENAI_API_KEY
 python scripts/chat.py --sessione <nome> --gara pulizie-villoresi   # ... su una gara (cartella in dati/gare/, serve la scheda.json)
+python scripts/valuta.py --ripetizioni 3   # griglia di valutazione (dati/griglia.json) → docs/griglia-risultati.md; richiede OPENAI_API_KEY
 pytest                                     # test automatici (nessuna chiamata all'LLM)
 ```
 
