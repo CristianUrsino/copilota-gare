@@ -77,13 +77,17 @@ def testo_pulito(pdf: Path) -> str:
     return clean(testo_grezzo(pdf), PIPELINE_PDF)
 
 
-def chunk_del_pdf(pdf: Path) -> tuple[list[str], list[str], list[dict]]:
-    """Id, testi e metadata dei chunk di un PDF."""
-    gara = pdf.parent.name
-    pezzi = [p.strip() for p in chunk_recursive(testo_pulito(pdf), DIMENSIONE_CHUNK) if p.strip()]
-    ids = [f"{gara}-{pdf.stem}-{n:03d}" for n in range(1, len(pezzi) + 1)]
-    metadati = [{"fonte": pdf.name, "gara": gara, "tipo": "gara"} for _ in pezzi]
+def chunk_gara(testo: str, gara: str, nome_file: str) -> tuple[list[str], list[str], list[dict]]:
+    """Id, testi e metadata dei chunk del testo di un documento di gara."""
+    pezzi = [p.strip() for p in chunk_recursive(testo, DIMENSIONE_CHUNK) if p.strip()]
+    ids = [f"{gara}-{Path(nome_file).stem}-{n:03d}" for n in range(1, len(pezzi) + 1)]
+    metadati = [{"fonte": nome_file, "gara": gara, "tipo": "gara"} for _ in pezzi]
     return ids, pezzi, metadati
+
+
+def chunk_del_pdf(pdf: Path) -> tuple[list[str], list[str], list[dict]]:
+    """Id, testi e metadata dei chunk di un PDF (la gara è la cartella che lo contiene)."""
+    return chunk_gara(testo_pulito(pdf), pdf.parent.name, pdf.name)
 
 
 def sezioni_codice(testo: str) -> tuple[str, str]:
