@@ -24,3 +24,31 @@ Emersi dalla griglia dopo le correzioni (commit 3166bfd); risultati in `docs/gri
 - Il controllo del retrieval in `valuta.py` conta solo i chunk restituiti da `cerca_documenti`: se l'agente legge lo stesso documento con `leggi_file` risulta un falso negativo (es. **sicilia-certificazioni**, che legge il disciplinare con `leggi_file` e risponde bene) → sistemato in `valuta.py` (milestone 10, passo 0): conta anche la lettura dello stesso documento con i tool sui file.
 - L'agente aggiunge il nome della gara alla query di `cerca_documenti` anche con `--gara`, dove il filtro è già fisso, e questo peggiora il recupero → milestone 10/13.
 - Scheda decisione, **pulizie-sportesalute-er**: gli obblighi di esecuzione del capitolato vengono segnati come requisiti obbligatori (anche con gpt-4.1). Non cambia il verdetto perché sono tutti "da verificare" → specialista normativo / critico, milestone 13.
+- **villoresi-non-nei-documenti**: la risposta giusta "non è stato trovato" non passa il controllo, perché non è tra le formule di "non trovato" della griglia (falso negativo del controllo sulla risposta, non della ricerca) → da aggiungere alla griglia.
+
+## Milestone 10: prove sulla ricerca
+
+Ogni prova si misura con la griglia (3 ripetizioni) contro la baseline della milestone 10
+(commit d0a9fc6: tool 15,3/17, retrieval 9,0/15, risposta 8,7/16).
+
+**BM25 ibrido: scartato.** Schema della lezione M3 L04: `rank-bm25` (`BM25Okapi`) sui testi
+della collection con gli stessi filtri, tokenizzazione italiana (parole vuote, numeri composti
+interi e a pezzi, "art. 100" → `art100`), 10 candidati per ricerca fusi con RRF (60). Risultato:
+tool 15,0, retrieval **6,7** (da 9,0), risposta **7,0** (da 8,7).
+- Peggiorate: villoresi-fatturato (retrieval e risposta da 3/3 a 0/3: con "requisiti fatturato"
+  BM25 porta in alto i chunk 034-036, le regole per i raggruppamenti dove "requisiti" si ripete, al
+  posto del 030), regressione-fatturato-senza-gara (retrieval da 3/3 a 0/3, stessa causa),
+  soccorso-istruttorio (retrieval da 3/3 a 0/3: "soccorso istruttorio" compare in tutti i
+  disciplinari, che superano l'art. 101 del Codice).
+- Migliorata: ordine-generale (retrieval da 0/3 a 3/3: entra l'art. 95).
+- Invariate le altre domande delle note: villoresi-scadenza, villoresi-criterio (prezzo fisso) e
+  caserta-certificazioni restano 0/3.
+- Causa: le query dell'agente sono poche parole generiche, frequenti nei disciplinari; BM25
+  premia la frequenza di quelle parole più del contenuto. I riferimenti esatti (CIG, articoli)
+  li trova già la ricerca semantica o l'agente con i tool sui file.
+- Non tarato apposta: dare pesi diversi alle due liste, o usare BM25 solo per le query con
+  riferimenti esatti, vorrebbe dire scegliere i parametri guardando le domande della griglia,
+  cioè tarare sulla griglia (contro la decisione 10: si aggiunge e si misura, si tiene solo se
+  migliora).
+- Pista futura: l'unico guadagno (ordine-generale, l'art. 95 che entra nei risultati) dice che
+  BM25 aiuta sui riferimenti normativi; da riprovare con domande nuove, non della griglia.
