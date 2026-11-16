@@ -20,8 +20,9 @@ sys.path.insert(0, str(RADICE))
 
 import aikit.vectorstore as vectorstore  # noqa: E402
 from agents import Agent, RunContextWrapper, Runner, SQLiteSession, ToolCallItem, function_tool  # noqa: E402
-from aikit.embeddings import embed  # noqa: E402
+from aikit.embeddings import MODELLO_OPENAI as MODELLO_EMBEDDING  # noqa: E402
 from aikit.llm_client import cost_usd  # noqa: E402
+from openai import OpenAI  # noqa: E402
 
 # Stessa collection e stessa cartella di scripts/indicizza_documenti.py.
 vectorstore.CHROMA_DIR = RADICE / "chroma"
@@ -29,6 +30,7 @@ COLLECTION = "documenti"
 CARTELLA_GARE = RADICE / "dati" / "gare"
 FILE_SESSIONI = RADICE / "dati" / "sessioni.db"
 MODELLO = "gpt-4.1-mini"
+PREZZO_EMBEDDING = 0.02  # USD per milione di token di text-embedding-3-small (come in aikit.embeddings)
 K = 5  # chunk restituiti da cerca_documenti
 COMANDI_USCITA = {"", "esci", "exit", "quit"}
 
@@ -52,24 +54,31 @@ class Contesto:
     """Dati della chat passati al tool, non visti dal modello."""
 
     gara: str | None  # cartella in dati/gare/ della gara su cui si lavora
+    token_embedding: int = 0  # token degli embedding delle ricerche fatte in questo turno
 
 
-def cerca(domanda: str, gara: str | None, k: int = K) -> list[dict]:
-    """I k chunk più simili alla domanda; se la gara è indicata, solo i suoi e quelli del Codice.
+def cerca(domanda: str, gara: str | None, k: int = K) -> tuple[list[dict], int]:
+    """I k chunk più simili alla domanda e i token dell'embedding della domanda.
 
-    Stesso formato di aikit.vectorstore.search, che però non accetta filtri:
-    dict {"id", "testo", "score", ...metadata}.
+    Se la gara è indicata, solo i chunk suoi e quelli del Codice. Stesso formato di
+    aikit.vectorstore.search, che però non accetta filtri: dict {"id", "testo", "score", ...metadata}.
+    L'embedding si chiede direttamente all'API (stesso modello di aikit) per leggerne i token.
     """
     collection = vectorstore.apri_collection(COLLECTION)
     filtro = None if gara is None else {"$or": [{"gara": gara}, {"tipo": "normativa"}]}
-    vettore = embed([domanda], backend="openai")[0]
-    risposta = collection.query(query_embeddings=[vettore], n_results=k, where=filtro)
-    return [
+    embedding = OpenAI().embeddings.create(model=MODELLO_EMBEDDING, input=[domanda])
+    risposta = collection.query(query_embeddings=[embedding.data[0].embedding], n_results=k, where=filtro)
+    chunk = [
         {"id": id_, "testo": testo, "score": 1 - distanza, **(metadati or {})}
         for id_, testo, distanza, metadati in zip(
             risposta["ids"][0], risposta["documents"][0], risposta["distances"][0], risposta["metadatas"][0]
         )
     ]
+    return chunk, embedding.usage.total_tokens
+
+
+def costo_embedding(token: int) -> float:
+    return token / 1_000_000 * PREZZO_EMBEDDING
 
 
 def formatta_chunk(chunk: dict) -> str:
@@ -95,7 +104,9 @@ def cerca_documenti(contesto: RunContextWrapper[Contesto], domanda: str) -> str:
     collection = vectorstore.apri_collection(COLLECTION)
     if collection.count() == 0:
         return "Errore: l'indice dei documenti è vuoto (va costruito con scripts/indicizza_documenti.py)."
-    return "\n\n---\n\n".join(formatta_chunk(c) for c in cerca(domanda, contesto.context.gara))
+    chunk, token = cerca(domanda, contesto.context.gara)
+    contesto.context.token_embedding += token
+    return "\n\n---\n\n".join(formatta_chunk(c) for c in chunk)
 
 
 def istruzioni(gara: str | None) -> str:
@@ -139,7 +150,9 @@ def main() -> None:
     print(f"Sessione '{argomenti.sessione}'" + (f", gara {argomenti.gara}" if argomenti.gara else "")
           + ". Riga vuota o 'esci' per uscire.")
 
+    # Totale della conversazione in corso: riparte da zero a ogni avvio, non si salva.
     costo_totale = 0.0
+    token_totali = 0
     while True:
         try:
             domanda = input("\nTu: ").strip()
@@ -147,14 +160,19 @@ def main() -> None:
             break
         if domanda.lower() in COMANDI_USCITA:
             break
-        risultato = Runner.run_sync(agente, domanda, session=sessione, context=Contesto(argomenti.gara))
+        contesto = Contesto(argomenti.gara)
+        risultato = Runner.run_sync(agente, domanda, session=sessione, context=contesto)
         uso = risultato.context_wrapper.usage
-        costo = cost_usd(MODELLO, uso.input_tokens, uso.output_tokens)
+        costo = cost_usd(MODELLO, uso.input_tokens, uso.output_tokens) + costo_embedding(contesto.token_embedding)
+        token = uso.input_tokens + uso.output_tokens + contesto.token_embedding
         costo_totale += costo
+        token_totali += token
         stampa_traccia(risultato)
         print(f"\nAgente: {risultato.final_output}")
-        print(f"   [{uso.requests} chiamate, {uso.input_tokens} token in, {uso.output_tokens} out, ${costo:.4f}]")
-    print(f"\nCosto della sessione (solo modello, embedding esclusi): ${costo_totale:.4f}")
+        print(f"   [risposta: {uso.requests} chiamate, {uso.input_tokens} token in, {uso.output_tokens} out, "
+              f"{contesto.token_embedding} embedding, ${costo:.6f}]")
+        print(f"   [totale conversazione: {token_totali} token, ${costo_totale:.6f}]")
+    print(f"\nCosto della conversazione (modello + embedding): {token_totali} token, ${costo_totale:.6f}")
 
 
 if __name__ == "__main__":
