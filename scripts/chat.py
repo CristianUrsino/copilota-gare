@@ -104,24 +104,60 @@ def formatta_chunk(chunk: dict) -> str:
     return f"[fonte: {fonte}]\n{chunk['testo']}"
 
 
+def gare_disponibili() -> dict[str, str]:
+    """Cartella -> oggetto (dalla scheda, se c'è) di ogni gara in dati/gare/."""
+    gare = {}
+    for cartella in sorted(p for p in CARTELLA_GARE.iterdir() if p.is_dir()):
+        file_scheda = cartella / "scheda.json"
+        scheda = json.loads(file_scheda.read_text(encoding="utf-8")) if file_scheda.exists() else {}
+        gare[cartella.name] = scheda.get("oggetto") or ""
+    return gare
+
+
+def ricerca_documenti(contesto: RunContextWrapper[Contesto], domanda: str, gara: str | None) -> str:
+    """La ricerca dei due tool cerca_documenti: con --gara il filtro è fisso, altrimenti vale `gara`."""
+    collection = vectorstore.apri_collection(COLLECTION)
+    if collection.count() == 0:
+        return "Errore: l'indice dei documenti è vuoto (va costruito con scripts/indicizza_documenti.py)."
+    filtro_gara = contesto.context.gara or gara  # con --gara il filtro resta fisso
+    if filtro_gara and filtro_gara not in gare_disponibili():
+        return f"Errore: gara {filtro_gara!r} sconosciuta. Gare disponibili: {', '.join(gare_disponibili())}."
+    chunk, token = cerca(domanda, filtro_gara)
+    contesto.context.token_embedding += token
+    contesto.context.fonti.extend(c["id"] for c in chunk)
+    return "\n\n---\n\n".join(formatta_chunk(c) for c in chunk)
+
+
+# Due versioni dello stesso tool per il modello: senza --gara può scegliere la gara (parametro
+# opzionale); con --gara il filtro è fisso e il parametro non c'è, così non viene tentato di
+# ripetere la gara nella query.
 @function_tool
-def cerca_documenti(contesto: RunContextWrapper[Contesto], domanda: str) -> str:
+def cerca_documenti(contesto: RunContextWrapper[Contesto], domanda: str, gara: str | None = None) -> str:
     """Cerca nei documenti delle gare (disciplinari, capitolati) e nel Codice dei contratti
     pubblici (D.Lgs. 36/2023) i brani più pertinenti alla domanda, ognuno con la sua fonte.
-    Se c'è una gara su cui stai lavorando, cerca solo nei suoi documenti e nel Codice.
+
+    Args:
+        domanda: le parole chiave del concetto cercato, in italiano (es. "soccorso istruttorio",
+            "scadenza presentazione offerte"). Non aggiungere parole generiche come "Codice dei
+            contratti", "gara" o il nome della gara: peggiorano la ricerca.
+        gara: la cartella di una gara dell'elenco nelle istruzioni (es. "pulizie-villoresi") se la
+            domanda riguarda quella gara: la ricerca si limita ai suoi documenti e al Codice.
+            Lascialo vuoto per cercare in tutte le gare.
+    """
+    return ricerca_documenti(contesto, domanda, gara)
+
+
+@function_tool(name_override="cerca_documenti")
+def cerca_documenti_gara_fissa(contesto: RunContextWrapper[Contesto], domanda: str) -> str:
+    """Cerca nei documenti della gara su cui stai lavorando e nel Codice dei contratti pubblici
+    (D.Lgs. 36/2023) i brani più pertinenti alla domanda, ognuno con la sua fonte.
 
     Args:
         domanda: le parole chiave del concetto cercato, in italiano (es. "soccorso istruttorio",
             "scadenza presentazione offerte"). Non aggiungere parole generiche come "Codice dei
             contratti", "gara" o il nome della gara: peggiorano la ricerca.
     """
-    collection = vectorstore.apri_collection(COLLECTION)
-    if collection.count() == 0:
-        return "Errore: l'indice dei documenti è vuoto (va costruito con scripts/indicizza_documenti.py)."
-    chunk, token = cerca(domanda, contesto.context.gara)
-    contesto.context.token_embedding += token
-    contesto.context.fonti.extend(c["id"] for c in chunk)
-    return "\n\n---\n\n".join(formatta_chunk(c) for c in chunk)
+    return ricerca_documenti(contesto, domanda, None)
 
 
 @function_tool(description_override=storico.SCHEMA_GARE)
@@ -170,13 +206,16 @@ def carica_scheda(gara: str) -> dict:
 
 
 def istruzioni(gara: str | None, scheda: dict | None) -> str:
-    """Istruzioni dell'agente, con la scheda della gara se indicata."""
+    """Istruzioni dell'agente: con la gara indicata la sua scheda, altrimenti l'elenco delle gare."""
     if gara is None or scheda is None:
-        return ISTRUZIONI
-    return (f"{ISTRUZIONI}\n\nGara su cui stai lavorando (cartella {gara}). Questa scheda è un riassunto "
-            f"estratto automaticamente: non citarla come fonte, ma verifica nei documenti con "
-            f"cerca_documenti e cita quelli della gara {gara}. Per confrontarla con lo storico usa "
-            f"il tool gare_simili.\n"
+        elenco = "\n".join(f"- {cartella}: {oggetto}" for cartella, oggetto in gare_disponibili().items())
+        return (f"{ISTRUZIONI}\n\nGare disponibili nei documenti (cartella: oggetto). Se la domanda riguarda "
+                f"una di queste gare, passa la sua cartella nel parametro gara di cerca_documenti.\n{elenco}")
+    return (f"{ISTRUZIONI}\n\nGara su cui stai lavorando (cartella {gara}). La scheda qui sotto è un riassunto "
+            f"estratto automaticamente e serve solo per orientarti: per ogni fatto (date, importi, CIG, "
+            f"criterio, requisiti...) cerca sempre nei documenti con cerca_documenti e cita il documento. "
+            f"Solo se il dato non si trova nei documenti puoi usare la scheda, scrivendo esplicitamente "
+            f"\"dalla scheda estratta\". Per confrontare la gara con lo storico usa il tool gare_simili.\n"
             f"{json.dumps(scheda, ensure_ascii=False, indent=2)}")
 
 
@@ -186,7 +225,10 @@ def crea_agente(gara: str | None, temperatura: float | None = None) -> tuple[Age
     temperatura None lascia il default del modello (la chat); la griglia usa 0.
     """
     scheda = carica_scheda(gara) if gara else None
-    strumenti = [cerca_documenti, query_db] + ([gare_simili] if scheda else [])
+    if scheda:
+        strumenti = [cerca_documenti_gara_fissa, query_db, gare_simili]
+    else:
+        strumenti = [cerca_documenti, query_db]
     agente = Agent(name="Copilota gare", instructions=istruzioni(gara, scheda), model=MODELLO,
                    tools=strumenti, model_settings=ModelSettings(temperature=temperatura))
     return agente, scheda

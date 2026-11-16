@@ -42,7 +42,10 @@ Tabella gare, una riga per gara:
   con varianti (usa LIKE); spesso NULL
 - data_aggiudicazione TEXT: 'AAAA-MM-GG' (filtra l'anno con data_aggiudicazione LIKE '2023%')
 - stazione_appaltante TEXT: ente che ha bandito la gara
-Il ribasso medio si calcola con AVG(ribasso), che ignora i NULL."""
+Regole:
+- Per un settore filtra su cpv_divisione; usa tipo_appalto solo come ripiego quando il CPV manca.
+- Per contare le gare usa COUNT(*) senza filtrare su ribasso, e riporta anche COUNT(ribasso)
+  (quante gare hanno il ribasso). Il ribasso medio è AVG(ribasso), che ignora già i NULL."""
 
 INIZIO_SELECT = re.compile(r"^\s*select\b", re.IGNORECASE)
 
