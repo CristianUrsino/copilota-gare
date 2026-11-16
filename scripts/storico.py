@@ -107,11 +107,12 @@ class GareSimili:
     ribasso_zero: int
 
 
-def gare_simili(cpv_divisione: str | None, regione: str, tipo_appalto: str | None,
-                db: Path = FILE_DB) -> GareSimili:
-    """Gare dello storico con stessa divisione CPV e regione (decisione 3).
+def filtro_simili(cpv_divisione: str | None, regione: str,
+                  tipo_appalto: str | None) -> tuple[str, tuple[str, ...], str, bool]:
+    """Filtro SQL delle gare simili (decisione 3): (WHERE, parametri, criterio, ripiego).
 
-    Se la divisione CPV manca, ripiega su tipo appalto + regione (senza distinzione di maiuscole).
+    Stessa divisione CPV e regione; se la divisione CPV manca, ripiega su tipo appalto + regione
+    (senza distinzione di maiuscole).
     """
     if not regione:
         raise ValueError("Regione mancante: senza regione non si cercano gare simili.")
@@ -123,6 +124,13 @@ def gare_simili(cpv_divisione: str | None, regione: str, tipo_appalto: str | Non
         criterio, ripiego = f"tipo appalto {tipo_appalto.lower()} + {regione} (ripiego: CPV mancante)", True
     else:
         raise ValueError("Mancano sia la divisione CPV sia il tipo di appalto: impossibile cercare gare simili.")
+    return filtro, parametri, criterio, ripiego
+
+
+def gare_simili(cpv_divisione: str | None, regione: str, tipo_appalto: str | None,
+                db: Path = FILE_DB) -> GareSimili:
+    """Gare dello storico con stessa divisione CPV e regione, con ripiego (vedi filtro_simili)."""
+    filtro, parametri, criterio, ripiego = filtro_simili(cpv_divisione, regione, tipo_appalto)
     with closing(connetti(db)) as connessione:
         gare, con_ribasso, media, zero = connessione.execute(
             f"SELECT COUNT(*), COUNT(ribasso), AVG(ribasso), COALESCE(SUM(ribasso = 0), 0) FROM gare WHERE {filtro}",

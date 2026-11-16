@@ -33,6 +33,7 @@ python scripts/costruisci_db.py            # costruisce dati/gare.db dal campion
 python scripts/costruisci_db.py --scarica  # costruisce dati/gare.db dai dati completi del MIT (~500 MB)
 python scripts/indicizza_documenti.py      # costruisce l'indice Chroma (gare + Codice); richiede OPENAI_API_KEY nel .env
 python scripts/estrai_scheda.py            # estrae la scheda di ogni gara in dati/gare/<gara>/scheda.json; richiede OPENAI_API_KEY
+python scripts/scheda_decisione.py --gara pulizie-villoresi   # scheda "partecipare o no" → dati/gare/<gara>/decisione.json; richiede scheda.json, indice, gare.db e OPENAI_API_KEY
 python scripts/chat.py --sessione <nome>   # chat con l'agente (documenti, Codice, storico); richiede indice, gare.db e OPENAI_API_KEY
 python scripts/chat.py --sessione <nome> --gara pulizie-villoresi   # ... su una gara (cartella in dati/gare/, serve la scheda.json)
 python scripts/valuta.py --ripetizioni 3   # griglia di valutazione (dati/griglia.json) → docs/griglia-risultati.md; richiede OPENAI_API_KEY
@@ -42,6 +43,8 @@ pytest                                     # test automatici (nessuna chiamata a
 La chat salva la conversazione in `dati/sessioni.db`: riaprendola con lo stesso `--sessione` riprende da dove era rimasta. Riga vuota o `esci` per uscire.
 
 Con `--gara` l'agente può anche elencare, cercare e leggere (a pagine, in sola lettura) i file della cartella della gara, compresi gli allegati in `dati/gare/<gara>/allegati/`: gli allegati non vengono indicizzati, si leggono a richiesta.
+
+La scheda "partecipare o no" confronta i requisiti della gara con il profilo dell'azienda (`dati/profilo_azienda.md`): il modello classifica ogni requisito come posseduto, mancante o da verificare, citando il passo del documento e le righe del profilo; storico, controlli (importo, regione, scadenza) e verdetto sono calcolati in codice con regole fisse. Con `--gara` la chat la legge con il tool `scheda_decisione`, senza ricalcolarla. Due semplificazioni dei controlli: una gara fuori dalle regioni operative è un rischio medio (non porta da sola alla riserva) e l'importo a base di gara si confronta con il fatturato medio annuo senza dividerlo per la durata del contratto.
 
 ## Dati
 

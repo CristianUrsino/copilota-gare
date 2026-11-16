@@ -107,7 +107,7 @@ Disciplinare, artt. 6.1-6.3:
 | ISO 14001:2015 | posseduta | posseduto |
 | ISO 45001:2018 | in acquisizione, prevista 2026 | mancante |
 | ISO/IEC 27001 | non posseduta | mancante |
-| Elenco attrezzature e materiali conformi ai CAM | documento dell'offerta tecnica, non un requisito di partecipazione | non obbligatorio (se valutato: da verificare) |
+| Elenco attrezzature e materiali conformi ai CAM | il profilo non ne parla | obbligatorio, da verificare (corretto dopo il lancio della scheda: è il requisito di capacità tecnica dell'art. 6.3 lett. C, con la sua comprova, non un documento dell'offerta come scritto prima) |
 
 Non nella scheda (quindi la scheda non lo valuterà): un unico contratto analogo nell'ultimo
 triennio per istituti o luoghi di cultura, di almeno € 1.250.000 (art. 6.3 a). Nitida non lo ha

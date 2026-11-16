@@ -1,0 +1,104 @@
+{
+  "gara": "pulizie-villoresi",
+  "verdetto": "partecipare con riserva",
+  "motivazione": [
+    "requisito da verificare: Iscrizione al Registro delle Imprese o Albo provinciale delle Imprese artigiane con fascia di classificazione minima lotto 1: c, lotto 2: a, lotto 3: b, lotto 4: b",
+    "requisito da verificare: Polizza assicurativa responsabilità civile con massimale annuo minimo €500000",
+    "requisito da verificare: Possesso requisiti cumulativi in caso di partecipazione in forma aggregata, con capogruppo mandataria con requisiti maggioritari"
+  ],
+  "requisiti": [
+    {
+      "requisito": "Iscrizione al Registro delle Imprese o Albo provinciale delle Imprese artigiane con fascia di classificazione minima lotto 1: c, lotto 2: a, lotto 3: b, lotto 4: b",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "- Iscrizione CCIAA; DURC regolare",
+      "motivo": "Il profilo indica l'iscrizione alla CCIAA (Camera di Commercio), che equivale all'iscrizione al Registro delle Imprese, ma non specifica la fascia di classificazione né l'iscrizione all'Albo delle Imprese artigiane. Non è indicata la fascia richiesta per i lotti.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-villoresi-disciplinare-034",
+      "nota": null
+    },
+    {
+      "requisito": "Polizza assicurativa responsabilità civile con massimale annuo minimo €500000",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non menziona alcuna polizza assicurativa RCT né il relativo massimale.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-villoresi-disciplinare-107",
+      "nota": null
+    },
+    {
+      "requisito": "Esecuzione negli ultimi 3 anni di almeno 2 servizi analoghi per importo almeno pari alla base d'asta del lotto",
+      "obbligatorio": true,
+      "esito": "posseduto",
+      "evidenza_profilo": "- Pulizia uffici comunali — Comune di Modena — € 1.200.000 (contratto triennale 2022–2024) | - Sanificazione plessi scolastici — ente pubblico ER — € 640.000/anno (2023–2024) | - Pulizia sede ASL — € 480.000/anno (2021–2023) | - Importo massimo di un singolo contratto gestito: ~€ 1.200.000 (triennale, ~€ 400.000/anno)",
+      "motivo": "Il profilo elenca almeno 3 servizi analoghi svolti negli ultimi 3 anni: Comune di Modena (2022–2024, €1.200.000 totali), sanificazione plessi scolastici (2023–2024, €640.000/anno), pulizia sede ASL (2021–2023, €480.000/anno). L'importo massimo di un singolo contratto gestito è €1.200.000 (triennale). Per i lotti 2, 3 e 4 (base d’asta inferiore a €50.000), il requisito è sicuramente soddisfatto. Per il lotto 1 (base d’asta €142.853,44), i servizi elencati coprono ampiamente la soglia richiesta.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-villoresi-disciplinare-032",
+      "nota": null
+    },
+    {
+      "requisito": "Possesso requisiti cumulativi in caso di partecipazione in forma aggregata, con capogruppo mandataria con requisiti maggioritari",
+      "obbligatorio": false,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non indica la partecipazione in forma aggregata né fornisce informazioni sulla ripartizione dei requisiti tra più soggetti.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-villoresi-disciplinare-032",
+      "nota": null
+    }
+  ],
+  "controlli": [
+    {
+      "nome": "importo",
+      "livello": "nessun rischio",
+      "dettaglio": "importo € 248.427; fatturato medio annuo € 2.330.000; contratto più grande gestito € 1.200.000"
+    },
+    {
+      "nome": "regione",
+      "livello": "nessun rischio",
+      "dettaglio": "Lombardia, tra le regioni operative"
+    }
+  ],
+  "avvisi": [
+    "scadenza per le offerte passata (20/06/2024)"
+  ],
+  "storico": {
+    "criterio": "divisione CPV 90 + Lombardia",
+    "ripiego": false,
+    "gare": 40,
+    "gruppi": [
+      {
+        "gruppo": "competitive",
+        "gare": 26,
+        "con_ribasso": 10,
+        "ribasso_medio": 13.3194,
+        "ribasso_mediano": 11.49,
+        "importo_medio": 1822391.8753846155,
+        "poche_gare": false
+      },
+      {
+        "gruppo": "affidamenti diretti",
+        "gare": 12,
+        "con_ribasso": 6,
+        "ribasso_medio": 9.332333333333333,
+        "ribasso_mediano": 2.137,
+        "importo_medio": 152051.325,
+        "poche_gare": true
+      },
+      {
+        "gruppo": "procedura non indicata",
+        "gare": 2,
+        "con_ribasso": 2,
+        "ribasso_medio": 27.915,
+        "ribasso_mediano": 27.915,
+        "importo_medio": 1054795.72,
+        "poche_gare": true
+      }
+    ],
+    "avviso": "medie indicative: gli esiti coprono solo una parte delle gare"
+  },
+  "errore_storico": null,
+  "modello": "gpt-4.1",
+  "costo_usd": 0.02047092
+}

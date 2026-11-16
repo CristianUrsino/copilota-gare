@@ -19,6 +19,7 @@ RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
 
 import aikit.vectorstore as vectorstore  # noqa: E402
+import decisione  # noqa: E402  (scripts/decisione.py, accanto a questo file)
 import file_gara  # noqa: E402  (scripts/file_gara.py, accanto a questo file)
 import storico  # noqa: E402  (scripts/storico.py, accanto a questo file)
 from agents import (  # noqa: E402
@@ -74,15 +75,19 @@ class Contesto:
     file_consultati: list[str] = field(default_factory=list)  # file letti o trovati dai tool sui file nel turno
 
 
-def cerca(domanda: str, gara: str | None, k: int = K) -> tuple[list[dict], int]:
+def cerca(domanda: str, gara: str | None, k: int = K, solo_gara: bool = False) -> tuple[list[dict], int]:
     """I k chunk più simili alla domanda e i token dell'embedding della domanda.
 
-    Se la gara è indicata, solo i chunk suoi e quelli del Codice. Stesso formato di
+    Se la gara è indicata, solo i chunk suoi e quelli del Codice (con solo_gara, senza il
+    Codice: è la ricerca dei requisiti della scheda decisione). Stesso formato di
     aikit.vectorstore.search, che però non accetta filtri: dict {"id", "testo", "score", ...metadata}.
     L'embedding si chiede direttamente all'API (stesso modello di aikit) per leggerne i token.
     """
     collection = vectorstore.apri_collection(COLLECTION)
-    filtro = None if gara is None else {"$or": [{"gara": gara}, {"tipo": "normativa"}]}
+    if gara is None:
+        filtro = None
+    else:
+        filtro = {"gara": gara} if solo_gara else {"$or": [{"gara": gara}, {"tipo": "normativa"}]}
     embedding = OpenAI().embeddings.create(model=MODELLO_EMBEDDING, input=[domanda])
     risposta = collection.query(query_embeddings=[embedding.data[0].embedding], n_results=k, where=filtro)
     chunk = [
@@ -260,6 +265,21 @@ def leggi_file(contesto: RunContextWrapper[Contesto], percorso: str, offset: int
     return risultato
 
 
+@function_tool
+def scheda_decisione(contesto: RunContextWrapper[Contesto]) -> str:
+    """Restituisce la scheda "partecipare o no" della gara su cui stai lavorando, già calcolata:
+    verdetto con le regole scattate, requisiti posseduti/mancanti/da verificare con le fonti,
+    controlli su importo, regione e scadenza, storico delle gare simili. Riporta il verdetto così
+    com'è: non ricalcolarlo e non cambiarlo."""
+    file_decisione = CARTELLA_GARE / contesto.context.gara / "decisione.json"
+    if not file_decisione.exists():
+        return (f"Errore: la scheda partecipare o no della gara {contesto.context.gara} non è ancora stata "
+                f"calcolata (si calcola con scripts/scheda_decisione.py --gara {contesto.context.gara}).")
+    risultato = decisione.in_markdown(json.loads(file_decisione.read_text(encoding="utf-8")))
+    contesto.context.file_consultati.append(file_decisione.name)
+    return risultato
+
+
 def carica_scheda(gara: str) -> dict:
     file_scheda = CARTELLA_GARE / gara / "scheda.json"
     if not file_scheda.exists():
@@ -278,6 +298,8 @@ def istruzioni(gara: str | None, scheda: dict | None) -> str:
             f"criterio, requisiti...) cerca sempre nei documenti con cerca_documenti e cita il documento. "
             f"Solo se il dato non si trova nei documenti puoi usare la scheda, scrivendo esplicitamente "
             f"\"dalla scheda estratta\". Per confrontare la gara con lo storico usa il tool gare_simili.\n"
+            f"Se chiedono se partecipare o se conviene, usa scheda_decisione e riporta il suo verdetto e le "
+            f"regole scattate così come sono, senza ricalcolarlo né cambiarlo.\n"
             f"Usa prima cerca_documenti. I tool sui file della cartella della gara (elenca_file, "
             f"cerca_nei_file, leggi_file) usali quando la risposta non è nei documenti indicizzati o "
             f"quando la domanda riguarda un allegato (sottocartella allegati/, non indicizzata); cita il "
@@ -296,7 +318,8 @@ def crea_agente(gara: str | None, temperatura: float | None = None) -> tuple[Age
     """
     scheda = carica_scheda(gara) if gara else None
     if scheda:
-        strumenti = [cerca_documenti_gara_fissa, query_db, gare_simili, elenca_file, cerca_nei_file, leggi_file]
+        strumenti = [cerca_documenti_gara_fissa, query_db, gare_simili, elenca_file, cerca_nei_file, leggi_file,
+                     scheda_decisione]
     else:
         strumenti = [cerca_documenti, query_db]
     agente = Agent(name="Copilota gare", instructions=istruzioni(gara, scheda), model=MODELLO,

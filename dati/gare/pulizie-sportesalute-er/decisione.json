@@ -1,0 +1,125 @@
+{
+  "gara": "pulizie-sportesalute-er",
+  "verdetto": "partecipare con riserva",
+  "motivazione": [
+    "requisito da verificare: idoneità tecnico-professionale",
+    "requisito da verificare: rispetto norme sicurezza D.Lgs. 81/08",
+    "requisito da verificare: formazione personale minimo 32 ore",
+    "requisito da verificare: uso prodotti conformi Decreto Ministero Ambiente 29/01/2021",
+    "requisito da verificare: personale con rapporto di lavoro subordinato",
+    "requisito da verificare: rispetto contratti collettivi nazionali e territoriali"
+  ],
+  "requisiti": [
+    {
+      "requisito": "idoneità tecnico-professionale",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "## Idoneità | - Iscrizione alla white list prefettizia (Prefettura di Bologna) | - Iscrizione CCIAA; DURC regolare | - Nessuna causa di esclusione (art. 94–95 D.Lgs. 36/2023)",
+      "motivo": "Il profilo aziendale attesta l'iscrizione alla white list prefettizia, alla CCIAA, DURC regolare e assenza di cause di esclusione, che sono elementi di idoneità generale. Tuttavia, non è specificato se l'azienda possiede tutta la documentazione richiesta per l'idoneità tecnico-professionale ex art. 26 D.Lgs. 81/08 (DUVRI), né se aggiorna periodicamente tale documentazione.",
+      "fonte_file": "capitolato.pdf",
+      "fonte_chunk": "pulizie-sportesalute-er-capitolato-010",
+      "nota": null
+    },
+    {
+      "requisito": "rispetto norme sicurezza D.Lgs. 81/08",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non fornisce informazioni specifiche sulla gestione della sicurezza, sulla nomina del Responsabile SPP, né sull'adozione di procedure e documenti previsti dal D.Lgs. 81/08. Non si menzionano attestazioni o procedure interne di sicurezza.",
+      "fonte_file": "capitolato.pdf",
+      "fonte_chunk": "pulizie-sportesalute-er-capitolato-008",
+      "nota": null
+    },
+    {
+      "requisito": "formazione personale minimo 32 ore",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non riporta alcuna informazione sulla formazione specifica del personale, né sul numero di ore svolte, né su programmi o attestati di formazione.",
+      "fonte_file": "capitolato.pdf",
+      "fonte_chunk": "pulizie-sportesalute-er-capitolato-043",
+      "nota": null
+    },
+    {
+      "requisito": "uso prodotti conformi Decreto Ministero Ambiente 29/01/2021",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non contiene alcuna informazione sui prodotti utilizzati dall'azienda, né sulla loro conformità al Decreto Ministero Ambiente 29/01/2021 o sul possesso di etichette ambientali.",
+      "fonte_file": "capitolato.pdf",
+      "fonte_chunk": "pulizie-sportesalute-er-capitolato-012",
+      "nota": null
+    },
+    {
+      "requisito": "personale con rapporto di lavoro subordinato",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "- Dipendenti: 85",
+      "motivo": "Il profilo indica che l'azienda ha 85 dipendenti, ma non specifica se tutti sono assunti con rapporto di lavoro subordinato, né fornisce dettagli sulle qualifiche o sulle posizioni assicurative.",
+      "fonte_file": "capitolato.pdf",
+      "fonte_chunk": "pulizie-sportesalute-er-capitolato-035",
+      "nota": null
+    },
+    {
+      "requisito": "rispetto contratti collettivi nazionali e territoriali",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non menziona l'applicazione di contratti collettivi nazionali o territoriali, né fornisce informazioni sulle condizioni normative e retributive applicate ai dipendenti.",
+      "fonte_file": "capitolato.pdf",
+      "fonte_chunk": "pulizie-sportesalute-er-capitolato-066",
+      "nota": null
+    }
+  ],
+  "controlli": [
+    {
+      "nome": "importo",
+      "livello": "nessun rischio",
+      "dettaglio": "importo € 192.533; fatturato medio annuo € 2.330.000; contratto più grande gestito € 1.200.000"
+    },
+    {
+      "nome": "regione",
+      "livello": "nessun rischio",
+      "dettaglio": "Emilia-Romagna, tra le regioni operative"
+    }
+  ],
+  "avvisi": [],
+  "storico": {
+    "criterio": "tipo appalto servizi + Emilia-Romagna (ripiego: CPV mancante)",
+    "ripiego": true,
+    "gare": 66,
+    "gruppi": [
+      {
+        "gruppo": "competitive",
+        "gare": 1,
+        "con_ribasso": 1,
+        "ribasso_medio": 0.0,
+        "ribasso_mediano": 0.0,
+        "importo_medio": 7500.0,
+        "poche_gare": true
+      },
+      {
+        "gruppo": "affidamenti diretti",
+        "gare": 0,
+        "con_ribasso": 0,
+        "ribasso_medio": null,
+        "ribasso_mediano": null,
+        "importo_medio": null,
+        "poche_gare": true
+      },
+      {
+        "gruppo": "procedura non indicata",
+        "gare": 65,
+        "con_ribasso": 54,
+        "ribasso_medio": 7.940620370370371,
+        "ribasso_mediano": 0.01,
+        "importo_medio": 680637.9147692308,
+        "poche_gare": false
+      }
+    ],
+    "avviso": "medie indicative: gli esiti coprono solo una parte delle gare"
+  },
+  "errore_storico": null,
+  "modello": "gpt-4.1",
+  "costo_usd": 0.028177459999999998
+}

@@ -1,0 +1,144 @@
+{
+  "gara": "manutenzione-pulizia-reggia-caserta",
+  "verdetto": "non partecipare",
+  "motivazione": [
+    "requisito obbligatorio mancante: Certificazione SA 8000 responsabilità sociale",
+    "requisito obbligatorio mancante: Certificazione ISO 45001:2018 sicurezza sul lavoro",
+    "requisito obbligatorio mancante: Certificazione ISO/IEC 27001:2013 sicurezza delle informazioni"
+  ],
+  "requisiti": [
+    {
+      "requisito": "Iscrizione Registro Imprese fascia F o Albo Imprese Artigiane",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "- Iscrizione CCIAA; DURC regolare",
+      "motivo": "Il profilo attesta l'iscrizione alla CCIAA (Registro Imprese), ma non specifica la fascia di classificazione (es. fascia F) né l'iscrizione all'Albo delle Imprese Artigiane. Non è possibile verificare la fascia richiesta.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-047",
+      "nota": null
+    },
+    {
+      "requisito": "Fatturato minimo annuo 1.250.000 euro nel triennio 2020-2022",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "- 2022: € 2.100.000 | - 2023: € 2.300.000 | - Media triennio: ~€ 2.330.000",
+      "motivo": "Il profilo riporta il fatturato per il triennio 2022-2024, ma non fornisce dati per il 2020 e il 2021. Non è possibile verificare il possesso del requisito per il triennio richiesto (2020-2022).",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-047",
+      "nota": null
+    },
+    {
+      "requisito": "Certificazione UNI EN ISO 9001:2015",
+      "obbligatorio": true,
+      "esito": "posseduto",
+      "evidenza_profilo": "- Possedute: ISO 9001:2015 (qualità), ISO 14001:2015 (ambiente)",
+      "motivo": "Il profilo elenca tra le certificazioni possedute la ISO 9001:2015, quindi il requisito risulta soddisfatto.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-051",
+      "nota": null
+    },
+    {
+      "requisito": "Certificazione SA 8000 responsabilità sociale",
+      "obbligatorio": true,
+      "esito": "mancante",
+      "evidenza_profilo": "- Possedute: ISO 9001:2015 (qualità), ISO 14001:2015 (ambiente) | - In corso di acquisizione: ISO 45001 (salute e sicurezza), prevista 2026",
+      "motivo": "Il profilo non riporta la certificazione SA 8000 tra quelle possedute né tra quelle in corso di acquisizione.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-051",
+      "nota": null
+    },
+    {
+      "requisito": "Certificazione UNI EN ISO 14001:2015 conformità ambientale",
+      "obbligatorio": true,
+      "esito": "posseduto",
+      "evidenza_profilo": "- Possedute: ISO 9001:2015 (qualità), ISO 14001:2015 (ambiente)",
+      "motivo": "Il profilo elenca tra le certificazioni possedute la ISO 14001:2015, quindi il requisito risulta soddisfatto.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-051",
+      "nota": null
+    },
+    {
+      "requisito": "Certificazione ISO 45001:2018 sicurezza sul lavoro",
+      "obbligatorio": true,
+      "esito": "mancante",
+      "evidenza_profilo": "- In corso di acquisizione: ISO 45001 (salute e sicurezza), prevista 2026",
+      "motivo": "Il profilo indica che la ISO 45001 è in corso di acquisizione, prevista per il 2026, quindi non è posseduta alla data richiesta.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-051",
+      "nota": null
+    },
+    {
+      "requisito": "Certificazione ISO/IEC 27001:2013 sicurezza delle informazioni",
+      "obbligatorio": true,
+      "esito": "mancante",
+      "evidenza_profilo": "- Possedute: ISO 9001:2015 (qualità), ISO 14001:2015 (ambiente) | - In corso di acquisizione: ISO 45001 (salute e sicurezza), prevista 2026",
+      "motivo": "Il profilo non riporta la certificazione ISO/IEC 27001:2013 tra quelle possedute né tra quelle in corso di acquisizione.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-051",
+      "nota": null
+    },
+    {
+      "requisito": "Elenco attrezzature tecniche e materiali conformi ai CAM",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non contiene alcun elenco di attrezzature, materiali o dichiarazioni di conformità ai CAM. Nessuna informazione disponibile.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "manutenzione-pulizia-reggia-caserta-disciplinare-052",
+      "nota": null
+    }
+  ],
+  "controlli": [
+    {
+      "nome": "importo",
+      "livello": "rischio alto",
+      "dettaglio": "supera il fatturato medio annuo (importo € 2.940.606; fatturato medio annuo € 2.330.000; contratto più grande gestito € 1.200.000)"
+    },
+    {
+      "nome": "regione",
+      "livello": "rischio medio",
+      "dettaglio": "Campania, fuori dalle regioni operative (Emilia-Romagna, Lombardia)"
+    }
+  ],
+  "avvisi": [
+    "scadenza per le offerte passata (02/10/2023)"
+  ],
+  "storico": {
+    "criterio": "divisione CPV 90 + Campania",
+    "ripiego": false,
+    "gare": 40,
+    "gruppi": [
+      {
+        "gruppo": "competitive",
+        "gare": 15,
+        "con_ribasso": 9,
+        "ribasso_medio": 28.521811111111113,
+        "ribasso_mediano": 30.0,
+        "importo_medio": 4711667.989333333,
+        "poche_gare": true
+      },
+      {
+        "gruppo": "affidamenti diretti",
+        "gare": 0,
+        "con_ribasso": 0,
+        "ribasso_medio": null,
+        "ribasso_mediano": null,
+        "importo_medio": null,
+        "poche_gare": true
+      },
+      {
+        "gruppo": "procedura non indicata",
+        "gare": 25,
+        "con_ribasso": 21,
+        "ribasso_medio": 12.98457619047619,
+        "ribasso_mediano": 3.8729,
+        "importo_medio": 3367631.502,
+        "poche_gare": false
+      }
+    ],
+    "avviso": "medie indicative: gli esiti coprono solo una parte delle gare"
+  },
+  "errore_storico": null,
+  "modello": "gpt-4.1",
+  "costo_usd": 0.03605668
+}

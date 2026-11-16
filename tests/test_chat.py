@@ -23,7 +23,7 @@ def test_senza_gara_il_parametro_gara_c_e_ed_e_opzionale() -> None:
     assert {"type": "null"} in schema["properties"]["gara"]["anyOf"]
 
 
-@pytest.mark.parametrize("tool", ["gare_simili", "elenca_file", "cerca_nei_file", "leggi_file"])
+@pytest.mark.parametrize("tool", ["gare_simili", "elenca_file", "cerca_nei_file", "leggi_file", "scheda_decisione"])
 def test_tool_della_gara_solo_con_gara(tool: str) -> None:
     con_gara, _ = crea_agente("pulizie-villoresi")
     senza_gara, _ = crea_agente(None)
