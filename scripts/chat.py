@@ -1,0 +1,161 @@
+"""Chat da terminale con l'agente delle gare (Agents SDK): RAG sui documenti e sessioni.
+
+Uso (dalla radice della repo, con OPENAI_API_KEY nel .env e l'indice costruito da
+scripts/indicizza_documenti.py):
+    python scripts/chat.py --sessione mia-chat
+    python scripts/chat.py --sessione mia-chat --gara pulizie-villoresi
+
+La conversazione è salvata in dati/sessioni.db con il nome della sessione: riaprendo con
+lo stesso --sessione l'agente ricorda gli scambi precedenti. Per uscire: riga vuota o "esci".
+"""
+import argparse
+import json
+import os
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+RADICE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RADICE))
+
+import aikit.vectorstore as vectorstore  # noqa: E402
+from agents import Agent, RunContextWrapper, Runner, SQLiteSession, ToolCallItem, function_tool  # noqa: E402
+from aikit.embeddings import embed  # noqa: E402
+from aikit.llm_client import cost_usd  # noqa: E402
+
+# Stessa collection e stessa cartella di scripts/indicizza_documenti.py.
+vectorstore.CHROMA_DIR = RADICE / "chroma"
+COLLECTION = "documenti"
+CARTELLA_GARE = RADICE / "dati" / "gare"
+FILE_SESSIONI = RADICE / "dati" / "sessioni.db"
+MODELLO = "gpt-4.1-mini"
+K = 5  # chunk restituiti da cerca_documenti
+COMANDI_USCITA = {"", "esci", "exit", "quit"}
+
+ISTRUZIONI = """Sei un assistente per le PMI che partecipano a gare d'appalto pubbliche italiane.
+Rispondi in italiano e solo su due temi: le gare d'appalto e il Codice dei contratti pubblici
+(D.Lgs. 36/2023).
+Regole:
+- Per rispondere usa il tool cerca_documenti e basati SOLO sui testi che restituisce.
+- Cita sempre la fonte di ogni informazione: il file e la gara (es. "disciplinare.pdf, gara
+  pulizie-villoresi") oppure, per il Codice, l'articolo (es. "Codice dei contratti, art. 101").
+- Ogni brano restituito inizia con [fonte: ...]: attribuisci ogni informazione esattamente alla
+  gara o all'articolo indicati lì, mai a un'altra gara.
+- Se l'informazione non è nei documenti trovati, dillo chiaramente invece di inventare.
+- Se la domanda è fuori tema (non riguarda gare d'appalto o il Codice), rifiuta con una frase
+  cortese, senza chiamare il tool.
+- Puoi rispondere senza tool alle domande sulla conversazione stessa (es. di cosa si parlava)."""
+
+
+@dataclass
+class Contesto:
+    """Dati della chat passati al tool, non visti dal modello."""
+
+    gara: str | None  # cartella in dati/gare/ della gara su cui si lavora
+
+
+def cerca(domanda: str, gara: str | None, k: int = K) -> list[dict]:
+    """I k chunk più simili alla domanda; se la gara è indicata, solo i suoi e quelli del Codice.
+
+    Stesso formato di aikit.vectorstore.search, che però non accetta filtri:
+    dict {"id", "testo", "score", ...metadata}.
+    """
+    collection = vectorstore.apri_collection(COLLECTION)
+    filtro = None if gara is None else {"$or": [{"gara": gara}, {"tipo": "normativa"}]}
+    vettore = embed([domanda], backend="openai")[0]
+    risposta = collection.query(query_embeddings=[vettore], n_results=k, where=filtro)
+    return [
+        {"id": id_, "testo": testo, "score": 1 - distanza, **(metadati or {})}
+        for id_, testo, distanza, metadati in zip(
+            risposta["ids"][0], risposta["documents"][0], risposta["distances"][0], risposta["metadatas"][0]
+        )
+    ]
+
+
+def formatta_chunk(chunk: dict) -> str:
+    """Un chunk con la sua fonte in testa: file e gara, o articolo per il Codice."""
+    if chunk.get("tipo") == "normativa":
+        fonte = f"{chunk['fonte']}, art. {chunk['articolo']}"
+    else:
+        fonte = f"{chunk['fonte']}, gara {chunk['gara']}"
+    return f"[fonte: {fonte}]\n{chunk['testo']}"
+
+
+@function_tool
+def cerca_documenti(contesto: RunContextWrapper[Contesto], domanda: str) -> str:
+    """Cerca nei documenti delle gare (disciplinari, capitolati) e nel Codice dei contratti
+    pubblici (D.Lgs. 36/2023) i brani più pertinenti alla domanda, ognuno con la sua fonte.
+    Se c'è una gara su cui stai lavorando, cerca solo nei suoi documenti e nel Codice.
+
+    Args:
+        domanda: le parole chiave del concetto cercato, in italiano (es. "soccorso istruttorio",
+            "scadenza presentazione offerte"). Non aggiungere parole generiche come "Codice dei
+            contratti", "gara" o il nome della gara: peggiorano la ricerca.
+    """
+    collection = vectorstore.apri_collection(COLLECTION)
+    if collection.count() == 0:
+        return "Errore: l'indice dei documenti è vuoto (va costruito con scripts/indicizza_documenti.py)."
+    return "\n\n---\n\n".join(formatta_chunk(c) for c in cerca(domanda, contesto.context.gara))
+
+
+def istruzioni(gara: str | None) -> str:
+    """Istruzioni dell'agente, con la scheda della gara se indicata."""
+    if gara is None:
+        return ISTRUZIONI
+    file_scheda = CARTELLA_GARE / gara / "scheda.json"
+    if not file_scheda.exists():
+        sys.exit(f"Scheda non trovata: {file_scheda}. Estraila con scripts/estrai_scheda.py.")
+    scheda = json.loads(file_scheda.read_text(encoding="utf-8"))
+    return (f"{ISTRUZIONI}\n\nGara su cui stai lavorando (cartella {gara}). Questa scheda è un riassunto "
+            f"estratto automaticamente: non citarla come fonte, ma verifica nei documenti con "
+            f"cerca_documenti e cita quelli della gara {gara}.\n"
+            f"{json.dumps(scheda, ensure_ascii=False, indent=2)}")
+
+
+def stampa_traccia(risultato) -> None:
+    """Le chiamate ai tool fatte dall'agente in questo turno."""
+    chiamate = [item.raw_item for item in risultato.new_items if isinstance(item, ToolCallItem)]
+    if not chiamate:
+        print("   (nessun tool chiamato)")
+    for chiamata in chiamate:
+        print(f"   tool: {chiamata.name}({chiamata.arguments})")
+
+
+def main() -> None:
+    from dotenv import load_dotenv
+
+    parser = argparse.ArgumentParser(description="Chat con l'agente delle gare d'appalto.")
+    parser.add_argument("--sessione", default="default", help="nome della sessione (memoria della chat)")
+    parser.add_argument("--gara", help="cartella in dati/gare/ della gara su cui lavorare")
+    argomenti = parser.parse_args()
+
+    load_dotenv(RADICE / ".env")
+    if not os.getenv("OPENAI_API_KEY"):
+        sys.exit("OPENAI_API_KEY mancante: inseriscila nel file .env (vedi .env.example).")
+
+    agente = Agent(name="Copilota gare", instructions=istruzioni(argomenti.gara),
+                   model=MODELLO, tools=[cerca_documenti])
+    sessione = SQLiteSession(argomenti.sessione, FILE_SESSIONI)
+    print(f"Sessione '{argomenti.sessione}'" + (f", gara {argomenti.gara}" if argomenti.gara else "")
+          + ". Riga vuota o 'esci' per uscire.")
+
+    costo_totale = 0.0
+    while True:
+        try:
+            domanda = input("\nTu: ").strip()
+        except EOFError:
+            break
+        if domanda.lower() in COMANDI_USCITA:
+            break
+        risultato = Runner.run_sync(agente, domanda, session=sessione, context=Contesto(argomenti.gara))
+        uso = risultato.context_wrapper.usage
+        costo = cost_usd(MODELLO, uso.input_tokens, uso.output_tokens)
+        costo_totale += costo
+        stampa_traccia(risultato)
+        print(f"\nAgente: {risultato.final_output}")
+        print(f"   [{uso.requests} chiamate, {uso.input_tokens} token in, {uso.output_tokens} out, ${costo:.4f}]")
+    print(f"\nCosto della sessione (solo modello, embedding esclusi): ${costo_totale:.4f}")
+
+
+if __name__ == "__main__":
+    main()

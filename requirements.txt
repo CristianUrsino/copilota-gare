@@ -7,3 +7,5 @@ python-docx
 beautifulsoup4
 markdown-it-py
 pydantic
+openai-agents==0.22.3
+pytest
