@@ -216,19 +216,25 @@ def elenca_file(contesto: RunContextWrapper[Contesto]) -> str:
 
 @function_tool
 def cerca_nei_file(contesto: RunContextWrapper[Contesto], testo: str) -> str:
-    """Cerca un testo esatto (senza distinguere maiuscole) nei file della cartella della gara,
-    compresi gli allegati non indicizzati, e restituisce file:riga con le righe vicine.
+    """Cerca nei file della cartella della gara, compresi gli allegati non indicizzati, le righe
+    che contengono TUTTE le parole indicate, in qualunque ordine e senza distinguere maiuscole
+    (non serve indovinare la frase esatta); se nessuna riga le contiene tutte, restituisce le righe
+    con più parole in comune (almeno 2), dichiarandolo. Per ogni occorrenza restituisce
+    "<file>  riga <n>  offset <caratteri>: <righe vicine>": l'offset è quello da passare a
+    leggi_file per leggere il testo intorno all'occorrenza (il numero di riga non è un offset).
 
     Args:
-        testo: una parola o una breve frase che deve comparire nel file (es. "lotto", "termine").
+        testo: una o poche parole chiave, tutte presenti nella riga cercata (es. "lotto",
+            "termine offerte").
     """
     try:
         risultato = file_gara.cerca_nei_file(cartella_gara(contesto), testo)
     except (ValueError, OSError) as errore:
         return f"Errore: {errore}"
     for riga in risultato.splitlines():
-        if ":" in riga and not riga.startswith(("(", "Nessuna")):
-            contesto.context.file_consultati.append(riga.split(":", 1)[0])
+        trovata = file_gara.RIGA_RISULTATO.match(riga)
+        if trovata:
+            contesto.context.file_consultati.append(trovata["file"])
     return risultato
 
 
@@ -236,13 +242,15 @@ def cerca_nei_file(contesto: RunContextWrapper[Contesto], testo: str) -> str:
 def leggi_file(contesto: RunContextWrapper[Contesto], percorso: str, offset: int = 0,
                limite: int = file_gara.LIMITE_PAGINA) -> str:
     """Legge una pagina di un file della cartella della gara (PDF, DOCX, HTML, Markdown, testo):
-    al massimo `limite` caratteri a partire da `offset`. Se il testo continua, la risposta dice
-    con quale offset leggere la pagina successiva.
+    `limite` caratteri a partire da `offset`. Se il testo continua, la risposta dice con quale
+    offset leggere la pagina successiva.
 
     Args:
-        percorso: il percorso del file come lo dà elenca_file (es. "allegati/bando.pdf").
-        offset: il carattere da cui iniziare a leggere (0 = inizio del file).
-        limite: quanti caratteri leggere, al massimo 8000.
+        percorso: il percorso del file esattamente come lo restituisce elenca_file (o
+            cerca_nei_file); non inventarlo.
+        offset: il carattere da cui iniziare a leggere (0 = inizio del file; per leggere intorno a
+            un'occorrenza usa l'offset dato da cerca_nei_file).
+        limite: quanti caratteri leggere, tra 2000 e 8000 (valori più piccoli diventano 2000).
     """
     try:
         risultato = file_gara.leggi_file(cartella_gara(contesto), percorso, offset, limite)
@@ -273,7 +281,11 @@ def istruzioni(gara: str | None, scheda: dict | None) -> str:
             f"Usa prima cerca_documenti. I tool sui file della cartella della gara (elenca_file, "
             f"cerca_nei_file, leggi_file) usali quando la risposta non è nei documenti indicizzati o "
             f"quando la domanda riguarda un allegato (sottocartella allegati/, non indicizzata); cita il "
-            f"file che usi (es. \"allegati/bando.pdf, gara {gara}\").\n"
+            f"file che usi con il percorso esattamente come lo restituisce elenca_file (o cerca_nei_file) "
+            f"e la gara {gara}. Se una ricerca (cerca_documenti o "
+            f"cerca_nei_file) restituisce già il dato, rispondi citandolo senza leggere oltre. "
+            f"Non ripetere una ricerca già fatta. Dopo 2 ricerche senza risultato su un allegato, "
+            f"leggilo con leggi_file.\n"
             f"{json.dumps(scheda, ensure_ascii=False, indent=2)}")
 
 
@@ -342,9 +354,15 @@ def main() -> None:
         contesto = Contesto(argomenti.gara, scheda)
         try:
             risultato = Runner.run_sync(agente, domanda, session=sessione, context=contesto)
-        except MaxTurnsExceeded:
+        except MaxTurnsExceeded as errore:
             print("\nAgente: non sono riuscito a trovare una risposta entro il limite di passaggi, "
                   "prova a riformulare la domanda.")
+            if errore.run_data is not None:  # l'SDK allega l'uso dei token fino all'interruzione
+                costo, token = costo_turno(errore.run_data.context_wrapper.usage, contesto.token_embedding)
+                costo_totale += costo
+                token_totali += token
+                print(f"   [risposta interrotta: ${costo:.6f}]")
+                print(f"   [totale conversazione: {token_totali} token, ${costo_totale:.6f}]")
             continue
         uso = risultato.context_wrapper.usage
         costo, token = costo_turno(uso, contesto.token_embedding)
