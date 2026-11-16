@@ -77,6 +77,17 @@ def testo_pulito(pdf: Path) -> str:
     return clean(testo_grezzo(pdf), PIPELINE_PDF)
 
 
+def pdf_da_indicizzare(cartella_gare: Path = CARTELLA_GARE) -> list[Path]:
+    """I PDF nella radice di ogni cartella gara.
+
+    La sottocartella dati/gare/<gara>/allegati/ NON si indicizza ("*/*.pdf" non scende nelle
+    sottocartelle): contiene documenti che l'agente legge a richiesta con i tool sui file
+    (scripts/file_gara.py), solo quando servono. Il nome è "allegati" per comodità: non sono
+    necessariamente allegati in senso stretto (es. l'avviso pubblicato su TED di Villoresi).
+    """
+    return sorted(cartella_gare.glob("*/*.pdf"))
+
+
 def chunk_gara(testo: str, gara: str, nome_file: str) -> tuple[list[str], list[str], list[dict]]:
     """Id, testi e metadata dei chunk del testo di un documento di gara."""
     pezzi = [p.strip() for p in chunk_recursive(testo, DIMENSIONE_CHUNK) if p.strip()]
@@ -195,7 +206,7 @@ def main() -> None:
     if not os.getenv("OPENAI_API_KEY"):
         sys.exit("OPENAI_API_KEY mancante: inseriscila nel file .env (vedi .env.example).")
 
-    pdf_trovati = sorted(CARTELLA_GARE.glob("*/*.pdf"))
+    pdf_trovati = pdf_da_indicizzare()
     if not pdf_trovati:
         sys.exit(f"Nessun PDF trovato in {CARTELLA_GARE}/<gara>/.")
 

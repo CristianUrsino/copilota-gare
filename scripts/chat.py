@@ -19,9 +19,11 @@ RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
 
 import aikit.vectorstore as vectorstore  # noqa: E402
+import file_gara  # noqa: E402  (scripts/file_gara.py, accanto a questo file)
 import storico  # noqa: E402  (scripts/storico.py, accanto a questo file)
 from agents import (  # noqa: E402
-    Agent, ModelSettings, RunContextWrapper, Runner, SQLiteSession, ToolCallItem, Usage, function_tool,
+    Agent, MaxTurnsExceeded, ModelSettings, RunContextWrapper, Runner, SQLiteSession, ToolCallItem, Usage,
+    function_tool,
 )
 from aikit.embeddings import MODELLO_OPENAI as MODELLO_EMBEDDING  # noqa: E402
 from aikit.llm_client import cost_usd  # noqa: E402
@@ -69,6 +71,7 @@ class Contesto:
     token_embedding: int = 0  # token degli embedding delle ricerche fatte in questo turno
     fonti: list[str] = field(default_factory=list)  # id dei chunk restituiti da cerca_documenti nel turno
     output_storico: list[str] = field(default_factory=list)  # risultati di query_db e gare_simili nel turno
+    file_consultati: list[str] = field(default_factory=list)  # file letti o trovati dai tool sui file nel turno
 
 
 def cerca(domanda: str, gara: str | None, k: int = K) -> tuple[list[dict], int]:
@@ -198,6 +201,57 @@ def gare_simili(contesto: RunContextWrapper[Contesto]) -> str:
     return risultato
 
 
+# Tool sui file della cartella della gara (solo con --gara): la logica e il confine sono in
+# scripts/file_gara.py; qui si sceglie la cartella e gli errori tornano al modello come testo.
+def cartella_gara(contesto: RunContextWrapper[Contesto]) -> Path:
+    return CARTELLA_GARE / contesto.context.gara
+
+
+@function_tool
+def elenca_file(contesto: RunContextWrapper[Contesto]) -> str:
+    """Elenca i file della cartella della gara su cui stai lavorando, compresa la sottocartella
+    allegati/ (allegati non indicizzati: bandi, moduli...), con la dimensione."""
+    return file_gara.elenca_file(cartella_gara(contesto))
+
+
+@function_tool
+def cerca_nei_file(contesto: RunContextWrapper[Contesto], testo: str) -> str:
+    """Cerca un testo esatto (senza distinguere maiuscole) nei file della cartella della gara,
+    compresi gli allegati non indicizzati, e restituisce file:riga con le righe vicine.
+
+    Args:
+        testo: una parola o una breve frase che deve comparire nel file (es. "lotto", "termine").
+    """
+    try:
+        risultato = file_gara.cerca_nei_file(cartella_gara(contesto), testo)
+    except (ValueError, OSError) as errore:
+        return f"Errore: {errore}"
+    for riga in risultato.splitlines():
+        if ":" in riga and not riga.startswith(("(", "Nessuna")):
+            contesto.context.file_consultati.append(riga.split(":", 1)[0])
+    return risultato
+
+
+@function_tool
+def leggi_file(contesto: RunContextWrapper[Contesto], percorso: str, offset: int = 0,
+               limite: int = file_gara.LIMITE_PAGINA) -> str:
+    """Legge una pagina di un file della cartella della gara (PDF, DOCX, HTML, Markdown, testo):
+    al massimo `limite` caratteri a partire da `offset`. Se il testo continua, la risposta dice
+    con quale offset leggere la pagina successiva.
+
+    Args:
+        percorso: il percorso del file come lo dà elenca_file (es. "allegati/bando.pdf").
+        offset: il carattere da cui iniziare a leggere (0 = inizio del file).
+        limite: quanti caratteri leggere, al massimo 8000.
+    """
+    try:
+        risultato = file_gara.leggi_file(cartella_gara(contesto), percorso, offset, limite)
+    except (ValueError, OSError) as errore:
+        return f"Errore: {errore}"
+    contesto.context.file_consultati.append(percorso)
+    return risultato
+
+
 def carica_scheda(gara: str) -> dict:
     file_scheda = CARTELLA_GARE / gara / "scheda.json"
     if not file_scheda.exists():
@@ -216,6 +270,10 @@ def istruzioni(gara: str | None, scheda: dict | None) -> str:
             f"criterio, requisiti...) cerca sempre nei documenti con cerca_documenti e cita il documento. "
             f"Solo se il dato non si trova nei documenti puoi usare la scheda, scrivendo esplicitamente "
             f"\"dalla scheda estratta\". Per confrontare la gara con lo storico usa il tool gare_simili.\n"
+            f"Usa prima cerca_documenti. I tool sui file della cartella della gara (elenca_file, "
+            f"cerca_nei_file, leggi_file) usali quando la risposta non è nei documenti indicizzati o "
+            f"quando la domanda riguarda un allegato (sottocartella allegati/, non indicizzata); cita il "
+            f"file che usi (es. \"allegati/bando.pdf, gara {gara}\").\n"
             f"{json.dumps(scheda, ensure_ascii=False, indent=2)}")
 
 
@@ -226,7 +284,7 @@ def crea_agente(gara: str | None, temperatura: float | None = None) -> tuple[Age
     """
     scheda = carica_scheda(gara) if gara else None
     if scheda:
-        strumenti = [cerca_documenti_gara_fissa, query_db, gare_simili]
+        strumenti = [cerca_documenti_gara_fissa, query_db, gare_simili, elenca_file, cerca_nei_file, leggi_file]
     else:
         strumenti = [cerca_documenti, query_db]
     agente = Agent(name="Copilota gare", instructions=istruzioni(gara, scheda), model=MODELLO,
@@ -282,7 +340,12 @@ def main() -> None:
         if domanda.lower() in COMANDI_USCITA:
             break
         contesto = Contesto(argomenti.gara, scheda)
-        risultato = Runner.run_sync(agente, domanda, session=sessione, context=contesto)
+        try:
+            risultato = Runner.run_sync(agente, domanda, session=sessione, context=contesto)
+        except MaxTurnsExceeded:
+            print("\nAgente: non sono riuscito a trovare una risposta entro il limite di passaggi, "
+                  "prova a riformulare la domanda.")
+            continue
         uso = risultato.context_wrapper.usage
         costo, token = costo_turno(uso, contesto.token_embedding)
         costo_totale += costo

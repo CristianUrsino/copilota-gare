@@ -41,6 +41,8 @@ pytest                                     # test automatici (nessuna chiamata a
 
 La chat salva la conversazione in `dati/sessioni.db`: riaprendola con lo stesso `--sessione` riprende da dove era rimasta. Riga vuota o `esci` per uscire.
 
+Con `--gara` l'agente può anche elencare, cercare e leggere (a pagine, in sola lettura) i file della cartella della gara, compresi gli allegati in `dati/gare/<gara>/allegati/`: gli allegati non vengono indicizzati, si leggono a richiesta.
+
 ## Dati
 
 Storico gare dalla Banca Dati SCP del MIT ([dati.mit.gov.it](https://dati.mit.gov.it)), licenza CC-BY 4.0.

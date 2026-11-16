@@ -8,7 +8,7 @@ Ogni domanda gira con lo stesso agente di scripts/chat.py, a temperatura 0 e in 
 Tre esiti separati, con controlli automatici (nessun LLM come giudice):
     tool       l'agente ha chiamato i tool attesi (nessuno per le domande fuori tema; una lista
                nella griglia indica alternative: basta uno dei tool)
-    retrieval  i tool hanno restituito la fonte attesa (chunk o dati dello storico)
+    retrieval  i tool hanno restituito la fonte attesa (chunk, dati dello storico o file letto)
     risposta   la risposta contiene i fatti attesi e nessuno dei fatti vietati
 Con più ripetizioni il report riporta per ogni controllo quante volte passa (es. 2/3) e i totali
 come media. Il report va in docs/griglia-risultati.md.
@@ -28,7 +28,7 @@ sys.path.insert(0, str(RADICE / "scripts"))
 
 import chat  # noqa: E402
 import storico  # noqa: E402
-from agents import Runner, SQLiteSession  # noqa: E402
+from agents import RunContextWrapper, RunHooks, Runner, SQLiteSession, Tool  # noqa: E402
 from agents.exceptions import AgentsException  # noqa: E402
 from openai import APIError  # noqa: E402
 
@@ -47,6 +47,7 @@ class Risultato:
     tool_chiamati: list[str] = field(default_factory=list)
     fonti: list[str] = field(default_factory=list)  # id dei chunk restituiti
     output_storico: list[str] = field(default_factory=list)
+    file_consultati: list[str] = field(default_factory=list)  # file letti o trovati dai tool sui file
     risposta: str = ""
     costo: float = 0.0
     token: int = 0
@@ -55,6 +56,17 @@ class Risultato:
     esito_risposta: bool | None = None
     fatti_mancanti: list[str] = field(default_factory=list)
     fatti_vietati_presenti: list[str] = field(default_factory=list)
+    errore: str | None = None  # tipo e messaggio dell'errore, se l'esecuzione non è arrivata a una risposta
+
+
+class RegistroTool(RunHooks):
+    """Registra ogni chiamata ai tool mentre avviene: la traccia resta anche se il run va in errore."""
+
+    def __init__(self) -> None:
+        self.chiamate: list[tuple[str, str]] = []  # (nome, argomenti JSON), nell'ordine
+
+    async def on_tool_start(self, context: RunContextWrapper, agent, tool: Tool) -> None:
+        self.chiamate.append((tool.name, getattr(context, "tool_arguments", "") or ""))
 
 
 def normalizza(testo: str) -> str:
@@ -75,9 +87,13 @@ def controlla_tool(attesi: list[str | list[str]], chiamati: list[str]) -> bool:
     return all(any(t in chiamati for t in ([atteso] if isinstance(atteso, str) else atteso)) for atteso in attesi)
 
 
-def controlla_retrieval(fonte_attesa: dict, fonti: list[str], output_storico: list[str]) -> bool | None:
-    """Almeno un chunk restituito con uno dei prefissi attesi, o tutti i dati attesi nell'output dello
-    storico; None se la domanda non ha una fonte attesa (fuori tema, risposta assente)."""
+def controlla_retrieval(fonte_attesa: dict, fonti: list[str], output_storico: list[str],
+                        file_consultati: list[str]) -> bool | None:
+    """Almeno un chunk restituito con uno dei prefissi attesi, tutti i dati attesi nell'output dello
+    storico, o almeno uno dei file attesi letto/trovato dai tool sui file; None se la domanda non ha
+    una fonte attesa (fuori tema, risposta assente)."""
+    if fonte_attesa.get("file"):
+        return any(file in file_consultati for file in fonte_attesa["file"])
     if fonte_attesa.get("chunk"):
         return any(fonte.startswith(prefisso) for fonte in fonti for prefisso in fonte_attesa["chunk"])
     if fonte_attesa.get("storico"):
@@ -105,22 +121,30 @@ def esegui(domanda: dict, non_trovato: list[str]) -> Risultato:
     risultato = Risultato(domanda)
     agente, scheda = chat.crea_agente(domanda["gara"], temperatura=TEMPERATURA)
     contesto = chat.Contesto(domanda["gara"], scheda)
+    registro = RegistroTool()
     try:
-        esecuzione = Runner.run_sync(agente, domanda["domanda"], context=contesto,
+        esecuzione = Runner.run_sync(agente, domanda["domanda"], context=contesto, hooks=registro,
                                      session=SQLiteSession(f"griglia-{domanda['id']}"))  # in memoria
     except (APIError, AgentsException) as errore:
-        risultato.risposta = f"ERRORE durante l'esecuzione: {type(errore).__name__}: {errore}"
-        risultato.esito_tool = risultato.esito_retrieval = risultato.esito_risposta = False
-        return risultato
-    chiamate = chat.chiamate_tool(esecuzione)
-    risultato.chiamate = [f"{c.name}({c.arguments})" for c in chiamate]
-    risultato.tool_chiamati = [c.name for c in chiamate]
+        esecuzione = None
+        risultato.errore = f"{type(errore).__name__}: {errore}"
+        dettagli = getattr(errore, "run_data", None)  # l'SDK lo allega alle sue eccezioni, non a quelle di OpenAI
+        if dettagli is not None:
+            risultato.costo, risultato.token = chat.costo_turno(dettagli.context_wrapper.usage, contesto.token_embedding)
+    risultato.chiamate = [f"{nome}({argomenti})" for nome, argomenti in registro.chiamate]
+    risultato.tool_chiamati = [nome for nome, _ in registro.chiamate]
     risultato.fonti = list(dict.fromkeys(contesto.fonti))  # senza doppioni, in ordine
     risultato.output_storico = contesto.output_storico
+    risultato.file_consultati = list(dict.fromkeys(contesto.file_consultati))
+    if esecuzione is None:
+        risultato.risposta = f"ERRORE durante l'esecuzione: {risultato.errore}"
+        risultato.esito_tool = risultato.esito_retrieval = risultato.esito_risposta = False
+        return risultato
     risultato.risposta = str(esecuzione.final_output)
     risultato.costo, risultato.token = chat.costo_turno(esecuzione.context_wrapper.usage, contesto.token_embedding)
     risultato.esito_tool = controlla_tool(domanda["tool_attesi"], risultato.tool_chiamati)
-    risultato.esito_retrieval = controlla_retrieval(domanda["fonte_attesa"], risultato.fonti, risultato.output_storico)
+    risultato.esito_retrieval = controlla_retrieval(domanda["fonte_attesa"], risultato.fonti, risultato.output_storico,
+                                                   risultato.file_consultati)
     risultato.esito_risposta, risultato.fatti_mancanti, risultato.fatti_vietati_presenti = controlla_risposta(
         risultato.risposta, domanda, non_trovato)
     return risultato
@@ -132,11 +156,15 @@ def cella(testo: str) -> str:
 
 
 def strada(risultato: Risultato) -> str:
-    if not risultato.chiamate:
+    if not risultato.chiamate and not risultato.errore:
         return "nessun tool"
     parti = [f"`{cella(c)}`" for c in risultato.chiamate]
     if risultato.fonti:
         parti.append("fonti: " + ", ".join(risultato.fonti))
+    if risultato.file_consultati:
+        parti.append("file: " + ", ".join(risultato.file_consultati))
+    if risultato.errore:
+        parti.append(f"**errore**: {cella(risultato.errore)}")
     return "<br>".join(parti)
 
 
@@ -216,6 +244,8 @@ def scrivi_report(esecuzioni: list[list[Risultato]], percorso: Path) -> None:
     for ripetizioni in esecuzioni:
         d = ripetizioni[0].domanda
         domanda = cella(d["domanda"]) + (f"<br>`--gara {d['gara']}`" if d["gara"] else "")
+        if d.get("verifica"):
+            domanda += f"<br>*{cella(d['verifica'])}*"
         esiti = " | ".join(conteggio(ripetizioni, c) for c in CONTROLLI)
         righe.append(f"| {d['id']} | {domanda} | {cella(d['risposta_vera'])} | {strade(ripetizioni)} | {esiti} |")
     righe += ["", "## Risposte dell'agente", ""]

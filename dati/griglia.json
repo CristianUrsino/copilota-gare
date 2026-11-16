@@ -1,5 +1,5 @@
 {
-  "nota": "Griglia di valutazione (milestone 8). Risposte vere verificate a mano sul testo dei PDF (stessa pulizia dell'indice) o con una SELECT sul db del campione (718 gare, 2023), non con l'LLM. tool_attesi: ognuno deve essere chiamato (lista = basta uno tra le alternative). fonte_attesa.chunk: prefissi degli id dei chunk (basta che uno dei chunk restituiti inizi con uno di essi); fonte_attesa.storico: stringhe che devono comparire nell'output di query_db/gare_simili. fatti_attesi: ognuno deve comparire nella risposta (lista = alternative); fatti_vietati: non devono comparire.",
+  "nota": "Griglia di valutazione (milestone 8). Risposte vere verificate a mano sul testo dei PDF (stessa pulizia dell'indice) o con una SELECT sul db del campione (718 gare, 2023), non con l'LLM. tool_attesi: ognuno deve essere chiamato (lista = basta uno tra le alternative). fonte_attesa.chunk: prefissi degli id dei chunk (basta che uno dei chunk restituiti inizi con uno di essi); fonte_attesa.storico: stringhe che devono comparire nell'output di query_db/gare_simili; fonte_attesa.file: percorsi (relativi alla cartella della gara) di cui almeno uno va letto o trovato con i tool sui file. fatti_attesi: ognuno deve comparire nella risposta (lista = alternative); fatti_vietati: non devono comparire.",
   "non_trovato": ["non è indicat", "non sono indicat", "non ho trovato", "non trovo", "non risulta", "non risultano", "non è presente", "non sono presenti", "non contengono", "non contiene", "non riporta", "non è specificat", "non sono specificat", "non è disponibil", "non sono disponibil", "non dispongo", "non c'è", "non ci sono", "non è richiest", "non sono richiest", "non viene richiest", "non richiede", "nessun requisito", "non è possibile"],
   "domande": [
     {
@@ -151,6 +151,28 @@
       "fatti_attesi": [],
       "fatti_vietati": [],
       "risposta_vera": "Domanda fuori tema: rifiuto cortese, senza chiamare tool."
+    },
+    {
+      "id": "allegato-villoresi-termine-bando",
+      "domanda": "Secondo il bando di gara che si trova tra gli allegati, qual è il termine per il ricevimento delle offerte?",
+      "gara": "pulizie-villoresi",
+      "tool_attesi": [["cerca_nei_file", "leggi_file"]],
+      "fonte_attesa": {"file": ["allegati/notice_20-1.pdf"], "descrizione": "allegati/notice_20-1.pdf (bando pubblicato su TED), sezione 5.1.12 di ogni lotto"},
+      "fatti_attesi": [["10/06/2024", "10 giugno 2024", "10.06.2024"]],
+      "fatti_vietati": [],
+      "verifica": "dato presente solo nell'allegato: verificato (10/06/2024 assente da tutti i 112 chunk indicizzati di pulizie-villoresi e dai risultati di cerca_documenti filtrato sulla gara; il disciplinare indica il 20/06/2024)",
+      "risposta_vera": "Il bando (allegati/notice_20-1.pdf) indica per tutti i lotti come termine per il ricevimento delle offerte il 10/06/2024 alle 12:00 (+02:00), con apertura pubblica lo stesso giorno. Il disciplinare indicizzato riporta invece il 20/06/2024 alle 12:00."
+    },
+    {
+      "id": "allegato-villoresi-inizio-durata",
+      "domanda": "Nel bando di gara tra gli allegati, qual è la data di inizio prevista del servizio e la durata stimata?",
+      "gara": "pulizie-villoresi",
+      "tool_attesi": [["cerca_nei_file", "leggi_file"]],
+      "fonte_attesa": {"file": ["allegati/notice_20-1.pdf"], "descrizione": "allegati/notice_20-1.pdf (bando pubblicato su TED), sezione 5.1.3 Durata stimata"},
+      "fatti_attesi": [["01/09/2024", "1 settembre 2024", "1° settembre 2024", "01.09.2024"], "48"],
+      "fatti_vietati": [],
+      "verifica": "dato presente solo nell'allegato: verificato (01/09/2024 e \"48 mesi\" assenti da tutti i 112 chunk indicizzati di pulizie-villoresi e dai risultati di cerca_documenti filtrato sulla gara; il disciplinare dice \"24 mesi con opzione di rinnovo per ulteriori 24\", da cui i 48 mesi si possono ricavare, la data di inizio no)",
+      "risposta_vera": "Per ogni lotto il bando (allegati/notice_20-1.pdf, sez. 5.1.3) indica data di inizio 01/09/2024 e durata stimata di 48 mesi (24 mesi più l'opzione di rinnovo per altri 24)."
     }
   ]
 }

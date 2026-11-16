@@ -1,5 +1,9 @@
 """Test della divisione del Codice per articolo e dei chunk delle gare (nessuna chiamata a OpenAI)."""
-from indicizza_documenti import DIMENSIONE_CHUNK, articoli, chunk_gara, pezzi_articolo, sezioni_codice
+from pathlib import Path
+
+from indicizza_documenti import (
+    DIMENSIONE_CHUNK, articoli, chunk_gara, pdf_da_indicizzare, pezzi_articolo, sezioni_codice,
+)
 
 # Codice finto: indice con puntini (da saltare), corpo con Parte/Titolo/Capo e articoli, allegati in fondo.
 CODICE_FINTO = """INDICE
@@ -55,6 +59,13 @@ def test_pezzi_articolo_ripetono_l_intestazione() -> None:
 
 def test_pezzi_articolo_senza_testo() -> None:
     assert pezzi_articolo("Art. 5 - Abrogato", "") == ["Art. 5 - Abrogato"]
+
+
+def test_gli_allegati_non_si_indicizzano(tmp_path: Path) -> None:
+    (tmp_path / "gara-a" / "allegati").mkdir(parents=True)
+    (tmp_path / "gara-a" / "disciplinare.pdf").touch()
+    (tmp_path / "gara-a" / "allegati" / "bando.pdf").touch()
+    assert [p.relative_to(tmp_path).as_posix() for p in pdf_da_indicizzare(tmp_path)] == ["gara-a/disciplinare.pdf"]
 
 
 def test_chunk_gara_id_e_metadata() -> None:

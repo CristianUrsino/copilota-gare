@@ -1,4 +1,5 @@
 """Test dei tool registrati dall'agente della chat (nessuna chiamata a OpenAI)."""
+import pytest
 from agents import FunctionTool
 
 from chat import crea_agente
@@ -22,8 +23,9 @@ def test_senza_gara_il_parametro_gara_c_e_ed_e_opzionale() -> None:
     assert {"type": "null"} in schema["properties"]["gara"]["anyOf"]
 
 
-def test_gare_simili_solo_con_gara() -> None:
+@pytest.mark.parametrize("tool", ["gare_simili", "elenca_file", "cerca_nei_file", "leggi_file"])
+def test_tool_della_gara_solo_con_gara(tool: str) -> None:
     con_gara, _ = crea_agente("pulizie-villoresi")
     senza_gara, _ = crea_agente(None)
-    assert "gare_simili" in [t.name for t in con_gara.tools]
-    assert "gare_simili" not in [t.name for t in senza_gara.tools]
+    assert tool in [t.name for t in con_gara.tools]
+    assert tool not in [t.name for t in senza_gara.tools]
