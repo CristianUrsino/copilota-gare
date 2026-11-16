@@ -87,15 +87,29 @@ def controlla_tool(attesi: list[str | list[str]], chiamati: list[str]) -> bool:
     return all(any(t in chiamati for t in ([atteso] if isinstance(atteso, str) else atteso)) for atteso in attesi)
 
 
+def prefisso_chunk_del_file(gara: str, file: str) -> str | None:
+    """Il prefisso degli id dei chunk di un file indicizzato della gara ("<gara>-<nome file>-"), come
+    in indicizza_documenti.py; None per i file nelle sottocartelle (allegati/), che non si indicizzano."""
+    percorso = Path(file)
+    return None if percorso.parent != Path(".") else f"{gara}-{percorso.stem}-"
+
+
 def controlla_retrieval(fonte_attesa: dict, fonti: list[str], output_storico: list[str],
-                        file_consultati: list[str]) -> bool | None:
+                        file_consultati: list[str], gara: str | None = None) -> bool | None:
     """Almeno un chunk restituito con uno dei prefissi attesi, tutti i dati attesi nell'output dello
     storico, o almeno uno dei file attesi letto/trovato dai tool sui file; None se la domanda non ha
-    una fonte attesa (fuori tema, risposta assente)."""
+    una fonte attesa (fuori tema, risposta assente).
+
+    Se la fonte attesa è un chunk di un documento della gara, vale anche aver letto o cercato
+    quel documento con leggi_file / cerca_nei_file (lo stesso testo, letto per altra via).
+    """
     if fonte_attesa.get("file"):
         return any(file in file_consultati for file in fonte_attesa["file"])
     if fonte_attesa.get("chunk"):
-        return any(fonte.startswith(prefisso) for fonte in fonti for prefisso in fonte_attesa["chunk"])
+        if any(fonte.startswith(prefisso) for fonte in fonti for prefisso in fonte_attesa["chunk"]):
+            return True
+        letti = {prefisso_chunk_del_file(gara, file) for file in file_consultati} - {None} if gara else set()
+        return any(atteso.startswith(letto) for atteso in fonte_attesa["chunk"] for letto in letti)
     if fonte_attesa.get("storico"):
         testo = normalizza("\n".join(output_storico))
         return all(normalizza(dato) in testo for dato in fonte_attesa["storico"])
@@ -144,7 +158,7 @@ def esegui(domanda: dict, non_trovato: list[str]) -> Risultato:
     risultato.costo, risultato.token = chat.costo_turno(esecuzione.context_wrapper.usage, contesto.token_embedding)
     risultato.esito_tool = controlla_tool(domanda["tool_attesi"], risultato.tool_chiamati)
     risultato.esito_retrieval = controlla_retrieval(domanda["fonte_attesa"], risultato.fonti, risultato.output_storico,
-                                                   risultato.file_consultati)
+                                                   risultato.file_consultati, domanda.get("gara"))
     risultato.esito_risposta, risultato.fatti_mancanti, risultato.fatti_vietati_presenti = controlla_risposta(
         risultato.risposta, domanda, non_trovato)
     return risultato
