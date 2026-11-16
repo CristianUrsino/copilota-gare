@@ -1,18 +1,16 @@
 {
   "gara": "pulizie-villoresi",
-  "verdetto": "partecipare con riserva",
+  "verdetto": "partecipare",
   "motivazione": [
-    "requisito da verificare: Iscrizione al Registro delle Imprese o Albo provinciale delle Imprese artigiane con fascia di classificazione minima lotto 1: c, lotto 2: a, lotto 3: b, lotto 4: b",
-    "requisito da verificare: Polizza assicurativa responsabilità civile con massimale annuo minimo €500000",
-    "requisito da verificare: Possesso requisiti cumulativi in caso di partecipazione in forma aggregata, con capogruppo mandataria con requisiti maggioritari"
+    "nessun requisito obbligatorio mancante o da verificare, nessun rischio alto"
   ],
   "requisiti": [
     {
       "requisito": "Iscrizione al Registro delle Imprese o Albo provinciale delle Imprese artigiane con fascia di classificazione minima lotto 1: c, lotto 2: a, lotto 3: b, lotto 4: b",
       "obbligatorio": true,
-      "esito": "da verificare",
-      "evidenza_profilo": "- Iscrizione CCIAA; DURC regolare",
-      "motivo": "Il profilo indica l'iscrizione alla CCIAA (Camera di Commercio), che equivale all'iscrizione al Registro delle Imprese, ma non specifica la fascia di classificazione né l'iscrizione all'Albo delle Imprese artigiane. Non è indicata la fascia richiesta per i lotti.",
+      "esito": "posseduto",
+      "evidenza_profilo": "- Iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20)",
+      "motivo": "Il profilo aziendale riporta l'iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20), che è superiore alle fasce minime richieste per tutti i lotti.",
       "fonte_file": "disciplinare.pdf",
       "fonte_chunk": "pulizie-villoresi-disciplinare-034",
       "nota": null
@@ -20,9 +18,9 @@
     {
       "requisito": "Polizza assicurativa responsabilità civile con massimale annuo minimo €500000",
       "obbligatorio": true,
-      "esito": "da verificare",
-      "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo non menziona alcuna polizza assicurativa RCT né il relativo massimale.",
+      "esito": "posseduto",
+      "evidenza_profilo": "- Polizza assicurativa RCT/RCO in corso di validità, massimale € 5.000.000 per sinistro e per anno",
+      "motivo": "Il profilo aziendale indica una polizza assicurativa RCT/RCO in corso di validità, con massimale di € 5.000.000 per sinistro e per anno, superiore alla soglia richiesta.",
       "fonte_file": "disciplinare.pdf",
       "fonte_chunk": "pulizie-villoresi-disciplinare-107",
       "nota": null
@@ -31,8 +29,8 @@
       "requisito": "Esecuzione negli ultimi 3 anni di almeno 2 servizi analoghi per importo almeno pari alla base d'asta del lotto",
       "obbligatorio": true,
       "esito": "posseduto",
-      "evidenza_profilo": "- Pulizia uffici comunali — Comune di Modena — € 1.200.000 (contratto triennale 2022–2024) | - Sanificazione plessi scolastici — ente pubblico ER — € 640.000/anno (2023–2024) | - Pulizia sede ASL — € 480.000/anno (2021–2023) | - Importo massimo di un singolo contratto gestito: ~€ 1.200.000 (triennale, ~€ 400.000/anno)",
-      "motivo": "Il profilo elenca almeno 3 servizi analoghi svolti negli ultimi 3 anni: Comune di Modena (2022–2024, €1.200.000 totali), sanificazione plessi scolastici (2023–2024, €640.000/anno), pulizia sede ASL (2021–2023, €480.000/anno). L'importo massimo di un singolo contratto gestito è €1.200.000 (triennale). Per i lotti 2, 3 e 4 (base d’asta inferiore a €50.000), il requisito è sicuramente soddisfatto. Per il lotto 1 (base d’asta €142.853,44), i servizi elencati coprono ampiamente la soglia richiesta.",
+      "evidenza_profilo": "- Pulizia uffici comunali — Comune di Modena — € 1.200.000 (contratto triennale 2022–2024) | - Sanificazione plessi scolastici — ente pubblico ER — € 640.000/anno (2023–2024) | - Pulizia sede ASL — € 480.000/anno (2021–2023)",
+      "motivo": "Il profilo riporta almeno 3 servizi analoghi svolti nel triennio 2022–2024, con importi che, sommati, superano la base d'asta di tutti i lotti (es. solo il contratto Comune di Modena è € 1.200.000 triennale; altri servizi annuali sono di importo rilevante).",
       "fonte_file": "disciplinare.pdf",
       "fonte_chunk": "pulizie-villoresi-disciplinare-032",
       "nota": null
@@ -42,9 +40,9 @@
       "obbligatorio": false,
       "esito": "da verificare",
       "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo non indica la partecipazione in forma aggregata né fornisce informazioni sulla ripartizione dei requisiti tra più soggetti.",
+      "motivo": "Il profilo aziendale non indica partecipazione in forma aggregata, né fornisce dati su eventuali partner o quote di possesso dei requisiti. Non è possibile verificare la situazione aggregata dal solo profilo.",
       "fonte_file": "disciplinare.pdf",
-      "fonte_chunk": "pulizie-villoresi-disciplinare-032",
+      "fonte_chunk": "pulizie-villoresi-disciplinare-035",
       "nota": null
     }
   ],
@@ -100,5 +98,5 @@
   },
   "errore_storico": null,
   "modello": "gpt-4.1",
-  "costo_usd": 0.02047092
+  "costo_usd": 0.02000092
 }

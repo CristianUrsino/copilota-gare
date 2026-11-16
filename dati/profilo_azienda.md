@@ -34,4 +34,6 @@ Azienda fittizia, usata come profilo del cliente per il copilota gare.
 ## Idoneità
 - Iscrizione alla white list prefettizia (Prefettura di Bologna)
 - Iscrizione CCIAA; DURC regolare
+- Iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20)
+- Polizza assicurativa RCT/RCO in corso di validità, massimale € 5.000.000 per sinistro e per anno
 - Nessuna causa di esclusione (art. 94–95 D.Lgs. 36/2023)

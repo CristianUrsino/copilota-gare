@@ -39,7 +39,14 @@ def test_un_mancante_non_obbligatorio_non_esclude() -> None:
 def test_un_da_verificare_porta_alla_riserva() -> None:
     esito, regole = verdetto([requisito("posseduto"), requisito("da verificare", nome="polizza RC")], [])
     assert esito == CON_RISERVA
-    assert regole == ["requisito da verificare: polizza RC"]
+    assert regole == ["requisito obbligatorio da verificare: polizza RC"]
+
+
+def test_un_da_verificare_non_obbligatorio_non_conta() -> None:
+    esito, regole = verdetto([requisito("posseduto"),
+                              requisito("da verificare", obbligatorio=False, nome="requisiti in forma aggregata")], [])
+    assert esito == PARTECIPARE
+    assert regole == ["nessun requisito obbligatorio mancante o da verificare, nessun rischio alto"]
 
 
 def test_un_rischio_alto_porta_alla_riserva() -> None:

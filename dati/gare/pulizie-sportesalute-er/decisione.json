@@ -2,20 +2,19 @@
   "gara": "pulizie-sportesalute-er",
   "verdetto": "partecipare con riserva",
   "motivazione": [
-    "requisito da verificare: idoneità tecnico-professionale",
-    "requisito da verificare: rispetto norme sicurezza D.Lgs. 81/08",
-    "requisito da verificare: formazione personale minimo 32 ore",
-    "requisito da verificare: uso prodotti conformi Decreto Ministero Ambiente 29/01/2021",
-    "requisito da verificare: personale con rapporto di lavoro subordinato",
-    "requisito da verificare: rispetto contratti collettivi nazionali e territoriali"
+    "requisito obbligatorio da verificare: rispetto norme sicurezza D.Lgs. 81/08",
+    "requisito obbligatorio da verificare: formazione personale minimo 32 ore",
+    "requisito obbligatorio da verificare: uso prodotti conformi Decreto Ministero Ambiente 29/01/2021",
+    "requisito obbligatorio da verificare: personale con rapporto di lavoro subordinato",
+    "requisito obbligatorio da verificare: rispetto contratti collettivi nazionali e territoriali"
   ],
   "requisiti": [
     {
       "requisito": "idoneità tecnico-professionale",
       "obbligatorio": true,
-      "esito": "da verificare",
-      "evidenza_profilo": "## Idoneità | - Iscrizione alla white list prefettizia (Prefettura di Bologna) | - Iscrizione CCIAA; DURC regolare | - Nessuna causa di esclusione (art. 94–95 D.Lgs. 36/2023)",
-      "motivo": "Il profilo aziendale attesta l'iscrizione alla white list prefettizia, alla CCIAA, DURC regolare e assenza di cause di esclusione, che sono elementi di idoneità generale. Tuttavia, non è specificato se l'azienda possiede tutta la documentazione richiesta per l'idoneità tecnico-professionale ex art. 26 D.Lgs. 81/08 (DUVRI), né se aggiorna periodicamente tale documentazione.",
+      "esito": "posseduto",
+      "evidenza_profilo": "- Iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20)",
+      "motivo": "Il profilo indica l'iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g, che attesta l'idoneità tecnico-professionale richiesta per il settore delle pulizie.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-010",
       "nota": null
@@ -24,8 +23,8 @@
       "requisito": "rispetto norme sicurezza D.Lgs. 81/08",
       "obbligatorio": true,
       "esito": "da verificare",
-      "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo non fornisce informazioni specifiche sulla gestione della sicurezza, sulla nomina del Responsabile SPP, né sull'adozione di procedure e documenti previsti dal D.Lgs. 81/08. Non si menzionano attestazioni o procedure interne di sicurezza.",
+      "evidenza_profilo": "- Polizza assicurativa RCT/RCO in corso di validità, massimale € 5.000.000 per sinistro e per anno",
+      "motivo": "Il profilo riporta la presenza di una polizza assicurativa RCT/RCO in corso di validità, ma non fornisce informazioni specifiche sulla gestione della sicurezza, nomina del RSPP o procedure DUVRI. Non si menziona esplicitamente il rispetto del D.Lgs. 81/08.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-008",
       "nota": null
@@ -35,7 +34,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo non riporta alcuna informazione sulla formazione specifica del personale, né sul numero di ore svolte, né su programmi o attestati di formazione.",
+      "motivo": "Il profilo non riporta alcuna informazione sulla formazione specifica del personale, né sul numero di ore svolte.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-043",
       "nota": null
@@ -45,7 +44,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo non contiene alcuna informazione sui prodotti utilizzati dall'azienda, né sulla loro conformità al Decreto Ministero Ambiente 29/01/2021 o sul possesso di etichette ambientali.",
+      "motivo": "Il profilo non contiene informazioni sui prodotti utilizzati né sulla loro conformità al Decreto Ministero Ambiente 29/01/2021.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-012",
       "nota": null
@@ -55,7 +54,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "- Dipendenti: 85",
-      "motivo": "Il profilo indica che l'azienda ha 85 dipendenti, ma non specifica se tutti sono assunti con rapporto di lavoro subordinato, né fornisce dettagli sulle qualifiche o sulle posizioni assicurative.",
+      "motivo": "Il profilo indica che l’azienda ha 85 dipendenti, ma non specifica se tutti sono assunti con rapporto di lavoro subordinato né fornisce dettagli sulle modalità di assunzione.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-035",
       "nota": null
@@ -65,7 +64,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo non menziona l'applicazione di contratti collettivi nazionali o territoriali, né fornisce informazioni sulle condizioni normative e retributive applicate ai dipendenti.",
+      "motivo": "Il profilo non riporta alcuna informazione sull’applicazione dei contratti collettivi nazionali o territoriali di categoria.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-066",
       "nota": null
@@ -121,5 +120,5 @@
   },
   "errore_storico": null,
   "modello": "gpt-4.1",
-  "costo_usd": 0.028177459999999998
+  "costo_usd": 0.027475459999999997
 }

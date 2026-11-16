@@ -316,15 +316,18 @@ def valuta_requisiti(client, modello: str, requisiti: list[str], profilo: Profil
 # --- Verdetto (regole fisse) -------------------------------------------------------------------
 
 def verdetto(requisiti: list[Requisito], controlli: list[Controllo]) -> tuple[str, list[str]]:
-    """Verdetto e regole scattate. La scadenza passata non c'entra: è solo un avviso."""
-    mancanti = [r.requisito for r in requisiti if r.obbligatorio and r.esito == "mancante"]
+    """Verdetto e regole scattate. Contano solo i requisiti obbligatori: quelli non obbligatori
+    (regole per raggruppamenti, elementi premianti...) restano nella scheda ma non decidono. La
+    scadenza passata non c'entra: è solo un avviso."""
+    obbligatori = [r for r in requisiti if r.obbligatorio]
+    mancanti = [r.requisito for r in obbligatori if r.esito == "mancante"]
     if mancanti:
         return NON_PARTECIPARE, [f"requisito obbligatorio mancante: {r}" for r in mancanti]
-    regole = [f"requisito da verificare: {r.requisito}" for r in requisiti if r.esito == "da verificare"]
+    regole = [f"requisito obbligatorio da verificare: {r.requisito}" for r in obbligatori if r.esito == "da verificare"]
     regole += [f"rischio alto ({c.nome}): {c.dettaglio}" for c in controlli if c.livello == "rischio alto"]
     if regole:
         return CON_RISERVA, regole
-    return PARTECIPARE, ["nessun requisito mancante o da verificare, nessun rischio alto"]
+    return PARTECIPARE, ["nessun requisito obbligatorio mancante o da verificare, nessun rischio alto"]
 
 
 @dataclass

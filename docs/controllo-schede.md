@@ -15,7 +15,9 @@ stesso verdetto e classifica i requisiti allo stesso modo.
     (rischio, non esclusione);
   - scadenza passata → solo segnalata, non entra nel verdetto.
 - **Verdetto**: almeno un requisito obbligatorio mancante → *non partecipare*; altrimenti almeno
-  un *da verificare* o un rischio alto → *partecipare con riserva*; altrimenti *partecipare*.
+  un requisito obbligatorio *da verificare* o un rischio alto → *partecipare con riserva*;
+  altrimenti *partecipare*. I requisiti non obbligatori restano nella scheda ma non contano
+  (aggiornato dopo il lancio con il profilo nuovo: prima contava qualunque *da verificare*).
 
 Assunzioni: l'importo si confronta con il fatturato annuo così com'è, senza dividerlo per la durata
 (la durata nella scheda è testo libero); la fuori regione da sola non basta per la riserva.
@@ -138,10 +140,14 @@ fascia g soddisfa le richieste di fascia a-f. Controlli e storico non cambiano.
 
 Villoresi: tutti i requisiti obbligatori sono posseduti, l'importo è sotto il contratto più grande e
 la gara è in regione. Resta la voce "requisiti cumulativi in caso di partecipazione aggregata",
-che non si applica a chi partecipa da solo (non obbligatoria). Rischio noto: la regola del verdetto
-conta *qualunque* requisito "da verificare", anche non obbligatorio; se la scheda segna quella voce
-"da verificare", il verdetto diventa "partecipare con riserva" per una regola che non riguarda
-Nitida.
+che non si applica a chi partecipa da solo (non obbligatoria). Al primo lancio la regola del
+verdetto contava *qualunque* requisito "da verificare", e quella voce portava a "partecipare con
+riserva" per una regola che non riguarda Nitida: ora la riserva scatta solo per requisiti
+obbligatori da verificare.
+
+Sport e Salute: "idoneità tecnico-professionale" → **posseduto** (corretto dopo il lancio:
+l'iscrizione al Registro delle Imprese con fascia è la base della verifica ex art. 26 D.Lgs. 81/08).
+Il verdetto resta "con riserva" per gli altri cinque requisiti da verificare.
 
 ## Nota sulle gare scelte
 
