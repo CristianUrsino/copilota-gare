@@ -24,6 +24,8 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+`aikit/hybrid.py` e `aikit/rerank.py` (BM25 e re-ranking Cohere, dalla libreria del corso) non sono usati: richiedono `rank-bm25` e `cohere`, che non sono installati (ricerca ibrida e re-ranking scartati alla milestone 10, vedi `docs/note-griglia.md`).
+
 ## Uso
 
 Dalla radice della repo:
