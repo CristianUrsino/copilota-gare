@@ -293,3 +293,23 @@ Errori, per tipo:
 - **Variabilità.** Rispetto ai `decisione.json` della milestone 12, a parità di verdetti ed esiti,
   cambiano 3 fonti di Caserta: anche a temperatura 0 la scheda non è del tutto riproducibile, e un
   solo lancio per gara è una misura rumorosa.
+
+## Milestone 13: tipo atteso di ogni voce
+
+Scritto prima dei lanci della versione con gli specialisti. Il tipo è quello che lo specialista
+normativo deve dare (requisito di partecipazione / obbligo di esecuzione / regola di gara /
+elemento premiante); obbligatorio = requisito di partecipazione, coerente con i flag attesi sopra.
+Voci nell'ordine di `scheda.json`.
+
+| Gara | Requisito di partecipazione | Obbligo di esecuzione | Regola di gara | Elemento premiante |
+|---|---|---|---|---|
+| pulizie-villoresi | fascia, polizza RC, servizi analoghi | — | partecipazione aggregata | — |
+| pulizie-sportesalute-er | — | tutte e sei le voci | — | — |
+| manutenzione-pulizia-reggia-caserta | tutte e otto le voci | — | — | — |
+| pulizie-regione-sicilia | fatturato globale, fatturato specifico, ISO 9001, ISO 45001, iscrizione, art. 80 | obblighi ambientali/sociali/lavoro, contratti collettivi | — | — |
+| pulizie-cittametro-firenze | iscrizione, fatturato, servizi analoghi | CCNL | garanzia provvisoria, divieto di avvalimento, subappalto 50% (accettato anche obbligo di esecuzione) | salario minimo 9 € |
+| forniture-erogatori-piemonte | tutte e tre le voci | — | — | — |
+
+Con le regole nuove i verdetti attesi non cambiano: Sport e Salute resta "con riserva" (per
+documentazione incompleta), Piemonte "non partecipare" (servizi analoghi mancanti; il controllo
+settore da solo porterebbe a "con riserva").
