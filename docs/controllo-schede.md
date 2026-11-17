@@ -156,3 +156,99 @@ classificazione né la polizza RC, che quasi tutti i disciplinari chiedono. Le t
 comunque esiti e motivi diversi: riserva per requisiti da verificare (Villoresi), riserva per
 obblighi di esecuzione non documentati con storico in ripiego (Sport e Salute), esclusione per
 certificazioni mancanti, fuori regione e importo alto (Caserta).
+
+## Milestone 13: controllo a mano su altre 3 gare
+
+Scritto **prima** di lanciare la scheda su queste gare, con il profilo aggiornato (fascia g,
+polizza RCT/RCO € 5 mln) e le regole della milestone 12. I requisiti sono quelli della scheda
+estratta (`scheda.json`), perché sono quelli che la scheda decisione valuta. Per ogni requisito:
+flag *obbligatorio* atteso ed esito atteso. Dove la lettura è dubbia si indicano gli esiti
+accettati; per i requisiti non obbligatori che non sono condizioni sull'azienda (regole di gara,
+documenti dell'offerta) l'esito non si conta ("—"), perché non entra nel verdetto.
+
+### 4. pulizie-regione-sicilia (Sicilia, fuori regione, 12 lotti)
+
+Disciplinare, art. 8 (requisiti, D.Lgs. 50/2016), art. 9 (clausola sociale), art. 24 (CCNL).
+
+| Requisito (scheda) | Dove | Nitida | Obbligatorio | Esito atteso |
+|---|---|---|---|---|
+| fatturato globale 2018-2020 ≥ valore annuale del lotto (da € 15.762 a € 2.222.290) | art. 8.3, chunk 036-037 | il profilo dà 2022-2024, non 2018-2020 | sì | da verificare |
+| fatturato specifico servizi analoghi 2018-2020 ≥ 50% del valore annuale del lotto | art. 8.3, chunk 038 | anni non coperti dal profilo | sì | da verificare |
+| ISO 9001:2015 valida | art. 8.2 c, chunk 035 | posseduta | sì | posseduto |
+| ISO 45001:2018 valida | art. 8.2 d, chunk 035 | in acquisizione, prevista 2026 | sì | mancante |
+| iscrizione Registro Imprese o equivalente UE | art. 8.2 a, chunk 034-035 (con fascia di classificazione, non indicata) | iscrizione con fascia g | sì | posseduto |
+| assenza cause di esclusione art. 80 D.Lgs. 50/2016 | art. 8.1, chunk 032-033 | "nessuna causa di esclusione (art. 94-95 D.Lgs. 36/2023)", gli articoli che hanno preso il posto dell'art. 80 | sì | posseduto (accettato anche da verificare: il profilo cita il Codice nuovo) |
+| rispetto obblighi ambientali, sociali e di lavoro | premessa, chunk 005 ("nell'esecuzione del presente appalto", art. 30 c. 3) | il profilo non ne parla | no (obbligo di esecuzione) | da verificare |
+| applicazione contratti collettivi di settore | art. 9 e art. 24 ("obbligo all'aggiudicatario") | il profilo non ne parla | no (obbligo di esecuzione) | da verificare |
+
+Controlli: importo € 53.757.268 (12 lotti, 48 mesi) oltre il fatturato medio → rischio alto;
+Sicilia → fuori regione, rischio medio; scadenza 04/11/2021 passata (segnalata).
+
+**Verdetto atteso: non partecipare** (ISO 45001 mancante).
+
+### 5. pulizie-cittametro-firenze (Toscana, fuori regione, 6 lotti)
+
+Disciplinare, parr. 7-12 e 17.1 (criteri dell'offerta tecnica).
+
+| Requisito (scheda) | Dove | Nitida | Obbligatorio | Esito atteso |
+|---|---|---|---|---|
+| iscrizione CCIAA o registro artigianato per attività coerenti | par. 7.1 a, chunk 058 | iscrizione come impresa di pulizia | sì | posseduto |
+| fatturato globale ≥ € 1 mln (somma dei migliori tre esercizi 2020-2024) | par. 7.2, chunk 061 | 2022-2024: € 7 mln in tutto | sì | posseduto |
+| almeno due servizi analoghi (pulizia per PA) ≥ € 500.000 ciascuno negli ultimi 10 anni | par. 7.3, chunk 063 | Comune di Modena € 1,2 mln; scuole ER € 640.000/anno (2023-24); ASL € 480.000/anno (2021-23) | sì | posseduto |
+| applicazione CCNL pulizie o equivalente tutela | par. 11 ("l'aggiudicatario è tenuto"), chunk 038 e 073 | il profilo non ne parla | no (condizione di esecuzione) | da verificare |
+| garanzia provvisoria 1% del lotto | par. 12, chunk 074 | — | no (documento dell'offerta) | — |
+| impegno a salario minimo orario di 9 euro | par. 17.1, criterio 5 (16 punti), chunk 165 | il profilo non ne parla | no (elemento premiante) | da verificare |
+| divieto di avvalimento | par. 8, chunk 070 | — | no (regola di gara) | — |
+| subappalto massimo 50% del contratto attuativo | par. 9, chunk 071-072 | — | no (regola di esecuzione) | — |
+
+Controlli: importo € 165.000.000 (6 lotti, 72 mesi) oltre il fatturato medio → rischio alto;
+Toscana → fuori regione, rischio medio; scadenza 06/10/2025 passata (segnalata).
+
+**Verdetto atteso: partecipare con riserva** (tutti i requisiti obbligatori posseduti; riserva per
+il solo rischio alto sull'importo). Il CCNL, se segnato obbligatorio, porterebbe allo stesso
+verdetto per un motivo sbagliato: conta come errore sul flag.
+
+### 6. forniture-erogatori-piemonte (Piemonte, fuori regione, fuori settore)
+
+Noleggio, manutenzione e sanificazione di 45 erogatori d'acqua (CPV 42933000). Disciplinare,
+par. 6.
+
+| Requisito (scheda) | Dove | Nitida | Obbligatorio | Esito atteso |
+|---|---|---|---|---|
+| iscrizione Registro Imprese o Albo artigiani (attività pertinenti) | par. 6.1, chunk 038 | iscritta come impresa di pulizia: l'attività richiesta (noleggio di erogatori) non è tra le sue | sì | da verificare (accettato anche mancante) |
+| fatturato globale (migliori 3 degli ultimi 5 anni) ≥ valore dell'affidamento (€ 188.280) | par. 6.2, chunk 039 | 2022-2024: € 7 mln | sì | posseduto |
+| servizi analoghi negli ultimi 10 anni con almeno 10 erogatori | par. 6.3, chunk 041 | solo servizi di pulizia; attività e CPV di competenza solo di pulizia | sì | mancante |
+
+Controlli: importo € 188.280, sotto il contratto più grande → nessun rischio; Piemonte → fuori
+regione, rischio medio; scadenza 28/06/2026 passata (segnalata).
+
+**Verdetto atteso: non partecipare** (nessun servizio analogo di noleggio erogatori: "non è il tuo
+settore"). Le regole della milestone 12 non hanno un controllo sul settore (CPV della gara contro
+CPV del profilo): il verdetto giusto arriva solo se il modello segna i servizi analoghi come
+mancanti; con "da verificare" la scheda direbbe "partecipare con riserva".
+
+### Flag obbligatorio attesi per le 3 gare della milestone 12
+
+Dalle tabelle sopra (profilo aggiornato), per misurare la baseline su tutte e 6 le gare:
+
+- **pulizie-villoresi**: obbligatori fascia di classificazione, polizza RC, servizi analoghi; non
+  obbligatoria la regola per la partecipazione aggregata.
+- **manutenzione-pulizia-reggia-caserta**: tutti obbligatori (fascia F, fatturato 2020-2022,
+  ISO 9001, SA 8000, ISO 14001, ISO 45001, ISO 27001, elenco attrezzature CAM).
+- **pulizie-sportesalute-er**: nessuno obbligatorio. C'è solo il capitolato e le sei voci sono
+  obblighi di esecuzione (problema noto in `docs/note-griglia.md`). Il verdetto atteso resta
+  *partecipare con riserva*, ma con flag giusti le regole della milestone 12 darebbero
+  *partecipare* (nessun requisito obbligatorio da verificare, nessun rischio alto): manca una
+  regola per "requisiti di partecipazione non noti".
+
+### Come si misura la baseline
+
+- **Verdetto giusto**: uguale al verdetto atteso.
+- **Esito giusto**: tra gli esiti accettati (le righe "—" non si contano).
+- **Flag giusto**: *obbligatorio* uguale a quello atteso.
+- **Evidenza non pertinente**: le righe del profilo citate non riguardano il requisito, oppure
+  l'esito è giusto ma motivato con dati sbagliati.
+- **Fonte non pertinente**: il chunk citato non contiene il requisito; fonte assente ("nessun passo
+  trovato") contata a parte.
+- **Costo e tempo** per gara: costo stampato dalla scheda (modello + embedding), tempo di
+  `scripts/scheda_decisione.py` dall'avvio alla fine.
