@@ -135,10 +135,12 @@ Licenza dei dati MIT: CC-BY 4.0, da citare nel README.
 | 15 | MCP con Trello o Notion | Opzionale | Media | Dopo il sì dell'utente, sulla bacheca compaiono le schede con le date giuste. |
 | 16 | API e frontend (M5, provvisorio) | Necessario | Media | Tutto il flusso si usa dal browser, in locale. |
 | 17 | Docker e CI (M5, provvisorio) | Secondario | Media | L'app parte con un comando Docker e la CI è verde. |
-| 18 | Deploy e security (M5, provvisorio) | Secondario | Difficile | L'app risponde da un indirizzo pubblico senza esporre le chiavi. |
+| 18 | Deploy e security (M5, provvisorio) — **rinviata** | Secondario | Difficile | L'app risponde da un indirizzo pubblico senza esporre le chiavi. Rinviata: vedi sotto. |
 | 19 | README finale (setup + presentazione scritta) | Necessario | Facile | Un estraneo capisce, installa e avvia il progetto leggendo solo il README; i docenti sono aggiunti come collaboratori. |
 
 La priorità dice cosa si può tagliare se il tempo stringe, non l'ordine: le milestone si fanno in ordine di numero, saltando le Secondarie e Opzionali se serve.
+
+**Milestone 18 rinviata (sviluppo futuro).** La chiave OpenAI è quella del corso: un'app pubblica permetterebbe a chiunque di spenderla, e la security serve soprattutto quando l'app è online. Il progetto si consegna in locale (anche con Docker, milestone 17); deploy e security restano come sviluppo futuro.
 
 ---
 
