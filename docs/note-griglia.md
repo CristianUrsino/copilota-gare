@@ -170,3 +170,33 @@ per documento (meno di 1 s con il lettore attuale). Indice: 907 chunk delle gare
 - Invariate villoresi-scadenza, villoresi-criterio e ordine-generale (0/3): anche con la tabella
   intera il chunk della scadenza non arriva tra i risultati della query dell'agente.
 - Codice e indice tornati come prima; pymupdf4llm disinstallato.
+
+## Ricerca anche con la domanda dell'utente: scartata
+
+Prova: in `cerca_documenti`, oltre alla query scritta dall'agente, la stessa ricerca con la domanda
+dell'utente del turno (passata al tool dal contesto, non dalle istruzioni); i due embedding in una
+sola richiesta, risultati alternati (1° dell'agente, 1° dell'utente, 2° dell'agente...) senza
+doppioni, sempre 5 passi più i chunk precedenti. Nessuna chiamata in più al modello.
+
+| Griglia (3 ripetizioni) | Baseline | Con la domanda dell'utente |
+|---|---|---|
+| tool | 15,0/17 | 16,0/17 |
+| retrieval | 10,0/15 | **9,0/15** |
+| risposta | 11,0/16 | **10,7/16** |
+| costo della griglia | $0,148 | $0,144 |
+
+- I quattro problemi noti: villoresi-fatturato regge (3/3); villoresi-scadenza, villoresi-criterio
+  (prezzo fisso) e ordine-generale restano 0/3. Anche la domanda intera ("Qual è la scadenza per le
+  offerte?", "Con quale criterio viene aggiudicata la gara?") porta gli articoli del Codice
+  (artt. 92, 72, 33; 74, 108) o il paragrafo 083 sul criterio, non la tabella del chunk 005; per
+  l'ordine generale arrivano ancora gli artt. 100, 103 e 113, non i 94-98.
+- Peggiorata: regressione-fatturato-senza-gara (retrieval da 3/3 a 0/3, risposta da 3/3 a 2/3). La
+  domanda dell'utente contiene il nome della gara ("Consorzio di bonifica Est Ticino Villoresi") e
+  porta i chunk di presentazione (001, 008, 009); con l'alternanza la query dell'agente tiene circa
+  tre posti e il chunk 030 con la polizza RC esce dai risultati.
+- Migliorata solo caserta-importo sul tool (da 0/3 a 3/3), ma senza recuperare la tabella degli
+  importi (retrieval 0/3).
+- Schede non rilanciate (la griglia non migliora); codice tolto.
+- Conclusione con le prove precedenti (BM25, re-ranking, pymupdf4llm): la tabella "Caratteristiche
+  della procedura" di Villoresi e gli artt. 94-98 non si raggiungono cambiando l'ordinamento, il
+  lettore dei PDF o la query; la scheda estratta resta la strada per scadenza e criterio.
