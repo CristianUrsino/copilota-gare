@@ -137,3 +137,36 @@ su 4; elemento premiante 1 su 1 in tutte.
 - Restano nel repo lo script di confronto e gli attesi, riutilizzabili per future prove sulla
   scheda.
 
+
+## pymupdf4llm per i PDF delle gare: scartato
+
+Prova: indice dei PDF delle gare letto con `pymupdf4llm` 2.1 (Markdown, tabelle come tabelle), stessa
+pulizia e stesso chunking; Codice ed estrazione della scheda invariati (lettore di aikit). Misura con
+le fonti verificate sul contenuto (i testi attesi sono stati controllati anche nel nuovo indice).
+
+Sul disciplinare di Villoresi la tabella "Caratteristiche della procedura" esce come tabella, una
+riga per campo (`|**Termine ultimo per la presentazione delle**|20/06/2024, ore 12:00|`), ma la
+seconda riga di alcune etichette si perde ("offerte", "36/2023"); la lettura richiede circa 60 s
+per documento (meno di 1 s con il lettore attuale). Indice: 907 chunk delle gare invece di 860.
+
+| | Baseline | pymupdf4llm |
+|---|---|---|
+| Griglia (3 ripetizioni): tool | 15,0/17 | 15,0/17 |
+| retrieval | 10,0/15 | **8,0/15** |
+| risposta | 11,0/16 | **10,0/16** |
+| costo della griglia | $0,148 | $0,206 |
+| Schede (3 lanci × 6 gare): verdetti | 5,0/6 | **4,3/6** |
+| esiti | 31,0/33 | **29,0/33** |
+| flag | 25,3/37 | 24,3/37 |
+| fonti non pertinenti | 3,0 | **5,7** |
+
+- Peggiorate: villoresi-fatturato e regressione-fatturato-senza-gara (retrieval da 3/3 a 0/3, la
+  risposta di villoresi-fatturato da 3/3 a 1/3): il requisito della polizza RC ora sta nel chunk
+  029 insieme alle fasce di classificazione, e la query "requisiti fatturato" porta le regole per i
+  raggruppamenti (032-035, 109-110); sicilia-certificazioni (da 3/3 a 2/3, con una ripetizione da
+  $0,079 per le molte ricerche). Schede: Villoresi "con riserva" in 2 lanci su 3 (servizi analoghi
+  da verificare), Piemonte con il fatturato da verificare in tutti i lanci.
+- Migliorata solo caserta-importo (retrieval da 0/3 a 1/3, nella ripetizione che usa il tool).
+- Invariate villoresi-scadenza, villoresi-criterio e ordine-generale (0/3): anche con la tabella
+  intera il chunk della scadenza non arriva tra i risultati della query dell'agente.
+- Codice e indice tornati come prima; pymupdf4llm disinstallato.
