@@ -1,0 +1,2 @@
+# Lo script di avvio del container gira in Linux: fine riga LF anche se il checkout è su Windows.
+*.sh text eol=lf

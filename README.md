@@ -1,5 +1,7 @@
 # Copilota gare d'appalto
 
+[![CI](https://github.com/CristianUrsino/copilota-gare/actions/workflows/ci.yml/badge.svg)](https://github.com/CristianUrsino/copilota-gare/actions/workflows/ci.yml)
+
 Un assistente AI che aiuta le PMI a leggere i bandi pubblici e a decidere se partecipare, basato sugli open data di ANAC e MIT.
 
 Il piano del progetto è in [docs/PIANO.md](docs/PIANO.md).
@@ -62,6 +64,21 @@ Servono gli stessi prerequisiti della CLI (`.env` con `OPENAI_API_KEY`, indice C
 | `POST /gare` | caricamento di una gara nuova (form con `nome` e uno o più `file`): crea `dati/gare/<nome>/`, indicizza solo quella gara ed estrae la scheda |
 
 Caricamento: il nome diventa uno slug (minuscole, cifre e trattini; niente percorsi), sono ammessi solo PDF e DOCX fino a 20 MB l'uno (al massimo 10 file), una gara già esistente dà errore. Se l'indicizzazione o l'estrazione non riescono, la cartella e i chunk aggiunti vengono tolti. Il costo della sessione è il totale da quando l'API è partita, come nella CLI.
+
+### Con Docker
+
+Dalla radice della repo, con il file `.env` (serve solo `OPENAI_API_KEY`):
+
+```
+docker build -t copilota-gare .
+docker run --rm --env-file .env -p 8000:8000 -v copilota-stato:/app/stato copilota-gare
+```
+
+Poi apri http://127.0.0.1:8000. Al primo avvio il container costruisce lo storico dal campione e l'indice dei documenti (qualche minuto, embedding OpenAI); indice, storico e sessioni della chat restano nel volume `copilota-stato`, quindi gli avvii successivi partono in pochi secondi senza ricostruire nulla. La chiave non entra nell'immagine: arriva solo all'avvio con `--env-file`. Il container gira con un utente non root. Le gare caricate dalla pagina restano nel container e si perdono quando viene eliminato (con `--rm`, alla chiusura).
+
+### Integrazione continua
+
+A ogni push e pull request GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) installa le dipendenze, lancia `pytest` (test con servizi finti, nessuna chiave) e verifica che l'immagine Docker si costruisca. La griglia di valutazione con il modello vero ha un workflow separato, solo manuale ([.github/workflows/griglia.yml](.github/workflows/griglia.yml)): Actions → Griglia → Run workflow; usa il secret `OPENAI_API_KEY` del repository, costruisce storico e indice, esegue la griglia con 1 ripetizione e salva `docs/griglia-risultati.md` come artifact dell'esecuzione.
 
 Con `--gara` l'agente può anche elencare, cercare e leggere (a pagine, in sola lettura) i file della cartella della gara, compresi gli allegati in `dati/gare/<gara>/allegati/`: gli allegati non vengono indicizzati, si leggono a richiesta.
 

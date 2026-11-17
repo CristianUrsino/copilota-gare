@@ -1,0 +1,16 @@
+# Segreti, ambienti e dati locali: mai nell'immagine.
+.env
+.venv/
+chroma/
+**/*.db
+**/*.db-shm
+**/*.db-wal
+scratch/
+dati/grezzi/
+# Non servono per l'API.
+.git/
+.github/
+.pytest_cache/
+**/__pycache__/
+**/*.py[cod]
+tests/

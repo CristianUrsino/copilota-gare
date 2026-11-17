@@ -1,0 +1,31 @@
+# Griglia di valutazione con il modello vero: solo a mano (Actions → Griglia → Run workflow).
+# Usa il secret OPENAI_API_KEY del repository; costa circa $0,05 per la griglia più l'indicizzazione.
+name: Griglia
+
+on:
+  workflow_dispatch:
+
+jobs:
+  griglia:
+    runs-on: ubuntu-latest
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dipendenze
+        run: pip install -r requirements.txt
+      - name: Storico dal campione
+        run: python scripts/costruisci_db.py
+      - name: Indice dei documenti
+        run: python scripts/indicizza_documenti.py
+      - name: Griglia (1 ripetizione)
+        run: python scripts/valuta.py --ripetizioni 1
+      - name: Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: griglia-risultati
+          path: docs/griglia-risultati.md

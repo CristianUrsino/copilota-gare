@@ -1,0 +1,27 @@
+# A ogni push e pull request: test (con servizi finti, nessuna chiave) e build dell'immagine Docker.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dipendenze
+        run: pip install -r requirements.txt
+      - name: Test
+        run: pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dell'immagine
+        run: docker build -t copilota-gare .
