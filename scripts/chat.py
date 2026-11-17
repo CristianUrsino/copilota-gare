@@ -324,11 +324,20 @@ def scheda_decisione(contesto: RunContextWrapper[Contesto]) -> str:
     return risultato
 
 
-def carica_scheda(gara: str) -> dict:
+def leggi_scheda(gara: str) -> dict:
+    """La scheda estratta di una gara; FileNotFoundError se manca."""
     file_scheda = CARTELLA_GARE / gara / "scheda.json"
     if not file_scheda.exists():
-        sys.exit(f"Scheda non trovata: {file_scheda}. Estraila con scripts/estrai_scheda.py.")
+        raise FileNotFoundError(f"Scheda non trovata: {file_scheda}. Estraila con scripts/estrai_scheda.py.")
     return json.loads(file_scheda.read_text(encoding="utf-8"))
+
+
+def carica_scheda(gara: str) -> dict:
+    """Come leggi_scheda, ma per i comandi: se manca esce con il messaggio."""
+    try:
+        return leggi_scheda(gara)
+    except FileNotFoundError as errore:
+        sys.exit(str(errore))
 
 
 def istruzioni(gara: str | None, scheda: dict | None) -> str:
@@ -382,13 +391,50 @@ def chiamate_tool(risultato) -> list:
     return [item.raw_item for item in risultato.new_items if isinstance(item, ToolCallItem)]
 
 
-def stampa_traccia(risultato) -> None:
+RISPOSTA_INTERROTTA = ("non sono riuscito a trovare una risposta entro il limite di passaggi, "
+                       "prova a riformulare la domanda.")
+
+
+@dataclass
+class Turno:
+    """Un turno della chat: risposta, fonti restituite dai tool, costo (usato da CLI e API)."""
+
+    risposta: str
+    costo: float  # USD, modello + embedding
+    token: int
+    fonti: list[str]  # id dei chunk restituiti da cerca_documenti, senza doppioni
+    file_consultati: list[str]  # file letti o trovati dai tool sui file
+    chiamate: list[str]  # "tool(argomenti)"
+    uso: Usage | None  # None se il turno è stato interrotto senza dati sull'uso
+    token_embedding: int = 0
+    interrotto: bool = False
+
+
+def esegui_turno(agente: Agent, gara: str | None, scheda: dict | None, domanda: str,
+                 sessione: SQLiteSession) -> Turno:
+    """Una domanda all'agente nella sessione data; il limite di passaggi dà una risposta di cortesia."""
+    contesto = Contesto(gara, scheda)
+    try:
+        risultato = Runner.run_sync(agente, domanda, session=sessione, context=contesto)
+    except MaxTurnsExceeded as errore:
+        uso = errore.run_data.context_wrapper.usage if errore.run_data is not None else None
+        costo, token = costo_turno(uso, contesto.token_embedding) if uso is not None else (0.0, 0)
+        return Turno(RISPOSTA_INTERROTTA, costo, token, list(dict.fromkeys(contesto.fonti)),
+                     list(dict.fromkeys(contesto.file_consultati)), [], uso, contesto.token_embedding,
+                     interrotto=True)
+    uso = risultato.context_wrapper.usage
+    costo, token = costo_turno(uso, contesto.token_embedding)
+    chiamate = [f"{c.name}({c.arguments})" for c in chiamate_tool(risultato)]
+    return Turno(str(risultato.final_output), costo, token, list(dict.fromkeys(contesto.fonti)),
+                 list(dict.fromkeys(contesto.file_consultati)), chiamate, uso, contesto.token_embedding)
+
+
+def stampa_traccia(chiamate: list[str]) -> None:
     """Le chiamate ai tool fatte dall'agente in questo turno."""
-    chiamate = chiamate_tool(risultato)
     if not chiamate:
         print("   (nessun tool chiamato)")
     for chiamata in chiamate:
-        print(f"   tool: {chiamata.name}({chiamata.arguments})")
+        print(f"   tool: {chiamata}")
 
 
 def main() -> None:
@@ -418,27 +464,22 @@ def main() -> None:
             break
         if domanda.lower() in COMANDI_USCITA:
             break
-        contesto = Contesto(argomenti.gara, scheda)
-        try:
-            risultato = Runner.run_sync(agente, domanda, session=sessione, context=contesto)
-        except MaxTurnsExceeded as errore:
-            print("\nAgente: non sono riuscito a trovare una risposta entro il limite di passaggi, "
-                  "prova a riformulare la domanda.")
-            if errore.run_data is not None:  # l'SDK allega l'uso dei token fino all'interruzione
-                costo, token = costo_turno(errore.run_data.context_wrapper.usage, contesto.token_embedding)
-                costo_totale += costo
-                token_totali += token
-                print(f"   [risposta interrotta: ${costo:.6f}]")
+        turno = esegui_turno(agente, argomenti.gara, scheda, domanda, sessione)
+        if turno.interrotto:
+            print(f"\nAgente: {turno.risposta}")
+            if turno.uso is not None:  # l'SDK allega l'uso dei token fino all'interruzione
+                costo_totale += turno.costo
+                token_totali += turno.token
+                print(f"   [risposta interrotta: ${turno.costo:.6f}]")
                 print(f"   [totale conversazione: {token_totali} token, ${costo_totale:.6f}]")
             continue
-        uso = risultato.context_wrapper.usage
-        costo, token = costo_turno(uso, contesto.token_embedding)
-        costo_totale += costo
-        token_totali += token
-        stampa_traccia(risultato)
-        print(f"\nAgente: {risultato.final_output}")
+        uso = turno.uso
+        costo_totale += turno.costo
+        token_totali += turno.token
+        stampa_traccia(turno.chiamate)
+        print(f"\nAgente: {turno.risposta}")
         print(f"   [risposta: {uso.requests} chiamate, {uso.input_tokens} token in, {uso.output_tokens} out, "
-              f"{contesto.token_embedding} embedding, ${costo:.6f}]")
+              f"{turno.token_embedding} embedding, ${turno.costo:.6f}]")
         print(f"   [totale conversazione: {token_totali} token, ${costo_totale:.6f}]")
     print(f"\nCosto della conversazione (modello + embedding): {token_totali} token, ${costo_totale:.6f}")
 

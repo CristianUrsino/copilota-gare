@@ -1,11 +1,12 @@
-"""Costruisce la collection Chroma "documenti": PDF delle gare di prova (dati/gare/) e
+"""Costruisce la collection Chroma "documenti": PDF e DOCX delle gare (dati/gare/) e
 Codice dei contratti (dati/normativa/), spezzato per articolo.
 
 Uso (dalla radice della repo, con OPENAI_API_KEY nel .env):
     python scripts/indicizza_documenti.py
 
 Riusa aikit senza modificarlo: loader, pulizia, chunking, embedding e vectorstore.
-La collection viene ricreata da zero a ogni esecuzione.
+La collection viene ricreata da zero a ogni esecuzione. indicizza_gara() aggiunge invece una sola
+gara alla collection esistente (usata dall'API per le gare caricate).
 """
 import logging
 import os
@@ -31,6 +32,7 @@ vectorstore.CHROMA_DIR = RADICE / "chroma"
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 CARTELLA_GARE = RADICE / "dati" / "gare"
+ESTENSIONI_DOCUMENTI = (".pdf", ".docx")  # documenti di gara indicizzati (aikit li legge entrambi)
 FILE_CODICE = RADICE / "dati" / "normativa" / "codice-contratti-36-2023.pdf"
 FONTE_CODICE = "Codice dei contratti (D.Lgs 36/2023)"
 COLLECTION = "documenti"
@@ -77,15 +79,20 @@ def testo_pulito(pdf: Path) -> str:
     return clean(testo_grezzo(pdf), PIPELINE_PDF)
 
 
-def pdf_da_indicizzare(cartella_gare: Path = CARTELLA_GARE) -> list[Path]:
-    """I PDF nella radice di ogni cartella gara.
+def documenti_gara(cartella: Path) -> list[Path]:
+    """I PDF e DOCX nella radice di una cartella gara.
 
-    La sottocartella dati/gare/<gara>/allegati/ NON si indicizza ("*/*.pdf" non scende nelle
-    sottocartelle): contiene documenti che l'agente legge a richiesta con i tool sui file
-    (scripts/file_gara.py), solo quando servono. Il nome è "allegati" per comodità: non sono
-    necessariamente allegati in senso stretto (es. l'avviso pubblicato su TED di Villoresi).
+    La sottocartella dati/gare/<gara>/allegati/ NON si indicizza: contiene documenti che l'agente
+    legge a richiesta con i tool sui file (scripts/file_gara.py), solo quando servono. Il nome è
+    "allegati" per comodità: non sono necessariamente allegati in senso stretto (es. l'avviso
+    pubblicato su TED di Villoresi).
     """
-    return sorted(cartella_gare.glob("*/*.pdf"))
+    return sorted(p for p in cartella.iterdir() if p.is_file() and p.suffix.lower() in ESTENSIONI_DOCUMENTI)
+
+
+def documenti_da_indicizzare(cartella_gare: Path = CARTELLA_GARE) -> list[Path]:
+    """I documenti di tutte le gare (vedi documenti_gara)."""
+    return [doc for cartella in sorted(p for p in cartella_gare.iterdir() if p.is_dir()) for doc in documenti_gara(cartella)]
 
 
 def chunk_gara(testo: str, gara: str, nome_file: str) -> tuple[list[str], list[str], list[dict]]:
@@ -97,7 +104,7 @@ def chunk_gara(testo: str, gara: str, nome_file: str) -> tuple[list[str], list[s
 
 
 def chunk_del_pdf(pdf: Path) -> tuple[list[str], list[str], list[dict]]:
-    """Id, testi e metadata dei chunk di un PDF (la gara è la cartella che lo contiene)."""
+    """Id, testi e metadata dei chunk di un documento (PDF o DOCX; la gara è la cartella che lo contiene)."""
     return chunk_gara(testo_pulito(pdf), pdf.parent.name, pdf.name)
 
 
@@ -188,6 +195,33 @@ def embedding_a_lotti(testi: list[str]) -> list[list[float]]:
     return vettori
 
 
+def indicizza_gara(cartella: Path) -> int:
+    """Aggiunge i documenti di una sola gara alla collection esistente (sostituendo i chunk che la
+    gara avesse già) e restituisce il numero di chunk. Serve OPENAI_API_KEY per gli embedding."""
+    documenti = documenti_gara(cartella)
+    if not documenti:
+        raise FileNotFoundError(f"Nessun documento ({', '.join(ESTENSIONI_DOCUMENTI)}) in {cartella}")
+    ids, testi, metadati = [], [], []
+    for documento in documenti:
+        i, t, m = chunk_del_pdf(documento)
+        ids += i
+        testi += t
+        metadati += m
+    if not testi:
+        raise ValueError(f"Nessun testo estratto dai documenti di {cartella.name} (PDF scansionati?).")
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"Id dei chunk duplicati in {cartella.name}: due documenti con lo stesso nome?")
+    collection = vectorstore.apri_collection(COLLECTION)
+    collection.delete(where={"gara": cartella.name})
+    vectorstore.indicizza(collection, ids, testi, embedding_a_lotti(testi), metadati)
+    return len(testi)
+
+
+def togli_gara(gara: str) -> None:
+    """Toglie dalla collection i chunk di una gara (es. caricamento non riuscito)."""
+    vectorstore.apri_collection(COLLECTION).delete(where={"gara": gara})
+
+
 def mostra_risultati(collection, domanda: str, k: int = 5) -> None:
     print(f"\n=== {domanda!r}")
     for risultato in vectorstore.search(collection, domanda, k):
@@ -206,9 +240,9 @@ def main() -> None:
     if not os.getenv("OPENAI_API_KEY"):
         sys.exit("OPENAI_API_KEY mancante: inseriscila nel file .env (vedi .env.example).")
 
-    pdf_trovati = pdf_da_indicizzare()
+    pdf_trovati = documenti_da_indicizzare()
     if not pdf_trovati:
-        sys.exit(f"Nessun PDF trovato in {CARTELLA_GARE}/<gara>/.")
+        sys.exit(f"Nessun documento trovato in {CARTELLA_GARE}/<gara>/.")
 
     ids, testi, metadati = [], [], []
     for pdf in pdf_trovati:

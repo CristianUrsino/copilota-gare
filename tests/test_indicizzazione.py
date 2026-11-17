@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from indicizza_documenti import (
-    DIMENSIONE_CHUNK, articoli, chunk_gara, pdf_da_indicizzare, pezzi_articolo, sezioni_codice,
+    DIMENSIONE_CHUNK, articoli, chunk_gara, documenti_da_indicizzare, pezzi_articolo, sezioni_codice,
 )
 
 # Codice finto: indice con puntini (da saltare), corpo con Parte/Titolo/Capo e articoli, allegati in fondo.
@@ -65,7 +65,10 @@ def test_gli_allegati_non_si_indicizzano(tmp_path: Path) -> None:
     (tmp_path / "gara-a" / "allegati").mkdir(parents=True)
     (tmp_path / "gara-a" / "disciplinare.pdf").touch()
     (tmp_path / "gara-a" / "allegati" / "bando.pdf").touch()
-    assert [p.relative_to(tmp_path).as_posix() for p in pdf_da_indicizzare(tmp_path)] == ["gara-a/disciplinare.pdf"]
+    (tmp_path / "gara-a" / "capitolato.docx").touch()
+    (tmp_path / "gara-a" / "note.txt").touch()
+    assert [p.relative_to(tmp_path).as_posix() for p in documenti_da_indicizzare(tmp_path)] == [
+        "gara-a/capitolato.docx", "gara-a/disciplinare.pdf"]
 
 
 def test_chunk_gara_id_e_metadata() -> None:

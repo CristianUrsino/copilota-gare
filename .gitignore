@@ -7,3 +7,5 @@ __pycache__/
 chroma/
 scratch/
 dati/grezzi/
+*.db-shm
+*.db-wal

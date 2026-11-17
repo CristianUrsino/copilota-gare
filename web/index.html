@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilota gare</title>
+<style>
+  :root {
+    --sfondo: #f6f7f9; --carta: #ffffff; --testo: #1d2330; --tenue: #5d6677; --bordo: #dde1e8;
+    --accento: #2457c5; --accento-testo: #ffffff; --ok: #1f7a46; --attenzione: #9a6400; --no: #b42318;
+    --ok-sf: #e6f4ec; --attenzione-sf: #fdf3e0; --no-sf: #fdeceb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sfondo: #14171c; --carta: #1c2027; --testo: #e6e9ef; --tenue: #9aa3b2; --bordo: #2e343e;
+      --accento: #6b95ff; --accento-testo: #0b1020; --ok: #5fd08f; --attenzione: #f0b54a; --no: #ff7b72;
+      --ok-sf: #16301f; --attenzione-sf: #33280f; --no-sf: #3a1a18;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--bordo); background: var(--carta); }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 2px 0 0; color: var(--tenue); font-size: 13px; }
+  main { display: grid; grid-template-columns: 320px 1fr; gap: 20px; padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 16px; } }
+  section { background: var(--carta); border: 1px solid var(--bordo); border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  h3 { font-size: 14px; margin: 16px 0 8px; color: var(--tenue); text-transform: uppercase; letter-spacing: .04em; }
+  label { display: block; font-size: 13px; color: var(--tenue); margin: 10px 0 4px; }
+  select, input[type=text], textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--bordo); border-radius: 6px;
+         background: var(--sfondo); color: var(--testo); font: inherit; }
+  textarea { resize: vertical; min-height: 60px; }
+  button { padding: 8px 14px; border: 0; border-radius: 6px; background: var(--accento); color: var(--accento-testo);
+           font: inherit; font-weight: 600; cursor: pointer; margin-top: 10px; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .tenue { color: var(--tenue); font-size: 13px; }
+  .errore { color: var(--no); font-size: 13px; white-space: pre-wrap; }
+  dl { display: grid; grid-template-columns: 180px 1fr; gap: 6px 12px; margin: 0; }
+  dt { color: var(--tenue); font-size: 13px; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  ul { margin: 0; padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--bordo); }
+  th { color: var(--tenue); font-weight: 600; }
+  .tabella { overflow-x: auto; }
+  .verdetto { display: inline-block; padding: 6px 12px; border-radius: 999px; font-weight: 700; }
+  .partecipare { background: var(--ok-sf); color: var(--ok); }
+  .riserva { background: var(--attenzione-sf); color: var(--attenzione); }
+  .non { background: var(--no-sf); color: var(--no); }
+  .esito-posseduto { color: var(--ok); font-weight: 600; }
+  .esito-mancante { color: var(--no); font-weight: 600; }
+  .esito-verificare { color: var(--attenzione); font-weight: 600; }
+  #messaggi { display: flex; flex-direction: column; gap: 10px; max-height: 520px; overflow-y: auto; margin-bottom: 8px; }
+  .msg { padding: 10px 12px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.utente { background: var(--sfondo); border: 1px solid var(--bordo); align-self: flex-end; max-width: 85%; }
+  .msg.agente { background: var(--carta); border: 1px solid var(--accento); }
+  .meta { margin-top: 6px; font-size: 12px; color: var(--tenue); white-space: normal; }
+  .chip { display: inline-block; padding: 1px 7px; margin: 2px 4px 0 0; border: 1px solid var(--bordo); border-radius: 999px; font-size: 12px; }
+  .vuoto { color: var(--tenue); font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Copilota gare d'appalto</h1>
+  <p>Scheda della gara, verdetto "partecipare o no" e domande sui documenti, con fonti e costi.</p>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Gara</h2>
+      <label for="gara">Gara su cui lavorare</label>
+      <select id="gara"><option value="">— nessuna (tutte le gare) —</option></select>
+      <p id="errore-gare" class="errore"></p>
+    </section>
+    <section>
+      <h2>Carica una gara nuova</h2>
+      <form id="form-upload">
+        <label for="nome">Nome della gara</label>
+        <input id="nome" name="nome" type="text" placeholder="es. pulizie-comune-esempio" required>
+        <label for="file">Documenti (PDF o DOCX, massimo 20 MB ciascuno)</label>
+        <input id="file" name="file" type="file" accept=".pdf,.docx" multiple required>
+        <button id="btn-upload" type="submit">Carica e analizza</button>
+      </form>
+      <p id="stato-upload" class="tenue"></p>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>Scheda della gara</h2>
+      <div id="scheda"><p class="vuoto">Scegli una gara per vedere la scheda estratta.</p></div>
+    </section>
+    <section>
+      <h2>Partecipare o no?</h2>
+      <p class="tenue">Confronta i requisiti con il profilo dell'azienda, i controlli e lo storico delle gare simili.
+        Il calcolo usa il modello (circa 20 secondi, pochi centesimi).</p>
+      <button id="btn-decisione" disabled>Calcola la scheda decisione</button>
+      <div id="decisione"></div>
+    </section>
+    <section>
+      <h2>Chat</h2>
+      <label for="sessione">Sessione (la stessa della chat da terminale con lo stesso nome)</label>
+      <input id="sessione" type="text" value="web" pattern="[A-Za-z0-9_-]+">
+      <div id="messaggi"></div>
+      <form id="form-chat">
+        <textarea id="messaggio" placeholder="Fai una domanda sulla gara, sul Codice dei contratti o sullo storico" required></textarea>
+        <button id="btn-chat" type="submit">Invia</button>
+        <span id="costo-sessione" class="tenue"></span>
+      </form>
+    </section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+
+function elemento(tag, testo, classe) {
+  const e = document.createElement(tag);
+  if (testo !== undefined && testo !== null) e.textContent = testo;  // mai innerHTML con dati del server
+  if (classe) e.className = classe;
+  return e;
+}
+
+async function chiama(url, opzioni = {}) {
+  const risposta = await fetch(url, opzioni);
+  const dati = await risposta.json().catch(() => ({}));
+  if (!risposta.ok) {
+    const dettaglio = Array.isArray(dati.detail) ? dati.detail.map((d) => d.msg).join("; ") : dati.detail;
+    throw new Error(dettaglio || `Errore ${risposta.status}`);
+  }
+  return dati;
+}
+
+const euro = (v) => v == null ? "—" : v.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+const dollari = (v) => `$${v.toFixed(4)}`;
+
+// --- Gare -------------------------------------------------------------------
+async function caricaGare(seleziona) {
+  try {
+    const gare = await chiama("/gare");
+    const select = $("gara");
+    select.length = 1;
+    for (const g of gare) {
+      const opzione = elemento("option", g.oggetto ? `${g.gara} — ${g.oggetto.slice(0, 70)}` : g.gara);
+      opzione.value = g.gara;
+      select.append(opzione);
+    }
+    if (seleziona) { select.value = seleziona; mostraGara(); }
+  } catch (e) { $("errore-gare").textContent = e.message; }
+}
+
+async function mostraGara() {
+  const gara = $("gara").value;
+  $("decisione").replaceChildren();
+  $("btn-decisione").disabled = !gara;
+  const box = $("scheda");
+  if (!gara) { box.replaceChildren(elemento("p", "Scegli una gara per vedere la scheda estratta.", "vuoto")); return; }
+  box.replaceChildren(elemento("p", "Caricamento…", "tenue"));
+  try { box.replaceChildren(...vistaScheda(await chiama(`/gare/${encodeURIComponent(gara)}/scheda`))); }
+  catch (e) { box.replaceChildren(elemento("p", e.message, "errore")); $("btn-decisione").disabled = true; }
+}
+
+function vistaScheda(s) {
+  const dl = elemento("dl");
+  const campi = [["Oggetto", s.oggetto], ["Stazione appaltante", s.stazione_appaltante], ["CIG", s.cig],
+    ["Tipo di appalto", s.tipo_appalto], ["CPV", s.cpv], ["Regione", s.regione], ["Importo a base di gara", euro(s.importo_base)],
+    ["Criterio", s.criterio_aggiudicazione], ["Scadenza offerte", s.scadenza_offerte], ["Durata", s.durata]];
+  for (const [nome, valore] of campi) { dl.append(elemento("dt", nome), elemento("dd", valore ?? "—")); }
+  return [dl, elemento("h3", "Requisiti"), lista(s.requisiti), elemento("h3", "Documenti richiesti"), lista(s.documenti_richiesti)];
+}
+
+function lista(voci) {
+  if (!voci || !voci.length) return elemento("p", "nessuno", "vuoto");
+  const ul = elemento("ul");
+  for (const v of voci) ul.append(elemento("li", v));
+  return ul;
+}
+
+// --- Decisione --------------------------------------------------------------
+async function calcolaDecisione() {
+  const gara = $("gara").value, box = $("decisione"), bottone = $("btn-decisione");
+  bottone.disabled = true;
+  box.replaceChildren(elemento("p", "Calcolo in corso…", "tenue"));
+  try { box.replaceChildren(...vistaDecisione(await chiama(`/gare/${encodeURIComponent(gara)}/decisione`, { method: "POST" }))); }
+  catch (e) { box.replaceChildren(elemento("p", e.message, "errore")); }
+  finally { bottone.disabled = false; }
+}
+
+function classeVerdetto(v) { return v === "partecipare" ? "partecipare" : v === "non partecipare" ? "non" : "riserva"; }
+function classeEsito(e) { return e === "posseduto" ? "esito-posseduto" : e === "mancante" ? "esito-mancante" : "esito-verificare"; }
+
+function tabella(intestazioni, righe) {
+  const t = elemento("table"), testa = elemento("tr");
+  for (const h of intestazioni) testa.append(elemento("th", h));
+  t.append(testa);
+  for (const riga of righe) {
+    const tr = elemento("tr");
+    for (const cella of riga) tr.append(cella instanceof Node ? (() => { const td = elemento("td"); td.append(cella); return td; })() : elemento("td", cella));
+    t.append(tr);
+  }
+  const contenitore = elemento("div", null, "tabella");
+  contenitore.append(t);
+  return contenitore;
+}
+
+function vistaDecisione(d) {
+  const parti = [elemento("p")];
+  parti[0].append(elemento("span", d.verdetto, `verdetto ${classeVerdetto(d.verdetto)}`));
+  parti.push(elemento("h3", "Regole scattate"), lista(d.motivazione));
+  parti.push(elemento("h3", "Requisiti"), tabella(["Requisito", "Obbligatorio", "Esito", "Motivo", "Fonte"],
+    d.requisiti.map((r) => [r.requisito, r.obbligatorio ? "sì" : "no",
+      elemento("span", r.esito + (r.nota ? ` (${r.nota})` : ""), classeEsito(r.esito)),
+      r.motivo, r.fonte_chunk ? `${r.fonte_file}, ${r.fonte_chunk}` : "nessun passo trovato"])));
+  parti.push(elemento("h3", "Controlli"), lista([
+    ...d.controlli.map((c) => `${c.nome}: ${c.livello} (${c.dettaglio})`),
+    ...d.avvisi.map((a) => `avviso: ${a} (non entra nel verdetto)`)]));
+  parti.push(elemento("h3", "Storico delle gare simili"));
+  if (!d.storico) parti.push(elemento("p", `Non disponibile: ${d.errore_storico}`, "tenue"));
+  else {
+    const s = d.storico;
+    parti.push(elemento("p", `Chiave: ${s.criterio}${s.ripiego ? ", confronto meno preciso" : ""}. Gare simili: ${s.gare}. Attenzione: ${s.avviso}.`, "tenue"));
+    const pct = (v) => v == null ? "—" : `${v.toFixed(2).replace(".", ",")}%`;
+    parti.push(tabella(["Procedura", "Gare", "Con ribasso", "Ribasso medio", "Ribasso mediano", "Importo medio"],
+      s.gruppi.map((g) => [g.gruppo + (g.poche_gare ? " (poche gare con esito)" : ""), String(g.gare), String(g.con_ribasso),
+        pct(g.ribasso_medio), pct(g.ribasso_mediano), euro(g.importo_medio)])));
+  }
+  parti.push(elemento("p", `Modello ${d.modello}, costo ${dollari(d.costo_usd)}`, "tenue"));
+  return parti;
+}
+
+// --- Chat -------------------------------------------------------------------
+async function invia(evento) {
+  evento.preventDefault();
+  const testo = $("messaggio").value.trim();
+  if (!testo) return;
+  const messaggi = $("messaggi"), bottone = $("btn-chat");
+  messaggi.append(elemento("div", testo, "msg utente"));
+  $("messaggio").value = "";
+  const attesa = elemento("div", "…", "msg agente");
+  messaggi.append(attesa);
+  messaggi.scrollTop = messaggi.scrollHeight;
+  bottone.disabled = true;
+  try {
+    const r = await chiama("/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ gara: $("gara").value || null, sessione: $("sessione").value.trim(), messaggio: testo }) });
+    attesa.textContent = r.risposta;
+    const meta = elemento("div", null, "meta");
+    const fonti = [...r.fonti, ...r.file_consultati];
+    meta.append(elemento("span", fonti.length ? "Fonti: " : "Nessuna fonte consultata. "));
+    for (const f of fonti) meta.append(elemento("span", f, "chip"));
+    meta.append(elemento("div", `Costo della risposta ${dollari(r.costo_turno_usd)} · della sessione ${dollari(r.costo_sessione_usd)}`));
+    attesa.append(meta);
+    $("costo-sessione").textContent = `Sessione: ${dollari(r.costo_sessione_usd)}`;
+  } catch (e) { attesa.replaceChildren(elemento("span", e.message, "errore")); }
+  finally { bottone.disabled = false; messaggi.scrollTop = messaggi.scrollHeight; }
+}
+
+// --- Upload -----------------------------------------------------------------
+async function carica(evento) {
+  evento.preventDefault();
+  const stato = $("stato-upload"), bottone = $("btn-upload");
+  bottone.disabled = true;
+  stato.className = "tenue";
+  stato.textContent = "Caricamento, indicizzazione ed estrazione della scheda in corso (circa un minuto)…";
+  try {
+    const r = await chiama("/gare", { method: "POST", body: new FormData($("form-upload")) });
+    stato.textContent = `Gara "${r.gara}" caricata: ${r.file.length} file, ${r.chunk} chunk indicizzati, estrazione ${dollari(r.costo_estrazione_usd)}.`;
+    $("form-upload").reset();
+    await caricaGare(r.gara);
+  } catch (e) { stato.className = "errore"; stato.textContent = e.message; }
+  finally { bottone.disabled = false; }
+}
+
+$("gara").addEventListener("change", mostraGara);
+$("btn-decisione").addEventListener("click", calcolaDecisione);
+$("form-chat").addEventListener("submit", invia);
+$("form-upload").addEventListener("submit", carica);
+$("messaggio").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("form-chat").requestSubmit(); } });
+caricaGare();
+</script>
+</body>
+</html>

@@ -44,6 +44,24 @@ pytest                                     # test automatici (nessuna chiamata a
 
 La chat salva la conversazione in `dati/sessioni.db`: riaprendola con lo stesso `--sessione` riprende da dove era rimasta. Riga vuota o `esci` per uscire.
 
+### API e pagina web (in locale)
+
+```
+uvicorn api:app --app-dir scripts          # poi apri http://127.0.0.1:8000 (documentazione delle API su /docs)
+```
+
+Servono gli stessi prerequisiti della CLI (`.env` con `OPENAI_API_KEY`, indice Chroma, `dati/gare.db`). La pagina permette di scegliere una gara o caricarne una nuova, vedere la scheda estratta, calcolare la scheda "partecipare o no" e usare la chat con fonti e costi. Le API (`scripts/api.py`) sono uno strato sottile sopra gli script:
+
+| Metodo e percorso | Cosa fa |
+|---|---|
+| `GET /gare` | elenco delle gare (cartella e oggetto dalla scheda) |
+| `GET /gare/{gara}/scheda` | scheda estratta |
+| `POST /gare/{gara}/decisione` | scheda "partecipare o no", ricalcolata e salvata in `decisione.json` (costo in `costo_usd`) |
+| `POST /chat` | `{gara, sessione, messaggio}` → risposta, fonti, costo del turno e della sessione; la sessione è la stessa di `scripts/chat.py --sessione` |
+| `POST /gare` | caricamento di una gara nuova (form con `nome` e uno o più `file`): crea `dati/gare/<nome>/`, indicizza solo quella gara ed estrae la scheda |
+
+Caricamento: il nome diventa uno slug (minuscole, cifre e trattini; niente percorsi), sono ammessi solo PDF e DOCX fino a 20 MB l'uno (al massimo 10 file), una gara già esistente dà errore. Se l'indicizzazione o l'estrazione non riescono, la cartella e i chunk aggiunti vengono tolti. Il costo della sessione è il totale da quando l'API è partita, come nella CLI.
+
 Con `--gara` l'agente può anche elencare, cercare e leggere (a pagine, in sola lettura) i file della cartella della gara, compresi gli allegati in `dati/gare/<gara>/allegati/`: gli allegati non vengono indicizzati, si leggono a richiesta.
 
 La scheda "partecipare o no" confronta i requisiti della gara con il profilo dell'azienda (`dati/profilo_azienda.md`): il modello classifica ogni requisito come posseduto, mancante o da verificare, citando il passo del documento e le righe del profilo; storico, controlli (importo, regione, scadenza) e verdetto sono calcolati in codice con regole fisse. Con `--gara` la chat la legge con il tool `scheda_decisione`, senza ricalcolarla. Due semplificazioni dei controlli: una gara fuori dalle regioni operative è un rischio medio (non porta da sola alla riserva) e l'importo a base di gara si confronta con il fatturato medio annuo senza dividerlo per la durata del contratto.

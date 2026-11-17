@@ -9,3 +9,6 @@ markdown-it-py
 pydantic
 openai-agents==0.22.3
 pytest
+fastapi==0.163.1
+uvicorn==0.54.0
+python-multipart==0.0.33

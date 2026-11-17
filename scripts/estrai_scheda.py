@@ -1,4 +1,4 @@
-"""Estrae la scheda strutturata di una gara (SchedaGara) dai suoi PDF, con structured output OpenAI.
+"""Estrae la scheda strutturata di una gara (SchedaGara) dai suoi PDF e DOCX, con structured output OpenAI.
 
 Uso (dalla radice della repo, con OPENAI_API_KEY nel .env):
     python scripts/estrai_scheda.py                         # tutte le gare in dati/gare/
@@ -24,7 +24,7 @@ sys.path.insert(0, str(RADICE))
 sys.path.insert(0, str(RADICE / "scripts"))
 
 from aikit.llm_client import cost_usd  # noqa: E402
-from indicizza_documenti import testo_pulito  # noqa: E402  (stessa pulizia dei PDF dell'indice)
+from indicizza_documenti import documenti_gara, testo_pulito  # noqa: E402  (stessi documenti e pulizia dell'indice)
 from storico import FILE_DB, GareSimili, gare_simili  # noqa: E402
 
 CARTELLA_GARE = RADICE / "dati" / "gare"
@@ -106,11 +106,11 @@ class SchedaGara(BaseModel):
 
 
 def testo_gara(cartella: Path) -> str:
-    """Testo pulito di tutti i PDF della gara, ognuno preceduto dal nome del file."""
-    pdf = sorted(cartella.glob("*.pdf"))
-    if not pdf:
-        raise FileNotFoundError(f"Nessun PDF in {cartella}")
-    return "\n\n".join(f"===== {p.name} =====\n{testo_pulito(p)}" for p in pdf)
+    """Testo pulito di tutti i documenti della gara (PDF e DOCX), ognuno preceduto dal nome del file."""
+    documenti = documenti_gara(cartella)
+    if not documenti:
+        raise FileNotFoundError(f"Nessun documento (PDF o DOCX) in {cartella}")
+    return "\n\n".join(f"===== {p.name} =====\n{testo_pulito(p)}" for p in documenti)
 
 
 def estrai(client, modello: str, testo: str) -> tuple[SchedaGara, float]:
@@ -126,6 +126,15 @@ def estrai(client, modello: str, testo: str) -> tuple[SchedaGara, float]:
         raise ValueError("Il modello non ha restituito una scheda.")
     uso = risposta.usage
     return risposta.output_parsed, cost_usd(modello, uso.input_tokens, uso.output_tokens)
+
+
+def estrai_gara(cartella: Path, client, modello: str = MODELLO_DEFAULT) -> tuple[SchedaGara, float]:
+    """Estrae la scheda di una gara, la salva in <cartella>/scheda.json e restituisce scheda e costo."""
+    scheda, costo = estrai(client, modello, testo_gara(cartella))
+    (cartella / "scheda.json").write_text(
+        json.dumps(scheda.model_dump(mode="json"), ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return scheda, costo
 
 
 def simili_della_scheda(scheda: SchedaGara) -> GareSimili | None:
@@ -172,14 +181,11 @@ def main() -> None:
     costo_totale = 0.0
     for cartella in cartelle:
         try:
-            scheda, costo = estrai(client, argomenti.modello, testo_gara(cartella))
+            scheda, costo = estrai_gara(cartella, client, argomenti.modello)
         except (ValidationError, ValueError, FileNotFoundError) as errore:
             print(f"\n=== {cartella.name}: ERRORE {errore}")
             continue
         costo_totale += costo
-        (cartella / "scheda.json").write_text(
-            json.dumps(scheda.model_dump(mode="json"), ensure_ascii=False, indent=2), encoding="utf-8"
-        )
         stampa(cartella, scheda, costo, simili_della_scheda(scheda))
     print(f"\nModello {argomenti.modello}, costo totale ${costo_totale:.4f}")
 
