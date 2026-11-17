@@ -88,7 +88,8 @@ def lancia(gara: str) -> dict:
     """Una scheda decisione (scripts/scheda_decisione.py) con il tempo impiegato."""
     inizio = time.perf_counter()
     esito = subprocess.run([sys.executable, str(RADICE / "scripts" / "scheda_decisione.py"), "--gara", gara],
-                           capture_output=True, text=True, encoding="utf-8", cwd=RADICE)
+                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding="utf-8",
+                           errors="replace", cwd=RADICE)  # la scheda si legge da decisione.json
     tempo = time.perf_counter() - inizio
     if esito.returncode != 0:
         raise RuntimeError(f"scheda_decisione.py --gara {gara} non riuscita:\n{esito.stderr[-2000:]}")

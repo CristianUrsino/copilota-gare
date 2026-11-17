@@ -24,6 +24,7 @@ Emersi dalla griglia dopo le correzioni (commit 3166bfd); risultati in `docs/gri
 - Il controllo del retrieval in `valuta.py` conta solo i chunk restituiti da `cerca_documenti`: se l'agente legge lo stesso documento con `leggi_file` risulta un falso negativo (es. **sicilia-certificazioni**, che legge il disciplinare con `leggi_file` e risponde bene) → sistemato in `valuta.py` (milestone 10, passo 0): conta anche la lettura dello stesso documento con i tool sui file.
 - L'agente aggiunge il nome della gara alla query di `cerca_documenti` anche con `--gara`, dove il filtro è già fisso, e questo peggiora il recupero → milestone 10/13.
 - Scheda decisione, **pulizie-sportesalute-er**: gli obblighi di esecuzione del capitolato vengono segnati come requisiti obbligatori (anche con gpt-4.1). Non cambia il verdetto perché sono tutti "da verificare" → specialista normativo / critico, milestone 13.
+- Scheda decisione, **forniture-erogatori-piemonte**: verdetto sbagliato nella maggioranza dei lanci in tutte le versioni provate alla milestone 13 ("con riserva" invece di "non partecipare"). Il modello prende i servizi di pulizia del profilo come "servizi analoghi" al noleggio di erogatori e li segna da verificare invece che mancanti; anche l'iscrizione al Registro "per attività pertinenti" risulta posseduta. Limite noto: "servizi analoghi" tra settori diversi è un caso di giudizio difficile; il controllo sul settore (CPV) proposto alla milestone 13 porterebbe al massimo a "con riserva".
 - **villoresi-non-nei-documenti**: la risposta giusta "non è stato trovato" non passa il controllo, perché non è tra le formule di "non trovato" della griglia (falso negativo del controllo sulla risposta, non della ricerca) → sistemato: `valuta.py` riconosce le formule di "non trovato" per famiglia. Baseline della milestone 10 ricalcolata sulle stesse risposte: risposta 9,0/16.
 
 ## Milestone 10: prove sulla ricerca
@@ -90,3 +91,48 @@ risposta $0,0029 come prima ($0,148 la griglia, contro $0,147).
 - Invariate le altre domande delle note: villoresi-scadenza, villoresi-criterio (prezzo fisso) e
   ordine-generale restano 0/3.
 - Schede decisione rilanciate sulle 3 gare di prova: verdetti ed esiti dei requisiti invariati.
+
+## Milestone 13: specialisti e critico per la scheda decisione
+
+Piano in `docs/specialisti.md`, controllo a mano e attesi in `docs/controllo-schede.md` e
+`dati/controllo_schede.json`, conteggi con `scripts/valuta_schede.py`: 3 lanci × 6 gare per ogni
+versione, medie dei 3 lanci. Soglie: verdetti 6/6, esiti ≥ 31/33, flag ≥ 33/37, fonti non
+pertinenti ≤ 1, costo ≤ $0,12 e tempo ≤ 45 s per gara.
+
+**Scartata.** Nessuna versione supera le soglie e tutte peggiorano la baseline su verdetti o esiti;
+il codice è stato tolto e le schede (`decisione.json`) restano quelle della milestone 12.
+
+| Versione | Verdetti | Esiti | Flag | Fonti non pertinenti | Costo per gara | Tempo per gara |
+|---|---|---|---|---|---|---|
+| Baseline (milestone 12, gpt-4.1) | 5,0/6 | 31,0/33 | 25,3/37 | 3,0 | $0,028 | 19,5 s |
+| 1° prova: requisiti + normativo + economico (con commento) + critico largo | 5,0/6 | 30,3/33 | 35,7/37 | 2,7 | $0,092 | 23,3 s |
+| A: requisiti + normativo, economico solo codice | 3,0/6 | 28,3/33 | 34,7/37 | 2,0 | $0,056 | 22,3 s |
+| B: A + critico ristretto alle fonti, revisione decisa dal codice | 3,7/6 | 29,0/33 | 35,3/37 | 2,3 (+0,7 assenti) | $0,079 | 26,5 s |
+
+Flag obbligatorio giusti per tipo atteso (baseline → A → B): requisito di partecipazione 22,7 →
+22,7 → 23,0 su 23; obbligo di esecuzione 0,7 → 8,0 → 8,3 su 9; regola di gara 1,0 → 3,0 → 3,0
+su 4; elemento premiante 1 su 1 in tutte.
+
+- **Il normativo funziona sui flag** (da 25 a 35 su 37: gli obblighi di esecuzione di Sport e
+  Salute e Sicilia e le regole di gara di Firenze non sono più obbligatori), **ma i verdetti
+  peggiorano** per due voci tipizzate male in modo stabile:
+  - Villoresi, "requisiti cumulativi in caso di partecipazione aggregata" → requisito di
+    partecipazione (la baseline lo dava non obbligatorio): da verificare, quindi "con riserva"
+    invece di "partecipare" in tutti i lanci di A e B;
+  - Sport e Salute, "idoneità tecnico-professionale" → requisito di partecipazione e posseduto:
+    con le altre voci correttamente obblighi di esecuzione non resta nulla da verificare e la
+    regola "documentazione incompleta" non scatta, quindi "partecipare" (3 lanci su 3 in A).
+    La baseline dava "con riserva" per il motivo sbagliato (sei obblighi segnati obbligatori).
+- **Esiti**: in A la Reggia di Caserta perde SA 8000 e ISO 27001 mancanti (diventano da verificare)
+  in 2 lanci su 3; in Sport e Salute "personale con rapporto subordinato" passa a posseduto.
+- **Critico**: la prima versione (largo) spingeva la revisione a cambiare esiti giusti (Firenze,
+  servizi analoghi da posseduto a da verificare); quello ristretto alle fonti non corregge le
+  fonti non pertinenti note (Villoresi 034 e 107 restano in tutti i lanci) e in 2 casi le toglie.
+- **Commento economico** generato dal modello: scartato dal controllo "solo numeri dal codice"
+  in 16 lanci su 18 (cita nomi di certificazioni, soglie dei passi, dati del profilo); tolto.
+- **Piemonte** sbagliato in tutti i lanci di A e B (vedi problemi noti).
+- Tolte insieme al codice anche le due regole nuove del verdetto (controllo settore a rischio
+  alto, "documentazione incompleta"): erano parte del piano e non sono state misurate da sole.
+- Restano nel repo lo script di confronto e gli attesi, riutilizzabili per future prove sulla
+  scheda.
+
