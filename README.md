@@ -39,6 +39,7 @@ python scripts/scheda_decisione.py --gara pulizie-villoresi   # scheda "partecip
 python scripts/chat.py --sessione <nome>   # chat con l'agente (documenti, Codice, storico); richiede indice, gare.db e OPENAI_API_KEY
 python scripts/chat.py --sessione <nome> --gara pulizie-villoresi   # ... su una gara (cartella in dati/gare/, serve la scheda.json)
 python scripts/valuta.py --ripetizioni 3   # griglia di valutazione (dati/griglia.json) → docs/griglia-risultati.md; richiede OPENAI_API_KEY
+python scripts/valuta_schede.py --lanci 3 --cartella <cartella>   # schede "partecipare o no" sulle 6 gare contro il controllo a mano (dati/controllo_schede.json): verdetti, esiti, flag, fonti, costo, tempo; --solo-conteggi riconta i lanci già salvati
 pytest                                     # test automatici (nessuna chiamata all'LLM)
 ```
 

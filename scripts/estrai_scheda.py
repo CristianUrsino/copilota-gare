@@ -17,7 +17,7 @@ from datetime import date
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field, ValidationError, computed_field, field_validator
+from pydantic import BaseModel, Field, PrivateAttr, ValidationError, computed_field, field_validator, model_validator
 
 RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
@@ -53,6 +53,9 @@ Regole:
 - requisiti: i requisiti di partecipazione (idoneità professionale, capacità economico-finanziaria,
   capacità tecnico-professionale, certificazioni), uno per elemento, brevi e con i valori numerici.
 - documenti_richiesti: i documenti da presentare con l'offerta, uno per elemento, brevi."""
+
+
+ANNI_PLAUSIBILI = (2000, 2100)  # date della scheda fuori da questi anni: lasciate vuote, con avviso
 
 
 class SchedaGara(BaseModel):
@@ -98,11 +101,30 @@ class SchedaGara(BaseModel):
             raise ValueError(f"importo_base non positivo: {valore}")
         return valore
 
+    _avvisi: list[str] = PrivateAttr(default_factory=list)
+
+    @model_validator(mode="after")
+    def date_plausibili(self) -> "SchedaGara":
+        """Una data fuori da ANNI_PLAUSIBILI (es. un anno letto male dal modello) diventa vuota, con un
+        avviso: non blocca l'estrazione come farebbe un errore di validazione."""
+        for nome, valore in self:
+            if isinstance(valore, date) and not ANNI_PLAUSIBILI[0] <= valore.year <= ANNI_PLAUSIBILI[1]:
+                setattr(self, nome, None)
+                self._avvisi.append(f"{nome}: data {valore.isoformat()} fuori dall'intervallo plausibile "
+                                    f"({ANNI_PLAUSIBILI[0]}-{ANNI_PLAUSIBILI[1]}), lasciata vuota")
+        return self
+
     @computed_field
     @property
     def cpv_divisione(self) -> str | None:
         """Prime 2 cifre del CPV: la chiave di aggancio con lo storico (decisione 3)."""
         return self.cpv[:2] if self.cpv else None
+
+    @computed_field
+    @property
+    def avvisi(self) -> list[str]:
+        """Correzioni fatte in codice (salvate in scheda.json; non è un campo che il modello compila)."""
+        return list(self._avvisi)
 
 
 def testo_gara(cartella: Path) -> str:
@@ -153,6 +175,8 @@ def stampa(cartella: Path, scheda: SchedaGara, costo: float, simili: GareSimili 
         testo = str(valore) if valore is not None else "—"
         print(f"  {campo:24s} {testo[:110]}")
     print(f"  {'requisiti':24s} {len(scheda.requisiti)} | documenti_richiesti {len(scheda.documenti_richiesti)}")
+    for avviso in scheda.avvisi:
+        print(f"  avviso: {avviso}")
     if simili is None:
         print("  storico: non interrogabile (manca la regione, o mancano sia CPV sia tipo appalto)")
     else:

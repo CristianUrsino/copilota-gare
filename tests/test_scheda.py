@@ -39,3 +39,20 @@ def test_campi_opzionali_a_none() -> None:
     assert vuota.regione is None
     assert vuota.cpv_divisione is None
     assert vuota.requisiti == []
+
+
+def test_data_fuori_intervallo_diventa_vuota_con_avviso() -> None:
+    s = scheda(scadenza_offerte="3001-01-30")  # anno sbagliato estratto dal modello (milestone 16)
+    assert s.scadenza_offerte is None
+    assert s.avvisi == ["scadenza_offerte: data 3001-01-30 fuori dall'intervallo plausibile (2000-2100), lasciata vuota"]
+    assert s.model_dump(mode="json")["avvisi"] == s.avvisi  # l'avviso finisce in scheda.json
+
+
+@pytest.mark.parametrize("data", ["2024-06-20", "2000-01-01", "2100-12-31"])
+def test_data_plausibile_resta(data: str) -> None:
+    s = scheda(scadenza_offerte=data)
+    assert s.scadenza_offerte.isoformat() == data and s.avvisi == []
+
+
+def test_avvisi_non_sono_un_campo_da_compilare_per_il_modello() -> None:
+    assert "avvisi" not in SchedaGara.model_json_schema()["properties"]

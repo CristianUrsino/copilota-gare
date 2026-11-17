@@ -166,7 +166,8 @@ function vistaScheda(s) {
     ["Tipo di appalto", s.tipo_appalto], ["CPV", s.cpv], ["Regione", s.regione], ["Importo a base di gara", euro(s.importo_base)],
     ["Criterio", s.criterio_aggiudicazione], ["Scadenza offerte", s.scadenza_offerte], ["Durata", s.durata]];
   for (const [nome, valore] of campi) { dl.append(elemento("dt", nome), elemento("dd", valore ?? "—")); }
-  return [dl, elemento("h3", "Requisiti"), lista(s.requisiti), elemento("h3", "Documenti richiesti"), lista(s.documenti_richiesti)];
+  const avvisi = (s.avvisi || []).map((a) => elemento("p", `Avviso: ${a}`, "errore"));
+  return [...avvisi, dl,elemento("h3", "Requisiti"), lista(s.requisiti), elemento("h3", "Documenti richiesti"), lista(s.documenti_richiesti)];
 }
 
 function lista(voci) {
