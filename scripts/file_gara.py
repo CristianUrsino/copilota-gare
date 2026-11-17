@@ -39,7 +39,8 @@ def dentro_la_cartella(radice: Path, percorso: str) -> Path:
     if PurePosixPath(percorso).is_absolute() or PureWindowsPath(percorso).is_absolute() or PureWindowsPath(percorso).drive:
         raise ValueError(f"{percorso}: sono ammessi solo percorsi relativi alla cartella della gara.")
     radice = radice.resolve()
-    completo = (radice / percorso).resolve()  # risolve .. e i link simbolici
+    # "\" separa le cartelle anche su Linux (es. nel container): "..\x" non deve diventare un nome di file.
+    completo = (radice / percorso.replace("\\", "/")).resolve()  # risolve .. e i link simbolici
     if not completo.is_relative_to(radice):
         raise ValueError(f"{percorso} è fuori dalla cartella della gara.")
     return completo
