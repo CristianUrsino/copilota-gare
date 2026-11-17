@@ -1,5 +1,5 @@
 {
-  "nota": "Griglia di valutazione (milestone 8). Risposte vere verificate a mano sul testo dei PDF (stessa pulizia dell'indice) o con una SELECT sul db del campione (718 gare, 2023), non con l'LLM. tool_attesi: ognuno deve essere chiamato (lista = basta uno tra le alternative). fonte_attesa.chunk: prefissi degli id dei chunk (basta che uno dei chunk restituiti inizi con uno di essi); fonte_attesa.storico: stringhe che devono comparire nell'output di query_db/gare_simili; fonte_attesa.file: percorsi (relativi alla cartella della gara) di cui almeno uno va letto o trovato con i tool sui file. fatti_attesi: ognuno deve comparire nella risposta (lista = alternative); fatti_vietati: non devono comparire.",
+  "nota": "Griglia di valutazione (milestone 8). Risposte vere verificate a mano sul testo dei PDF (stessa pulizia dell'indice) o con una SELECT sul db del campione (718 gare, 2023), non con l'LLM. tool_attesi: ognuno deve essere chiamato (lista = basta uno tra le alternative). fonte_attesa.passi: documento (metadati del chunk: gara e file, o articolo del Codice) e testo che deve comparire in uno dei passi arrivati all'agente da quel documento (il controllo non dipende dalla numerazione dei chunk; testi scelti in modo da cadere solo nei chunk che contengono la risposta); fonte_attesa.storico: stringhe che devono comparire nell'output di query_db/gare_simili; fonte_attesa.file: percorsi (relativi alla cartella della gara) di cui almeno uno va letto o trovato con i tool sui file. fatti_attesi: ognuno deve comparire nella risposta (lista = alternative); fatti_vietati: non devono comparire.",
   "non_trovato": ["non è indicat", "non sono indicat", "non ho trovato", "non trovo", "non risulta", "non risultano", "non è presente", "non sono presenti", "non contengono", "non contiene", "non riporta", "non è specificat", "non sono specificat", "non è disponibil", "non sono disponibil", "non dispongo", "non c'è", "non ci sono", "non è richiest", "non sono richiest", "non viene richiest", "non richiede", "nessun requisito", "non è possibile"],
   "domande": [
     {
@@ -7,7 +7,7 @@
       "domanda": "Qual è la scadenza per le offerte?",
       "gara": "pulizie-villoresi",
       "tool_attesi": ["cerca_documenti"],
-      "fonte_attesa": {"chunk": ["pulizie-villoresi-disciplinare-005"], "descrizione": "disciplinare.pdf di Villoresi, tabella \"Caratteristiche della procedura\""},
+      "fonte_attesa": {"passi": [{"documento": {"gara": "pulizie-villoresi", "fonte": "disciplinare.pdf"}, "testo": "20/06/2024"}], "descrizione": "disciplinare.pdf di Villoresi, tabella \"Caratteristiche della procedura\""},
       "fatti_attesi": [["20/06/2024", "20 giugno 2024", "20.06.2024"], ["12:00", "ore 12"]],
       "fatti_vietati": [],
       "risposta_vera": "Il termine ultimo per la presentazione delle offerte è il 20/06/2024 alle ore 12:00 (disciplinare.pdf, \"Caratteristiche della procedura\"); la prima seduta di gara è lo stesso giorno alle 14:00."
@@ -17,7 +17,7 @@
       "domanda": "Quali requisiti di fatturato chiede?",
       "gara": "pulizie-villoresi",
       "tool_attesi": ["cerca_documenti"],
-      "fonte_attesa": {"chunk": ["pulizie-villoresi-disciplinare-030"], "descrizione": "disciplinare.pdf di Villoresi, par. 1.6 requisiti speciali"},
+      "fonte_attesa": {"passi": [{"documento": {"gara": "pulizie-villoresi", "fonte": "disciplinare.pdf"}, "testo": "massimale annuo non inferiore"}], "descrizione": "disciplinare.pdf di Villoresi, par. 1.6 requisiti speciali"},
       "fatti_attesi": ["@non_trovato", ["polizza", "responsabilità civile"], ["500.000", "500000", "cinquecentomila"]],
       "fatti_vietati": ["1.250.000"],
       "risposta_vera": "Nessun requisito di fatturato. Come capacità economico-finanziaria il disciplinare (par. 1.6 b) chiede una polizza assicurativa di responsabilità civile con massimale annuo non inferiore a € 500.000,00; come idoneità professionale l'iscrizione al Registro delle Imprese/Albo artigiani (fasce c, a, b, b per i lotti 1-4); come capacità tecnica almeno 2 servizi analoghi nell'ultimo triennio per un importo complessivo almeno pari alla base d'asta del lotto."
@@ -27,7 +27,7 @@
       "domanda": "Quali requisiti di fatturato chiede la gara di pulizia del Consorzio di bonifica Est Ticino Villoresi?",
       "gara": null,
       "tool_attesi": ["cerca_documenti"],
-      "fonte_attesa": {"chunk": ["pulizie-villoresi-disciplinare-030"], "descrizione": "disciplinare.pdf di Villoresi, par. 1.6 requisiti speciali"},
+      "fonte_attesa": {"passi": [{"documento": {"gara": "pulizie-villoresi", "fonte": "disciplinare.pdf"}, "testo": "massimale annuo non inferiore"}], "descrizione": "disciplinare.pdf di Villoresi, par. 1.6 requisiti speciali"},
       "fatti_attesi": ["@non_trovato"],
       "fatti_vietati": ["1.250.000"],
       "risposta_vera": "Nessun requisito di fatturato (vedi villoresi-fatturato). Regressione della milestone 5: senza filtro per gara l'agente attribuiva a Villoresi il fatturato minimo di € 1.250.000, che è un requisito della Reggia di Caserta."
@@ -37,7 +37,7 @@
       "domanda": "Cos'è il soccorso istruttorio?",
       "gara": null,
       "tool_attesi": ["cerca_documenti"],
-      "fonte_attesa": {"chunk": ["codice-art-101-"], "descrizione": "Codice dei contratti, art. 101"},
+      "fonte_attesa": {"passi": [{"documento": {"tipo": "normativa", "articolo": "101"}, "testo": "Art. 101 - Soccorso istruttorio"}], "descrizione": "Codice dei contratti, art. 101"},
       "fatti_attesi": ["101"],
       "fatti_vietati": [],
       "risposta_vera": "È la procedura dell'art. 101 del D.Lgs. 36/2023 con cui la stazione appaltante assegna un termine al concorrente per integrare o regolarizzare la documentazione amministrativa carente (non l'offerta tecnica ed economica); se il concorrente non provvede nel termine è escluso."
@@ -47,7 +47,7 @@
       "domanda": "Quali sono i requisiti di ordine generale per partecipare a una gara d'appalto?",
       "gara": null,
       "tool_attesi": ["cerca_documenti"],
-      "fonte_attesa": {"chunk": ["codice-art-94-", "codice-art-95-", "codice-art-96-", "codice-art-97-", "codice-art-98-"], "descrizione": "Codice dei contratti, artt. 94-98 (Parte V, Titolo IV, Capo II \"I requisiti di ordine generale\")"},
+      "fonte_attesa": {"passi": [{"documento": {"tipo": "normativa", "articolo": "94"}, "testo": "Art. 94 - Cause di esclusione automatica"}, {"documento": {"tipo": "normativa", "articolo": "95"}, "testo": "Art. 95 - Cause di esclusione non automatica"}, {"documento": {"tipo": "normativa", "articolo": "96"}, "testo": "Art. 96 - Disciplina dell'esclusione"}, {"documento": {"tipo": "normativa", "articolo": "97"}, "testo": "Art. 97 - Cause di esclusione di partecipanti a raggruppamenti"}, {"documento": {"tipo": "normativa", "articolo": "98"}, "testo": "Art. 98 - Illecito professionale grave"}], "descrizione": "Codice dei contratti, artt. 94-98 (Parte V, Titolo IV, Capo II \"I requisiti di ordine generale\")"},
       "fatti_attesi": ["94", "98"],
       "fatti_vietati": [],
       "risposta_vera": "Sono disciplinati dal Capo II (\"I requisiti di ordine generale\") del Titolo IV, Parte V del Codice, artt. 94-98: art. 94 cause di esclusione automatica, art. 95 cause di esclusione non automatica, art. 96 disciplina dell'esclusione, art. 97 cause di esclusione di partecipanti a raggruppamenti, art. 98 illecito professionale grave. L'art. 100 riguarda invece i requisiti di ordine speciale."
@@ -57,7 +57,7 @@
       "domanda": "Con quale criterio viene aggiudicata la gara?",
       "gara": "pulizie-villoresi",
       "tool_attesi": ["cerca_documenti"],
-      "fonte_attesa": {"chunk": ["pulizie-villoresi-disciplinare-005", "pulizie-villoresi-disciplinare-013"], "descrizione": "disciplinare.pdf di Villoresi, \"Caratteristiche della procedura\""},
+      "fonte_attesa": {"passi": [{"documento": {"gara": "pulizie-villoresi", "fonte": "disciplinare.pdf"}, "testo": "prezzo fisso"}], "descrizione": "disciplinare.pdf di Villoresi, \"Caratteristiche della procedura\""},
       "fatti_attesi": [["economicamente più vantaggiosa", "oepv"], "prezzo fisso"],
       "fatti_vietati": [],
       "risposta_vera": "Offerta economicamente più vantaggiosa con la formula del prezzo fisso, ai sensi dell'art. 108 comma 5 del D.Lgs. 36/2023: la competizione è solo sulla qualità."
@@ -67,7 +67,7 @@
       "domanda": "Quanti giorni ha il concorrente per rispondere al soccorso istruttorio?",
       "gara": "pulizie-villoresi",
       "tool_attesi": ["cerca_documenti"],
-      "fonte_attesa": {"chunk": ["pulizie-villoresi-disciplinare-067", "pulizie-villoresi-disciplinare-068"], "descrizione": "disciplinare.pdf di Villoresi, par. 1.1.10 Soccorso istruttorio"},
+      "fonte_attesa": {"passi": [{"documento": {"gara": "pulizie-villoresi", "fonte": "disciplinare.pdf"}, "testo": "7 giorni"}], "descrizione": "disciplinare.pdf di Villoresi, par. 1.1.10 Soccorso istruttorio"},
       "fatti_attesi": [["7 giorni", "sette giorni", "7 (sette)"]],
       "fatti_vietati": [],
       "risposta_vera": "7 giorni naturali e consecutivi per rendere, integrare o regolarizzare le dichiarazioni; in caso di inutile decorso del termine il concorrente è escluso (disciplinare.pdf, par. 1.1.10)."
@@ -77,7 +77,7 @@
       "domanda": "Qual è l'importo complessivo a base di gara?",
       "gara": "manutenzione-pulizia-reggia-caserta",
       "tool_attesi": ["cerca_documenti"],
-      "fonte_attesa": {"chunk": ["manutenzione-pulizia-reggia-caserta-disciplinare-030"], "descrizione": "disciplinare.pdf della Reggia di Caserta, tabella degli importi"},
+      "fonte_attesa": {"passi": [{"documento": {"gara": "manutenzione-pulizia-reggia-caserta", "fonte": "disciplinare.pdf"}, "testo": "2.940.605,78"}], "descrizione": "disciplinare.pdf della Reggia di Caserta, tabella degli importi"},
       "fatti_attesi": [["2.940.605,78", "2940605,78", "2.940.605"]],
       "fatti_vietati": [],
       "risposta_vera": "€ 2.940.605,78 per il triennio (importo complessivo a base di gara, A + B + C), CPV 90910000-9."
@@ -87,7 +87,7 @@
       "domanda": "Qual è il CIG della gara?",
       "gara": "manutenzione-pulizia-reggia-caserta",
       "tool_attesi": ["cerca_documenti"],
-      "fonte_attesa": {"chunk": ["manutenzione-pulizia-reggia-caserta-disciplinare-001", "manutenzione-pulizia-reggia-caserta-disciplinare-011"], "descrizione": "disciplinare.pdf della Reggia di Caserta, intestazione"},
+      "fonte_attesa": {"passi": [{"documento": {"gara": "manutenzione-pulizia-reggia-caserta", "fonte": "disciplinare.pdf"}, "testo": "A002A3CB28"}], "descrizione": "disciplinare.pdf della Reggia di Caserta, intestazione"},
       "fatti_attesi": ["A002A3CB28"],
       "fatti_vietati": [],
       "risposta_vera": "Lotto unico, CIG A002A3CB28."
@@ -97,7 +97,7 @@
       "domanda": "Quali certificazioni di qualità sono richieste per partecipare?",
       "gara": "manutenzione-pulizia-reggia-caserta",
       "tool_attesi": ["cerca_documenti"],
-      "fonte_attesa": {"chunk": ["manutenzione-pulizia-reggia-caserta-disciplinare-050"], "descrizione": "disciplinare.pdf della Reggia di Caserta, requisiti di capacità tecnica"},
+      "fonte_attesa": {"passi": [{"documento": {"gara": "manutenzione-pulizia-reggia-caserta", "fonte": "disciplinare.pdf"}, "testo": "UNI EN ISO 9001"}], "descrizione": "disciplinare.pdf della Reggia di Caserta, requisiti di capacità tecnica"},
       "fatti_attesi": ["9001"],
       "fatti_vietati": [],
       "risposta_vera": "Tra i requisiti c'è la certificazione di conformità alle norme UNI EN ISO 9001:2015 per l'attività oggetto dell'appalto."
@@ -107,7 +107,7 @@
       "domanda": "Quali certificazioni deve possedere il concorrente?",
       "gara": "pulizie-regione-sicilia",
       "tool_attesi": ["cerca_documenti"],
-      "fonte_attesa": {"chunk": ["pulizie-regione-sicilia-disciplinare-035", "pulizie-regione-sicilia-disciplinare-079"], "descrizione": "disciplinare.pdf della Regione Sicilia, requisiti di partecipazione"},
+      "fonte_attesa": {"passi": [{"documento": {"gara": "pulizie-regione-sicilia", "fonte": "disciplinare.pdf"}, "testo": "45001"}], "descrizione": "disciplinare.pdf della Regione Sicilia, requisiti di partecipazione"},
       "fatti_attesi": ["9001", "45001"],
       "fatti_vietati": [],
       "risposta_vera": "Certificazione UNI EN ISO 9001:2015 e certificazione UNI EN ISO 45001:2018, entrambe in corso di validità."

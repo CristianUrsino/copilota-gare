@@ -125,5 +125,6 @@ def test_il_retrieval_conta_anche_i_precedenti(collection_finta) -> None:
     contesto = SimpleNamespace(context=chat.Contesto("caserta"))
     testo = chat.ricerca_documenti(contesto, "certificazioni", None)
     assert "testo caserta-disciplinare-050" in testo
-    assert valuta.controlla_retrieval({"chunk": ["caserta-disciplinare-050"]}, contesto.context.fonti, [], [],
-                                      "caserta") is True
+    atteso = {"passi": [{"documento": {"gara": "caserta", "fonte": "disciplinare.pdf"},
+                         "testo": "testo caserta-disciplinare-050"}]}
+    assert valuta.controlla_retrieval(atteso, contesto.context.passi, [], [], "caserta") is True

@@ -1,5 +1,5 @@
 {
-  "nota": "Attesi della scheda partecipare o no (docs/controllo-schede.md), voce per voce nell'ordine di scheda.json. esiti: esiti accettati (vuoto = non si conta); tipi: il primo è l'atteso, gli altri accettati; fonti_ok/fonti_no: chunk pertinenti / non pertinenti (le fonti non elencate si controllano a mano e si aggiungono qui).",
+  "nota": "Attesi della scheda partecipare o no (docs/controllo-schede.md), voce per voce nell'ordine di scheda.json. esiti: esiti accettati (vuoto = non si conta); tipi: il primo è l'atteso, gli altri accettati; passi: il passo citato come fonte è pertinente se viene dal documento indicato e contiene uno dei testi (il controllo non dipende dalla numerazione dei chunk).",
   "gare": {
     "pulizie-villoresi": {
       "verdetto": "partecipare",
@@ -12,11 +12,14 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "pulizie-villoresi-disciplinare-030"
-          ],
-          "fonti_no": [
-            "pulizie-villoresi-disciplinare-034"
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-villoresi",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "seguenti fasce di classificazione"
+            }
           ]
         },
         {
@@ -27,12 +30,14 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "pulizie-villoresi-disciplinare-030"
-          ],
-          "fonti_no": [
-            "pulizie-villoresi-disciplinare-107",
-            "pulizie-villoresi-disciplinare-050"
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-villoresi",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "massimale annuo non inferiore"
+            }
           ]
         },
         {
@@ -43,10 +48,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "pulizie-villoresi-disciplinare-031"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-villoresi",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "almeno 2 (due) servizi analoghi"
+            }
+          ]
         },
         {
           "esiti": [],
@@ -54,14 +64,43 @@
           "tipi": [
             "regola di gara"
           ],
-          "fonti_ok": [
-            "pulizie-villoresi-disciplinare-031",
-            "pulizie-villoresi-disciplinare-032",
-            "pulizie-villoresi-disciplinare-034",
-            "pulizie-villoresi-disciplinare-035",
-            "pulizie-villoresi-disciplinare-036"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-villoresi",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "in caso di partecipazione in forma aggregata"
+            },
+            {
+              "documento": {
+                "gara": "pulizie-villoresi",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "devono possedere i requisiti di partecipazione nei termini di seguito indicati"
+            },
+            {
+              "documento": {
+                "gara": "pulizie-villoresi",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "raggruppate/raggruppande"
+            },
+            {
+              "documento": {
+                "gara": "pulizie-villoresi",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "posseduto cumulativamente"
+            },
+            {
+              "documento": {
+                "gara": "pulizie-villoresi",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "consorziate esecutrici"
+            }
+          ]
         }
       ]
     },
@@ -76,11 +115,15 @@
           "tipi": [
             "obbligo di esecuzione"
           ],
-          "fonti_ok": [
-            "pulizie-sportesalute-er-capitolato-007",
-            "pulizie-sportesalute-er-capitolato-010"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-sportesalute-er",
+                "fonte": "capitolato.pdf"
+              },
+              "testo": "idoneità tecnico professionale"
+            }
+          ]
         },
         {
           "esiti": [
@@ -90,14 +133,22 @@
           "tipi": [
             "obbligo di esecuzione"
           ],
-          "fonti_ok": [
-            "pulizie-sportesalute-er-capitolato-006",
-            "pulizie-sportesalute-er-capitolato-007",
-            "pulizie-sportesalute-er-capitolato-008",
-            "pulizie-sportesalute-er-capitolato-009",
-            "pulizie-sportesalute-er-capitolato-039"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-sportesalute-er",
+                "fonte": "capitolato.pdf"
+              },
+              "testo": "81/08"
+            },
+            {
+              "documento": {
+                "gara": "pulizie-sportesalute-er",
+                "fonte": "capitolato.pdf"
+              },
+              "testo": "DUVRI"
+            }
+          ]
         },
         {
           "esiti": [
@@ -107,11 +158,15 @@
           "tipi": [
             "obbligo di esecuzione"
           ],
-          "fonti_ok": [
-            "pulizie-sportesalute-er-capitolato-042",
-            "pulizie-sportesalute-er-capitolato-043"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-sportesalute-er",
+                "fonte": "capitolato.pdf"
+              },
+              "testo": "minimo 32"
+            }
+          ]
         },
         {
           "esiti": [
@@ -121,11 +176,22 @@
           "tipi": [
             "obbligo di esecuzione"
           ],
-          "fonti_ok": [
-            "pulizie-sportesalute-er-capitolato-011",
-            "pulizie-sportesalute-er-capitolato-012"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-sportesalute-er",
+                "fonte": "capitolato.pdf"
+              },
+              "testo": "Criteri ambientali minimi"
+            },
+            {
+              "documento": {
+                "gara": "pulizie-sportesalute-er",
+                "fonte": "capitolato.pdf"
+              },
+              "testo": "PRODOTTI DA IMPIEGARE NEL SERVIZIO"
+            }
+          ]
         },
         {
           "esiti": [
@@ -135,10 +201,15 @@
           "tipi": [
             "obbligo di esecuzione"
           ],
-          "fonti_ok": [
-            "pulizie-sportesalute-er-capitolato-035"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-sportesalute-er",
+                "fonte": "capitolato.pdf"
+              },
+              "testo": "rapporto di lavoro subordinato"
+            }
+          ]
         },
         {
           "esiti": [
@@ -148,11 +219,15 @@
           "tipi": [
             "obbligo di esecuzione"
           ],
-          "fonti_ok": [
-            "pulizie-sportesalute-er-capitolato-065",
-            "pulizie-sportesalute-er-capitolato-066"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-sportesalute-er",
+                "fonte": "capitolato.pdf"
+              },
+              "testo": "contratti collettivi nazionali"
+            }
+          ]
         }
       ]
     },
@@ -167,10 +242,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "manutenzione-pulizia-reggia-caserta-disciplinare-046"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "manutenzione-pulizia-reggia-caserta",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "appartenenza almeno alla f"
+            }
+          ]
         },
         {
           "esiti": [
@@ -180,11 +260,14 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "manutenzione-pulizia-reggia-caserta-disciplinare-047"
-          ],
-          "fonti_no": [
-            "manutenzione-pulizia-reggia-caserta-disciplinare-046"
+          "passi": [
+            {
+              "documento": {
+                "gara": "manutenzione-pulizia-reggia-caserta",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "Fatturato globale minimo annuale"
+            }
           ]
         },
         {
@@ -195,11 +278,14 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "manutenzione-pulizia-reggia-caserta-disciplinare-050"
-          ],
-          "fonti_no": [
-            "manutenzione-pulizia-reggia-caserta-disciplinare-051"
+          "passi": [
+            {
+              "documento": {
+                "gara": "manutenzione-pulizia-reggia-caserta",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "UNI EN ISO 9001"
+            }
           ]
         },
         {
@@ -210,10 +296,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "manutenzione-pulizia-reggia-caserta-disciplinare-051"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "manutenzione-pulizia-reggia-caserta",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "SA 8000"
+            }
+          ]
         },
         {
           "esiti": [
@@ -223,10 +314,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "manutenzione-pulizia-reggia-caserta-disciplinare-051"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "manutenzione-pulizia-reggia-caserta",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "14001"
+            }
+          ]
         },
         {
           "esiti": [
@@ -236,10 +332,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "manutenzione-pulizia-reggia-caserta-disciplinare-051"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "manutenzione-pulizia-reggia-caserta",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "45001"
+            }
+          ]
         },
         {
           "esiti": [
@@ -249,10 +350,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "manutenzione-pulizia-reggia-caserta-disciplinare-051"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "manutenzione-pulizia-reggia-caserta",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "27001"
+            }
+          ]
         },
         {
           "esiti": [
@@ -262,11 +368,14 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "manutenzione-pulizia-reggia-caserta-disciplinare-052"
-          ],
-          "fonti_no": [
-            "manutenzione-pulizia-reggia-caserta-capitolato-034"
+          "passi": [
+            {
+              "documento": {
+                "gara": "manutenzione-pulizia-reggia-caserta",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "Elenco delle attrezzature tecniche"
+            }
           ]
         }
       ]
@@ -282,11 +391,22 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "pulizie-regione-sicilia-disciplinare-036",
-            "pulizie-regione-sicilia-disciplinare-037"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-regione-sicilia",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "capacità finanziaria ed economica"
+            },
+            {
+              "documento": {
+                "gara": "pulizie-regione-sicilia",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "€ 326.696,80 Lotto 7"
+            }
+          ]
         },
         {
           "esiti": [
@@ -296,10 +416,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "pulizie-regione-sicilia-disciplinare-038"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-regione-sicilia",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "fatturato specifico nell'esecuzione"
+            }
+          ]
         },
         {
           "esiti": [
@@ -309,10 +434,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "pulizie-regione-sicilia-disciplinare-035"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-regione-sicilia",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "9001:2015"
+            }
+          ]
         },
         {
           "esiti": [
@@ -322,10 +452,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "pulizie-regione-sicilia-disciplinare-035"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-regione-sicilia",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "45001:2018"
+            }
+          ]
         },
         {
           "esiti": [
@@ -335,11 +470,22 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "pulizie-regione-sicilia-disciplinare-034",
-            "pulizie-regione-sicilia-disciplinare-035"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-regione-sicilia",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "nel Registro delle Imprese presso la Camera di Commercio"
+            },
+            {
+              "documento": {
+                "gara": "pulizie-regione-sicilia",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "fascia di relativa classificazione"
+            }
+          ]
         },
         {
           "esiti": [
@@ -350,11 +496,22 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "pulizie-regione-sicilia-disciplinare-032",
-            "pulizie-regione-sicilia-disciplinare-033"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-regione-sicilia",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "Requisiti di ordine generale"
+            },
+            {
+              "documento": {
+                "gara": "pulizie-regione-sicilia",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "art.80"
+            }
+          ]
         },
         {
           "esiti": [
@@ -364,10 +521,15 @@
           "tipi": [
             "obbligo di esecuzione"
           ],
-          "fonti_ok": [
-            "pulizie-regione-sicilia-disciplinare-005"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-regione-sicilia",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "obblighi in materia ambientale, sociale e del lavoro"
+            }
+          ]
         },
         {
           "esiti": [
@@ -377,11 +539,22 @@
           "tipi": [
             "obbligo di esecuzione"
           ],
-          "fonti_ok": [
-            "pulizie-regione-sicilia-disciplinare-041",
-            "pulizie-regione-sicilia-disciplinare-103"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-regione-sicilia",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "contratti collettivi di settore"
+            },
+            {
+              "documento": {
+                "gara": "pulizie-regione-sicilia",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "C.C.N.L. di categoria"
+            }
+          ]
         }
       ]
     },
@@ -396,10 +569,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "pulizie-cittametro-firenze-disciplinare-058"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-cittametro-firenze",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "Iscrizione nel registro tenuto dalla Camera di Commercio"
+            }
+          ]
         },
         {
           "esiti": [
@@ -409,10 +587,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "pulizie-cittametro-firenze-disciplinare-061"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-cittametro-firenze",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "Fatturato globale relativo ai migliori tre"
+            }
+          ]
         },
         {
           "esiti": [
@@ -422,10 +605,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "pulizie-cittametro-firenze-disciplinare-063"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-cittametro-firenze",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "almeno due servizi analoghi"
+            }
+          ]
         },
         {
           "esiti": [
@@ -435,11 +623,22 @@
           "tipi": [
             "obbligo di esecuzione"
           ],
-          "fonti_ok": [
-            "pulizie-cittametro-firenze-disciplinare-038",
-            "pulizie-cittametro-firenze-disciplinare-073"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-cittametro-firenze",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "CCNL applicati"
+            },
+            {
+              "documento": {
+                "gara": "pulizie-cittametro-firenze",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "contratto collettivo nazionale e territoriale"
+            }
+          ]
         },
         {
           "esiti": [],
@@ -447,10 +646,15 @@
           "tipi": [
             "regola di gara"
           ],
-          "fonti_ok": [
-            "pulizie-cittametro-firenze-disciplinare-074"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-cittametro-firenze",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "all' 1% dell'importo"
+            }
+          ]
         },
         {
           "esiti": [
@@ -460,10 +664,15 @@
           "tipi": [
             "elemento premiante"
           ],
-          "fonti_ok": [
-            "pulizie-cittametro-firenze-disciplinare-165"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-cittametro-firenze",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "retribuzione oraria minima di 9 euro"
+            }
+          ]
         },
         {
           "esiti": [],
@@ -471,10 +680,15 @@
           "tipi": [
             "regola di gara"
           ],
-          "fonti_ok": [
-            "pulizie-cittametro-firenze-disciplinare-070"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-cittametro-firenze",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "non è consentito l'avvalimento"
+            }
+          ]
         },
         {
           "esiti": [],
@@ -483,11 +697,22 @@
             "regola di gara",
             "obbligo di esecuzione"
           ],
-          "fonti_ok": [
-            "pulizie-cittametro-firenze-disciplinare-071",
-            "pulizie-cittametro-firenze-disciplinare-072"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "pulizie-cittametro-firenze",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "Non può essere affidata in subappalto"
+            },
+            {
+              "documento": {
+                "gara": "pulizie-cittametro-firenze",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "quota del 50%"
+            }
+          ]
         }
       ]
     },
@@ -503,10 +728,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "forniture-erogatori-piemonte-disciplinare-038"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "forniture-erogatori-piemonte",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "è in possesso dell'iscrizione nel Registro"
+            }
+          ]
         },
         {
           "esiti": [
@@ -516,10 +746,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "forniture-erogatori-piemonte-disciplinare-039"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "forniture-erogatori-piemonte",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "Fatturato globale maturato nei migliori tre anni"
+            }
+          ]
         },
         {
           "esiti": [
@@ -529,10 +764,15 @@
           "tipi": [
             "requisito di partecipazione"
           ],
-          "fonti_ok": [
-            "forniture-erogatori-piemonte-disciplinare-041"
-          ],
-          "fonti_no": []
+          "passi": [
+            {
+              "documento": {
+                "gara": "forniture-erogatori-piemonte",
+                "fonte": "disciplinare.pdf"
+              },
+              "testo": "numero di erogatori almeno pari a 10"
+            }
+          ]
         }
       ]
     }

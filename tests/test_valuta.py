@@ -23,17 +23,40 @@ def test_registro_tool_salva_nome_e_argomenti_in_ordine() -> None:
                                  ("cerca_nei_file", '{"testo": "ribasso"}')]
 
 
-SICILIA = {"chunk": ["pulizie-regione-sicilia-disciplinare-035", "pulizie-regione-sicilia-disciplinare-079"]}
+SICILIA = {"passi": [{"documento": {"gara": "pulizie-regione-sicilia", "fonte": "disciplinare.pdf"}, "testo": "45001"}]}
 
 
-def test_retrieval_chunk_restituito() -> None:
-    assert valuta.controlla_retrieval(SICILIA, ["pulizie-regione-sicilia-disciplinare-079"], [], [],
+def passo(testo: str, gara: str = "pulizie-regione-sicilia", fonte: str = "disciplinare.pdf") -> dict:
+    return {"id": f"{gara}-x-001", "testo": testo, "gara": gara, "fonte": fonte, "tipo": "gara"}
+
+
+def test_retrieval_passo_con_il_testo_atteso() -> None:
+    assert valuta.controlla_retrieval(SICILIA, [passo("c) ISO 9001; d) UNI EN ISO 45001:2018")], [], [],
                                       "pulizie-regione-sicilia") is True
 
 
+def test_retrieval_conta_il_contenuto_non_il_numero_del_chunk() -> None:
+    # stesso documento ma senza il testo atteso (es. un altro paragrafo del disciplinare): non trovato
+    assert valuta.controlla_retrieval(SICILIA, [passo("Art. 9 Clausola sociale")], [], [], "pulizie-regione-sicilia") is False
+
+
+@pytest.mark.parametrize("altro", [passo("ISO 45001", gara="pulizie-villoresi"),
+                                   passo("ISO 45001", fonte="capitolato.pdf")])
+def test_retrieval_il_testo_in_un_altro_documento_non_vale(altro: dict) -> None:
+    assert valuta.controlla_retrieval(SICILIA, [altro], [], [], "pulizie-regione-sicilia") is False
+
+
+def test_retrieval_codice_per_articolo() -> None:
+    atteso = {"passi": [{"documento": {"tipo": "normativa", "articolo": "101"}, "testo": "Art. 101 - Soccorso istruttorio"}]}
+    codice = {"id": "codice-art-101-03", "tipo": "normativa", "articolo": "101",
+              "testo": "Capo III – Art. 101 - Soccorso istruttorio – 3. La stazione appaltante..."}
+    assert valuta.controlla_retrieval(atteso, [codice], [], []) is True
+    assert valuta.controlla_retrieval(atteso, [codice | {"articolo": "100"}], [], []) is False
+
+
 def test_retrieval_riconosce_la_lettura_dello_stesso_documento() -> None:
-    # Il caso di sicilia-certificazioni: chunk 079 non restituito, ma il disciplinare letto con leggi_file.
-    assert valuta.controlla_retrieval(SICILIA, ["pulizie-regione-sicilia-disciplinare-012"], [], ["disciplinare.pdf"],
+    # Il caso di sicilia-certificazioni: il passo con la ISO 45001 non restituito, ma il disciplinare letto con leggi_file.
+    assert valuta.controlla_retrieval(SICILIA, [passo("Art. 1 Premessa")], [], ["disciplinare.pdf"],
                                       "pulizie-regione-sicilia") is True
 
 

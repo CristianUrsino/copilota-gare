@@ -71,6 +71,7 @@ class Contesto:
     scheda: dict | None = None  # dati/gare/<gara>/scheda.json, se la gara è indicata
     token_embedding: int = 0  # token degli embedding delle ricerche fatte in questo turno
     fonti: list[str] = field(default_factory=list)  # id dei chunk restituiti da cerca_documenti nel turno
+    passi: list[dict] = field(default_factory=list)  # gli stessi chunk, con testo e metadati (per la griglia)
     output_storico: list[str] = field(default_factory=list)  # risultati di query_db e gare_simili nel turno
     file_consultati: list[str] = field(default_factory=list)  # file letti o trovati dai tool sui file nel turno
 
@@ -177,6 +178,7 @@ def ricerca_documenti(contesto: RunContextWrapper[Contesto], domanda: str, gara:
     chunk, token = cerca(domanda, filtro_gara)
     contesto.context.token_embedding += token
     contesto.context.fonti.extend(c["id"] for c in chunk)
+    contesto.context.passi.extend(chunk)
     return "\n\n---\n\n".join(formatta_chunk(c) for c in chunk)
 
 

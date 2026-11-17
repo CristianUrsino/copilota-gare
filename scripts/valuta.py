@@ -107,29 +107,42 @@ def controlla_tool(attesi: list[str | list[str]], chiamati: list[str]) -> bool:
     return all(any(t in chiamati for t in ([atteso] if isinstance(atteso, str) else atteso)) for atteso in attesi)
 
 
-def prefisso_chunk_del_file(gara: str, file: str) -> str | None:
-    """Il prefisso degli id dei chunk di un file indicizzato della gara ("<gara>-<nome file>-"), come
-    in indicizza_documenti.py; None per i file nelle sottocartelle (allegati/), che non si indicizzano."""
-    percorso = Path(file)
-    return None if percorso.parent != Path(".") else f"{gara}-{percorso.stem}-"
+def passo_atteso(atteso: dict, passo: dict) -> bool:
+    """Il passo viene dal documento atteso (metadati uguali: gara e file, o articolo del Codice) e
+    contiene il testo atteso: il controllo non dipende dalla numerazione dei chunk."""
+    stesso_documento = all(passo.get(chiave) == valore for chiave, valore in atteso["documento"].items())
+    return stesso_documento and _compatto(atteso["testo"]) in _compatto(passo["testo"])
 
 
-def controlla_retrieval(fonte_attesa: dict, fonti: list[str], output_storico: list[str],
+def _compatto(testo: str) -> str:
+    """Testo normalizzato con gli spazi e gli a capo ridotti a uno: nei PDF le frasi vanno a capo."""
+    return " ".join(normalizza(testo).split())
+
+
+def documento_letto(atteso: dict, file_consultati: list[str], gara: str | None) -> bool:
+    """Il documento atteso, della gara in corso, letto o cercato con i tool sui file (solo i file nella
+    radice della cartella: gli allegati non sono indicizzati)."""
+    documento = atteso["documento"]
+    if gara is None or documento.get("gara") != gara:
+        return False
+    return any(Path(file).parent == Path(".") and Path(file).name == documento.get("fonte") for file in file_consultati)
+
+
+def controlla_retrieval(fonte_attesa: dict, passi: list[dict], output_storico: list[str],
                         file_consultati: list[str], gara: str | None = None) -> bool | None:
-    """Almeno un chunk restituito con uno dei prefissi attesi, tutti i dati attesi nell'output dello
-    storico, o almeno uno dei file attesi letto/trovato dai tool sui file; None se la domanda non ha
-    una fonte attesa (fuori tema, risposta assente).
+    """Almeno un passo arrivato all'agente dal documento atteso che contiene il testo atteso, tutti i
+    dati attesi nell'output dello storico, o almeno uno dei file attesi letto/trovato dai tool sui file;
+    None se la domanda non ha una fonte attesa (fuori tema, risposta assente).
 
-    Se la fonte attesa è un chunk di un documento della gara, vale anche aver letto o cercato
-    quel documento con leggi_file / cerca_nei_file (lo stesso testo, letto per altra via).
+    Se la fonte attesa è un documento della gara, vale anche aver letto o cercato quel documento con
+    leggi_file / cerca_nei_file (lo stesso testo, letto per altra via).
     """
     if fonte_attesa.get("file"):
         return any(file in file_consultati for file in fonte_attesa["file"])
-    if fonte_attesa.get("chunk"):
-        if any(fonte.startswith(prefisso) for fonte in fonti for prefisso in fonte_attesa["chunk"]):
+    if fonte_attesa.get("passi"):
+        if any(passo_atteso(atteso, passo) for atteso in fonte_attesa["passi"] for passo in passi):
             return True
-        letti = {prefisso_chunk_del_file(gara, file) for file in file_consultati} - {None} if gara else set()
-        return any(atteso.startswith(letto) for atteso in fonte_attesa["chunk"] for letto in letti)
+        return any(documento_letto(atteso, file_consultati, gara) for atteso in fonte_attesa["passi"])
     if fonte_attesa.get("storico"):
         testo = normalizza("\n".join(output_storico))
         return all(normalizza(dato) in testo for dato in fonte_attesa["storico"])
@@ -181,7 +194,7 @@ def esegui(domanda: dict, non_trovato: list[str]) -> Risultato:
     risultato.risposta = str(esecuzione.final_output)
     risultato.costo, risultato.token = chat.costo_turno(esecuzione.context_wrapper.usage, contesto.token_embedding)
     risultato.esito_tool = controlla_tool(domanda["tool_attesi"], risultato.tool_chiamati)
-    risultato.esito_retrieval = controlla_retrieval(domanda["fonte_attesa"], risultato.fonti, risultato.output_storico,
+    risultato.esito_retrieval = controlla_retrieval(domanda["fonte_attesa"], contesto.passi, risultato.output_storico,
                                                    risultato.file_consultati, domanda.get("gara"))
     risultato.esito_risposta, risultato.fatti_mancanti, risultato.fatti_vietati_presenti = controlla_risposta(
         risultato.risposta, domanda, non_trovato)

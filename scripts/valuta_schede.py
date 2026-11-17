@@ -8,7 +8,10 @@ Uso (dalla radice della repo, con quanto serve a scripts/scheda_decisione.py):
     python scripts/valuta_schede.py --lanci 3 --cartella risultati/baseline
     python scripts/valuta_schede.py --cartella risultati/baseline --solo-conteggi   # senza rilanciare
 
-Le fonti che non sono né in fonti_ok né in fonti_no vanno controllate a mano e aggiunte al file.
+La fonte citata da una voce è pertinente se il passo viene dal documento atteso e contiene uno dei
+testi attesi (controllo sul contenuto, non sul numero del chunk). Il testo dei passi citati si salva
+con ogni lancio (passi_citati); per i lanci salvati senza, --solo-conteggi lo legge dall'indice
+attuale, quindi vale solo se l'indice non è cambiato da allora.
 """
 import argparse
 import json
@@ -21,6 +24,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RADICE))
+sys.path.insert(0, str(RADICE / "scripts"))
+
+from valuta import passo_atteso  # noqa: E402  (stesso controllo sul contenuto della griglia)
 FILE_ATTESI = RADICE / "dati" / "controllo_schede.json"
 CARTELLA_GARE = RADICE / "dati" / "gare"
 
@@ -36,7 +43,6 @@ class Conteggio:
     tipo: list[int] | None = None  # None se la scheda non dà il tipo
     fonti_no: int = 0
     fonti_assenti: int = 0
-    da_controllare: list[str] = field(default_factory=list)  # "indice: chunk"
     errori: list[str] = field(default_factory=list)
     costo: float = 0.0
     tempo: float = 0.0
@@ -76,12 +82,27 @@ def conta(decisione: dict, attesi: dict) -> Conteggio:
         fonte = r["fonte_chunk"]
         if fonte is None:
             c.fonti_assenti += 1
-        elif fonte in v["fonti_no"]:
+            continue
+        passo = decisione.get("passi_citati", {}).get(fonte)
+        if passo is None:
+            raise ValueError(f"{decisione['gara']}: manca il testo del passo citato {fonte} (passi_citati)")
+        if not any(passo_atteso(atteso, passo) for atteso in v["passi"]):
             c.fonti_no += 1
             c.errori.append(f"{i} fonte non pertinente: {fonte}")
-        elif fonte not in v["fonti_ok"]:
-            c.da_controllare.append(f"{i}: {fonte}")
     return c
+
+
+def passi_citati(decisione: dict) -> dict[str, dict]:
+    """Testo e metadati dei passi citati come fonte, letti dall'indice (id -> passo)."""
+    import aikit.vectorstore as vectorstore
+    import chat
+
+    ids = sorted({r["fonte_chunk"] for r in decisione["requisiti"] if r["fonte_chunk"]})
+    if not ids:
+        return {}
+    dati = vectorstore.apri_collection(chat.COLLECTION).get(ids=ids, include=["documents", "metadatas"])
+    return {i: {"id": i, "testo": testo, **(metadati or {})}
+            for i, testo, metadati in zip(dati["ids"], dati["documents"], dati["metadatas"])}
 
 
 def lancia(gara: str) -> dict:
@@ -95,6 +116,7 @@ def lancia(gara: str) -> dict:
         raise RuntimeError(f"scheda_decisione.py --gara {gara} non riuscita:\n{esito.stderr[-2000:]}")
     decisione = json.loads((CARTELLA_GARE / gara / "decisione.json").read_text(encoding="utf-8"))
     decisione["tempo_s"] = round(tempo, 1)
+    decisione["passi_citati"] = passi_citati(decisione)  # col testo di adesso: l'indice può cambiare dopo
     return decisione
 
 
@@ -169,11 +191,15 @@ def main() -> None:
         file_lanci = sorted(argomenti.cartella.glob(f"{gara}-*.json"))
         if not file_lanci:
             sys.exit(f"Nessuna decisione salvata per {gara} in {argomenti.cartella}.")
-        conteggi[gara] = [conta(json.loads(f.read_text(encoding="utf-8")), attesi_gara) for f in file_lanci]
+        decisioni = [json.loads(f.read_text(encoding="utf-8")) for f in file_lanci]
+        for decisione in decisioni:
+            if "passi_citati" not in decisione:  # lanci salvati prima del controllo sul contenuto
+                decisione["passi_citati"] = passi_citati(decisione)
+        conteggi[gara] = [conta(decisione, attesi_gara) for decisione in decisioni]
     print(riepilogo(conteggi))
     for gara, lanci in conteggi.items():
         for n, c in enumerate(lanci, start=1):
-            for riga in c.errori + [f"fonte da controllare {x}" for x in c.da_controllare]:
+            for riga in c.errori:
                 print(f"- {gara} #{n} {riga}")
 
 
