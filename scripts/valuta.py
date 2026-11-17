@@ -75,10 +75,11 @@ def normalizza(testo: str) -> str:
 
 
 # Le formule di "non trovato" per famiglia (oltre alle frasi "non_trovato" della griglia):
-# "non è (stato) trovato/indicato/riportato/presente...", "non risulta/compare/contiene...",
+# "non è (stato) trovato/indicato/riportato/presente...", anche con un avverbio in mezzo ("non è
+# esplicitamente indicato", "non viene chiaramente riportato"), "non risulta/compare/contiene...",
 # "non ho trovato", "nessun dato/riferimento...". Si confrontano sul testo normalizzato.
 FORMULE_NON_TROVATO = re.compile(
-    r"\bnon (?:è|e'|sono) (?:stat[oaie] )?"
+    r"\bnon (?:è|e'|sono|viene|vengono) (?:\w+mente )?(?:stat[oaie] )?(?:\w+mente )?"
     r"(?:trovat|indicat|riportat|present|specificat|menzionat|citat|previst|disponibil|richiest|reperibil|possibil)"
     r"|\bnon (?:risult|compar|contien|conteng|riport|indic|menzion|cit|prevede|preved|specific|richied)\w*"
     r"|\bnon (?:ho|abbiamo) (?:trovato|individuato|reperito)|\bnon trovo\b|\bnon dispongo\b"

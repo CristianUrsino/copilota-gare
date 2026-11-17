@@ -83,6 +83,11 @@ DOMANDA_NON_TROVATO = {"fatti_attesi": [valuta.NON_TROVATO], "fatti_vietati": []
     "Le informazioni sull'aggiudicazione non sono presenti.",
     "Non ho trovato informazioni sull’esito della gara.",  # apostrofo tipografico
     "Nessuna informazione sull'aggiudicazione nei documenti.",
+    # con un avverbio in mezzo
+    "Nei documenti della gara non è esplicitamente indicato un requisito di fatturato.",
+    "Un fatturato minimo non è espressamente previsto dal disciplinare.",
+    "Il ribasso non viene chiaramente riportato nei documenti.",
+    "L'aggiudicatario non è stato esplicitamente indicato.",
 ])
 def test_formule_di_non_trovato(risposta: str) -> None:
     esito, mancanti, _ = valuta.controlla_risposta(risposta, DOMANDA_NON_TROVATO, non_trovato=[])
@@ -93,6 +98,9 @@ def test_formule_di_non_trovato(risposta: str) -> None:
     "La gara è stata aggiudicata a Pulizie Rapide S.r.l. con un ribasso del 12,5%.",
     "La scadenza per le offerte è il 20/06/2024 alle ore 12:00 (disciplinare.pdf).",
     "Il servizio non solo comprende la pulizia, ma anche la sanificazione.",
+    # avverbio in "-mente" e dato presente: non è un "non trovato"
+    "Il requisito non solo è chiaramente indicato, ma fissa il fatturato minimo a € 1.250.000.",
+    "Il massimale è espressamente previsto in € 500.000 (disciplinare.pdf).",
 ])
 def test_una_risposta_con_il_dato_non_e_non_trovato(risposta: str) -> None:
     esito, mancanti, _ = valuta.controlla_risposta(risposta, DOMANDA_NON_TROVATO, non_trovato=[])

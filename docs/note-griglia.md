@@ -200,3 +200,38 @@ doppioni, sempre 5 passi più i chunk precedenti. Nessuna chiamata in più al mo
 - Conclusione con le prove precedenti (BM25, re-ranking, pymupdf4llm): la tabella "Caratteristiche
   della procedura" di Villoresi e gli artt. 94-98 non si raggiungono cambiando l'ordinamento, il
   lettore dei PDF o la query; la scheda estratta resta la strada per scadenza e criterio.
+
+## Skill della scheda: scartata
+
+Prova (milestone 14), sullo schema della lezione M4 L07: `skills/scheda-decisione/SKILL.md` con
+frontmatter `name` e `description` e la procedura per presentare la scheda "partecipare o no"
+(chiamare `scheda_decisione`, riportare il verdetto senza ricalcolarlo, spiegare le regole scattate,
+requisiti con le fonti, storico con l'avviso sulle medie, scadenza passata); nelle istruzioni solo
+l'elenco delle skill, il corpo con il tool `leggi_skill`; procedura tolta dalle istruzioni fisse.
+Due domande nuove nella griglia (con `--gara`): una che chiede se conviene partecipare (strada
+attesa `leggi_skill` + `scheda_decisione`) e una sul fatturato minimo (`leggi_skill` vietato).
+
+- **gpt-4.1-mini non apre mai la skill**: sulla domanda "Conviene partecipare a questa gara?" tool
+  0/3 in due giri da 3 ripetizioni, anche con un rimando nella descrizione di `scheda_decisione`
+  ("prima di usarlo leggi la skill"). Chiama direttamente `scheda_decisione` e riassume la scheda a
+  modo suo (verdetto giusto nella sostanza, ma senza la procedura: niente verdetto alla lettera,
+  scadenza passata e avviso sulle medie). La domanda di controllo sul fatturato passa 3/3 senza
+  aprire la skill.
+- **Le istruzioni fisse crescono invece di calare**: con `--gara` da 1209 a 1334 token (+125),
+  perché l'elenco delle skill con la frase che lo introduce (181 token) pesa più della frase tolta;
+  il corpo della skill (575 token) si sarebbe letto solo quando serve.
+- **Obbligare la lettura in codice** (es. `scheda_decisione` che rifiuta finché la skill non è
+  letta) toglierebbe il senso della skill: sarebbe un passaggio fisso, non una scelta del modello.
+- Le skill converrebbero con molte procedure lunghe usate di rado, dove l'elenco costa meno dei
+  corpi; con una sola procedura breve no.
+- Le 17 domande vecchie: tool 16,0 e 15,3, retrieval 9,7 e 9,3, risposta 10,0 e 10,0 (baseline
+  15,0, 10,0, 11,0). Il calo della risposta era un falso negativo del controllo su villoresi-fatturato
+  ("non è esplicitamente indicato un requisito di fatturato"), corretto in `valuta.py` (sotto); il
+  retrieval oscilla su sicilia-certificazioni (cerca_documenti o leggi_file).
+- Codice, skill, domande nuove e campo `tool_vietati` tolti; procedura di nuovo nelle istruzioni fisse.
+
+**valuta.py, formule di "non trovato"**: accettano un avverbio in "-mente" in mezzo ("non è
+esplicitamente indicato", "non è espressamente previsto", "non viene chiaramente riportato", "non è
+stato esplicitamente indicato"), con "viene/vengono" tra i verbi. Ricalcolate sulle risposte salvate:
+la baseline non cambia (33 risposte giuste su 48 controllate, 11,0 per ripetizione); nei due giri
+della prova della skill villoresi-fatturato passa da 0/3 a 3/3, nessun'altra risposta cambia.
