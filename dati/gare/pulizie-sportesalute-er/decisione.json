@@ -13,8 +13,8 @@
       "requisito": "idoneità tecnico-professionale",
       "obbligatorio": true,
       "esito": "posseduto",
-      "evidenza_profilo": "- Iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20)",
-      "motivo": "Il profilo indica l'iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia g, che attesta l'idoneità tecnico-professionale richiesta per il settore delle pulizie. Non sono presenti dettagli su altri documenti specifici richiesti dal DUVRI, ma la classificazione e l'iscrizione sono elementi fondamentali per la dimostrazione dell'idoneità.",
+      "evidenza_profilo": "- Iscrizione alla white list prefettizia (Prefettura di Bologna) | - Iscrizione CCIAA; DURC regolare | - Iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20) | - Polizza assicurativa RCT/RCO in corso di validità, massimale € 5.000.000 per sinistro e per anno | - Nessuna causa di esclusione (art. 94–95 D.Lgs. 36/2023)",
+      "motivo": "Il profilo aziendale riporta iscrizione alla white list prefettizia, iscrizione CCIAA, DURC regolare, iscrizione al Registro delle Imprese come impresa di pulizia (fascia g), polizza assicurativa RCT/RCO valida e assenza di cause di esclusione. Questi elementi coprono i principali requisiti di idoneità tecnico-professionale richiesti.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-010",
       "nota": null
@@ -23,8 +23,8 @@
       "requisito": "rispetto norme sicurezza D.Lgs. 81/08",
       "obbligatorio": true,
       "esito": "da verificare",
-      "evidenza_profilo": "- Polizza assicurativa RCT/RCO in corso di validità, massimale € 5.000.000 per sinistro e per anno",
-      "motivo": "Il profilo riporta la presenza di una polizza assicurativa RCT/RCO in corso di validità, ma non menziona esplicitamente la nomina del Responsabile del Servizio di Prevenzione e Protezione né dettagli sulle procedure di sicurezza adottate. Non si fa riferimento diretto al D.Lgs. 81/08 o al DUVRI.",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non menziona esplicitamente la nomina del Responsabile SPP, la gestione DUVRI o procedure specifiche di sicurezza secondo D.Lgs. 81/08. Non sono riportate informazioni su formazione, procedure o documentazione specifica in materia di sicurezza.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-008",
       "nota": null
@@ -34,7 +34,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo non contiene alcuna informazione sulla formazione svolta dal personale, né sul numero di ore né sulle modalità di verifica dell'apprendimento.",
+      "motivo": "Il profilo non riporta informazioni sulla formazione specifica del personale, né sul numero di ore svolte, né su programmi o docenti.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-043",
       "nota": null
@@ -44,7 +44,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo non riporta alcuna informazione sui prodotti utilizzati né sulla loro conformità al Decreto Ministero Ambiente 29/01/2021 o sul possesso di etichette ambientali.",
+      "motivo": "Il profilo non contiene alcuna informazione sui prodotti chimici utilizzati, né sulla loro conformità al Decreto o su eventuali certificazioni ambientali.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-012",
       "nota": null
@@ -54,7 +54,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "- Dipendenti: 85",
-      "motivo": "Il profilo indica che l'azienda ha 85 dipendenti, ma non specifica esplicitamente che siano tutti assunti con rapporto di lavoro subordinato né fornisce dettagli sulle posizioni assicurative o sulle comunicazioni richieste.",
+      "motivo": "Il profilo indica che l'azienda ha 85 dipendenti, ma non specifica se tutti sono assunti con rapporto di lavoro subordinato né fornisce dettagli sulle posizioni assicurative o altri dati richiesti.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-035",
       "nota": null
@@ -64,7 +64,7 @@
       "obbligatorio": true,
       "esito": "da verificare",
       "evidenza_profilo": "il profilo non ne parla",
-      "motivo": "Il profilo non contiene alcuna dichiarazione o evidenza circa l'applicazione dei contratti collettivi nazionali o territoriali di categoria ai propri dipendenti.",
+      "motivo": "Il profilo non riporta alcuna informazione sull'applicazione dei contratti collettivi nazionali o territoriali di categoria ai dipendenti.",
       "fonte_file": "capitolato.pdf",
       "fonte_chunk": "pulizie-sportesalute-er-capitolato-066",
       "nota": null
@@ -120,5 +120,5 @@
   },
   "errore_storico": null,
   "modello": "gpt-4.1",
-  "costo_usd": 0.02706946
+  "costo_usd": 0.02679746
 }

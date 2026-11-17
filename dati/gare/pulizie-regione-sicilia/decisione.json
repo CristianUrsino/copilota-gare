@@ -1,0 +1,142 @@
+{
+  "gara": "pulizie-regione-sicilia",
+  "verdetto": "non partecipare",
+  "motivazione": [
+    "requisito obbligatorio mancante: possesso certificazione UNI EN ISO 45001:2018 valida"
+  ],
+  "requisiti": [
+    {
+      "requisito": "fatturato complessivo globale d'impresa 2018-2020 non inferiore al valore annuale del lotto",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo aziendale riporta il fatturato solo per gli anni 2022, 2023 e 2024 (righe 13-15), non per il triennio 2018-2020 richiesto dal requisito. Non è possibile verificare il possesso del requisito per gli anni richiesti.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-regione-sicilia-disciplinare-036",
+      "nota": null
+    },
+    {
+      "requisito": "fatturato specifico per servizi analoghi 2018-2020 non inferiore al 50% del valore annuale del lotto",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo aziendale elenca servizi analoghi svolti e relativi importi, ma solo per il triennio 2022-2024 e 2021-2023 (righe 29-31), non per il triennio 2018-2020 richiesto dal requisito. Non è possibile verificare il possesso del requisito per gli anni richiesti.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-regione-sicilia-disciplinare-038",
+      "nota": null
+    },
+    {
+      "requisito": "possesso certificazione UNI EN ISO 9001:2015 valida",
+      "obbligatorio": true,
+      "esito": "posseduto",
+      "evidenza_profilo": "- Possedute: ISO 9001:2015 (qualità), ISO 14001:2015 (ambiente)",
+      "motivo": "Il profilo aziendale indica tra le certificazioni possedute la ISO 9001:2015 (riga 25), come richiesto dal requisito.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-regione-sicilia-disciplinare-035",
+      "nota": null
+    },
+    {
+      "requisito": "possesso certificazione UNI EN ISO 45001:2018 valida",
+      "obbligatorio": true,
+      "esito": "mancante",
+      "evidenza_profilo": "- In corso di acquisizione: ISO 45001 (salute e sicurezza), prevista 2026",
+      "motivo": "Il profilo aziendale riporta la ISO 45001 solo come 'in corso di acquisizione', prevista per il 2026 (riga 26). Il requisito richiede la certificazione già posseduta e valida.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-regione-sicilia-disciplinare-035",
+      "nota": null
+    },
+    {
+      "requisito": "iscrizione Registro Imprese o equivalente UE",
+      "obbligatorio": true,
+      "esito": "posseduto",
+      "evidenza_profilo": "- Iscrizione CCIAA; DURC regolare | - Iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20)",
+      "motivo": "Il profilo aziendale dichiara l'iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (riga 37), e l'iscrizione CCIAA (riga 36).",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-regione-sicilia-disciplinare-034",
+      "nota": null
+    },
+    {
+      "requisito": "assenza cause di esclusione art.80 D.Lgs. 50/2016",
+      "obbligatorio": true,
+      "esito": "posseduto",
+      "evidenza_profilo": "- Nessuna causa di esclusione (art. 94–95 D.Lgs. 36/2023)",
+      "motivo": "Il profilo aziendale dichiara l'assenza di cause di esclusione ex art. 94–95 D.Lgs. 36/2023 (riga 39). Non cita esplicitamente l'art. 80 D.Lgs. 50/2016, ma la dichiarazione è analoga e riferita all'attuale normativa.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-regione-sicilia-disciplinare-033",
+      "nota": null
+    },
+    {
+      "requisito": "rispetto obblighi ambientali, sociali e di lavoro",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo aziendale non contiene informazioni specifiche sul rispetto degli obblighi ambientali, sociali e di lavoro o sull'applicazione dei criteri ambientali minimi.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-regione-sicilia-disciplinare-005",
+      "nota": null
+    },
+    {
+      "requisito": "applicazione contratti collettivi di lavoro di settore",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo aziendale non riporta informazioni sull'applicazione dei contratti collettivi nazionali di lavoro ai dipendenti.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-regione-sicilia-disciplinare-103",
+      "nota": null
+    }
+  ],
+  "controlli": [
+    {
+      "nome": "importo",
+      "livello": "rischio alto",
+      "dettaglio": "supera il fatturato medio annuo (importo € 53.757.268; fatturato medio annuo € 2.330.000; contratto più grande gestito € 1.200.000)"
+    },
+    {
+      "nome": "regione",
+      "livello": "rischio medio",
+      "dettaglio": "Sicilia, fuori dalle regioni operative (Emilia-Romagna, Lombardia)"
+    }
+  ],
+  "avvisi": [
+    "scadenza per le offerte passata (04/11/2021)"
+  ],
+  "storico": {
+    "criterio": "divisione CPV 90 + Sicilia",
+    "ripiego": false,
+    "gare": 40,
+    "gruppi": [
+      {
+        "gruppo": "competitive",
+        "gare": 9,
+        "con_ribasso": 5,
+        "ribasso_medio": 17.97888,
+        "ribasso_mediano": 19.394,
+        "importo_medio": 2588817.4111111113,
+        "poche_gare": true
+      },
+      {
+        "gruppo": "affidamenti diretti",
+        "gare": 0,
+        "con_ribasso": 0,
+        "ribasso_medio": null,
+        "ribasso_mediano": null,
+        "importo_medio": null,
+        "poche_gare": true
+      },
+      {
+        "gruppo": "procedura non indicata",
+        "gare": 31,
+        "con_ribasso": 29,
+        "ribasso_medio": 12.4723,
+        "ribasso_mediano": 5.11,
+        "importo_medio": 3250121.4158064513,
+        "poche_gare": false
+      }
+    ],
+    "avviso": "medie indicative: gli esiti coprono solo una parte delle gare"
+  },
+  "errore_storico": null,
+  "modello": "gpt-4.1",
+  "costo_usd": 0.035404960000000006
+}

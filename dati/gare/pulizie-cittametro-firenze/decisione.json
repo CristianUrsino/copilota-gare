@@ -1,0 +1,146 @@
+{
+  "gara": "pulizie-cittametro-firenze",
+  "verdetto": "partecipare con riserva",
+  "motivazione": [
+    "requisito obbligatorio da verificare: Applicazione CCNL settore pulizie o equivalente tutela",
+    "requisito obbligatorio da verificare: Garanzia provvisoria pari all'1% dell'importo del lotto",
+    "requisito obbligatorio da verificare: Divieto di avvalimento",
+    "requisito obbligatorio da verificare: Subappalto massimo 50% del contratto attuativo",
+    "rischio alto (importo): supera il fatturato medio annuo (importo € 165.000.000; fatturato medio annuo € 2.330.000; contratto più grande gestito € 1.200.000)"
+  ],
+  "requisiti": [
+    {
+      "requisito": "Iscrizione registro Camera di Commercio o registro artigianato coerente con attività",
+      "obbligatorio": true,
+      "esito": "posseduto",
+      "evidenza_profilo": "- Iscrizione CCIAA; DURC regolare | - Iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20)",
+      "motivo": "Il profilo attesta l'iscrizione alla CCIAA e al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia g, quindi per attività coerenti con la gara.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-cittametro-firenze-disciplinare-058",
+      "nota": null
+    },
+    {
+      "requisito": "Fatturato globale minimo 1 milione euro negli ultimi 3 anni",
+      "obbligatorio": true,
+      "esito": "posseduto",
+      "evidenza_profilo": "- 2022: € 2.100.000 | - 2023: € 2.300.000 | - 2024: € 2.600.000 | - Media triennio: ~€ 2.330.000",
+      "motivo": "Il profilo riporta un fatturato per il triennio 2022-2024 sempre superiore a 2 milioni di euro annui, quindi ben oltre la soglia richiesta.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-cittametro-firenze-disciplinare-061",
+      "nota": null
+    },
+    {
+      "requisito": "Esecuzione almeno due servizi analoghi di almeno 500.000 euro ciascuno negli ultimi 10 anni",
+      "obbligatorio": true,
+      "esito": "posseduto",
+      "evidenza_profilo": "- Pulizia uffici comunali — Comune di Modena — € 1.200.000 (contratto triennale 2022–2024) | - Sanificazione plessi scolastici — ente pubblico ER — € 640.000/anno (2023–2024) | - Pulizia sede ASL — € 480.000/anno (2021–2023)",
+      "motivo": "Il profilo riporta almeno tre servizi analoghi presso enti pubblici, ciascuno di importo superiore a € 500.000 (Comune di Modena: € 1.200.000 triennale; sanificazione plessi scolastici: € 640.000/anno; pulizia sede ASL: € 480.000/anno per tre anni).",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-cittametro-firenze-disciplinare-063",
+      "nota": null
+    },
+    {
+      "requisito": "Applicazione CCNL settore pulizie o equivalente tutela",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non indica quale CCNL viene applicato ai dipendenti, né se viene garantita l'equivalenza delle tutele.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-cittametro-firenze-disciplinare-038",
+      "nota": null
+    },
+    {
+      "requisito": "Garanzia provvisoria pari all'1% dell'importo del lotto",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non menziona la disponibilità o la presentazione di una garanzia provvisoria.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-cittametro-firenze-disciplinare-074",
+      "nota": null
+    },
+    {
+      "requisito": "Impegno a garantire salario minimo orario di 9 euro",
+      "obbligatorio": false,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non contiene alcuna dichiarazione di impegno a garantire il salario minimo orario di 9 euro.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-cittametro-firenze-disciplinare-165",
+      "nota": null
+    },
+    {
+      "requisito": "Divieto di avvalimento",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non menziona l’intenzione di avvalersi di altri soggetti per i requisiti di partecipazione.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-cittametro-firenze-disciplinare-070",
+      "nota": null
+    },
+    {
+      "requisito": "Subappalto massimo 50% del contratto attuativo",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "il profilo non ne parla",
+      "motivo": "Il profilo non indica nulla in merito all’intenzione di subappaltare o alle modalità di subappalto.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "pulizie-cittametro-firenze-disciplinare-072",
+      "nota": null
+    }
+  ],
+  "controlli": [
+    {
+      "nome": "importo",
+      "livello": "rischio alto",
+      "dettaglio": "supera il fatturato medio annuo (importo € 165.000.000; fatturato medio annuo € 2.330.000; contratto più grande gestito € 1.200.000)"
+    },
+    {
+      "nome": "regione",
+      "livello": "rischio medio",
+      "dettaglio": "Toscana, fuori dalle regioni operative (Emilia-Romagna, Lombardia)"
+    }
+  ],
+  "avvisi": [
+    "scadenza per le offerte passata (06/10/2025)"
+  ],
+  "storico": {
+    "criterio": "divisione CPV 90 + Toscana",
+    "ripiego": false,
+    "gare": 40,
+    "gruppi": [
+      {
+        "gruppo": "competitive",
+        "gare": 0,
+        "con_ribasso": 0,
+        "ribasso_medio": null,
+        "ribasso_mediano": null,
+        "importo_medio": null,
+        "poche_gare": true
+      },
+      {
+        "gruppo": "affidamenti diretti",
+        "gare": 0,
+        "con_ribasso": 0,
+        "ribasso_medio": null,
+        "ribasso_mediano": null,
+        "importo_medio": null,
+        "poche_gare": true
+      },
+      {
+        "gruppo": "procedura non indicata",
+        "gare": 40,
+        "con_ribasso": 22,
+        "ribasso_medio": 7.285505454545454,
+        "ribasso_mediano": 0.42565,
+        "importo_medio": 260329.848,
+        "poche_gare": false
+      }
+    ],
+    "avviso": "medie indicative: gli esiti coprono solo una parte delle gare"
+  },
+  "errore_storico": null,
+  "modello": "gpt-4.1",
+  "costo_usd": 0.03091278
+}

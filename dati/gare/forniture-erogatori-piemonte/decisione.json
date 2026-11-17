@@ -1,0 +1,92 @@
+{
+  "gara": "forniture-erogatori-piemonte",
+  "verdetto": "partecipare con riserva",
+  "motivazione": [
+    "requisito obbligatorio da verificare: Esecuzione negli ultimi 10 anni di servizi analoghi con almeno 10 erogatori"
+  ],
+  "requisiti": [
+    {
+      "requisito": "Iscrizione Registro Imprese o Albo Imprese Artigiane",
+      "obbligatorio": true,
+      "esito": "posseduto",
+      "evidenza_profilo": "- Iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g (volume d'affari fino a € 4.131.655,20)",
+      "motivo": "Il profilo aziendale riporta l'iscrizione al Registro delle Imprese come impresa di pulizia (l. 82/1994, DM 274/1997), fascia di classificazione g, che è pertinente con l'oggetto della gara.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "forniture-erogatori-piemonte-disciplinare-038",
+      "nota": null
+    },
+    {
+      "requisito": "Fatturato globale negli ultimi 3 anni non inferiore al valore dell’affidamento",
+      "obbligatorio": true,
+      "esito": "posseduto",
+      "evidenza_profilo": "- 2022: € 2.100.000 | - 2023: € 2.300.000 | - 2024: € 2.600.000 | - Media triennio: ~€ 2.330.000",
+      "motivo": "Il profilo riporta un fatturato per il triennio 2022-2024 sempre superiore a € 2.100.000 annui, con una media triennale di circa € 2.330.000, ben superiore alla soglia richiesta di € 214.953,00.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "forniture-erogatori-piemonte-disciplinare-039",
+      "nota": null
+    },
+    {
+      "requisito": "Esecuzione negli ultimi 10 anni di servizi analoghi con almeno 10 erogatori",
+      "obbligatorio": true,
+      "esito": "da verificare",
+      "evidenza_profilo": "- Pulizia uffici comunali — Comune di Modena — € 1.200.000 (contratto triennale 2022–2024) | - Sanificazione plessi scolastici — ente pubblico ER — € 640.000/anno (2023–2024) | - Pulizia sede ASL — € 480.000/anno (2021–2023) | - Importo massimo di un singolo contratto gestito: ~€ 1.200.000 (triennale, ~€ 400.000/anno)",
+      "motivo": "Il profilo elenca diversi servizi analoghi (pulizia uffici comunali, sanificazione plessi scolastici, pulizia sede ASL) svolti negli ultimi tre anni, ma non specifica il numero di erogatori gestiti per ciascun servizio. Non è quindi possibile verificare se sia stato raggiunto il requisito di almeno 10 erogatori.",
+      "fonte_file": "disciplinare.pdf",
+      "fonte_chunk": "forniture-erogatori-piemonte-disciplinare-041",
+      "nota": null
+    }
+  ],
+  "controlli": [
+    {
+      "nome": "importo",
+      "livello": "nessun rischio",
+      "dettaglio": "importo € 188.280; fatturato medio annuo € 2.330.000; contratto più grande gestito € 1.200.000"
+    },
+    {
+      "nome": "regione",
+      "livello": "rischio medio",
+      "dettaglio": "Piemonte, fuori dalle regioni operative (Emilia-Romagna, Lombardia)"
+    }
+  ],
+  "avvisi": [
+    "scadenza per le offerte passata (28/06/2026)"
+  ],
+  "storico": {
+    "criterio": "divisione CPV 42 + Piemonte",
+    "ripiego": false,
+    "gare": 18,
+    "gruppi": [
+      {
+        "gruppo": "competitive",
+        "gare": 11,
+        "con_ribasso": 1,
+        "ribasso_medio": 0.0,
+        "ribasso_mediano": 0.0,
+        "importo_medio": 776703.3863636364,
+        "poche_gare": true
+      },
+      {
+        "gruppo": "affidamenti diretti",
+        "gare": 0,
+        "con_ribasso": 0,
+        "ribasso_medio": null,
+        "ribasso_mediano": null,
+        "importo_medio": null,
+        "poche_gare": true
+      },
+      {
+        "gruppo": "procedura non indicata",
+        "gare": 7,
+        "con_ribasso": 6,
+        "ribasso_medio": 33.36533333333333,
+        "ribasso_mediano": 27.795849999999998,
+        "importo_medio": 2275371.4285714286,
+        "poche_gare": true
+      }
+    ],
+    "avviso": "medie indicative: gli esiti coprono solo una parte delle gare"
+  },
+  "errore_storico": null,
+  "modello": "gpt-4.1",
+  "costo_usd": 0.01664722
+}

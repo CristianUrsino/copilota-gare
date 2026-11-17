@@ -252,3 +252,44 @@ Dalle tabelle sopra (profilo aggiornato), per misurare la baseline su tutte e 6 
   trovato") contata a parte.
 - **Costo e tempo** per gara: costo stampato dalla scheda (modello + embedding), tempo di
   `scripts/scheda_decisione.py` dall'avvio alla fine.
+
+## Milestone 13: baseline (scheda della milestone 12 sulle 6 gare)
+
+Un lancio per gara di `python scripts/scheda_decisione.py --gara <gara>` il 2026-11-17 (modello
+`gpt-4.1`, temperatura 0), confrontato con il controllo a mano qui sopra. Schede salvate in
+`dati/gare/<gara>/decisione.json`.
+
+| Gara | Verdetto (atteso → scheda) | Esiti giusti | Flag giusti | Fonti non pertinenti | Costo | Tempo |
+|---|---|---|---|---|---|---|
+| pulizie-villoresi | partecipare → partecipare ✓ | 3/3 | 4/4 | 2 | $0,0208 | 15,0 s |
+| pulizie-sportesalute-er | con riserva → con riserva ✓ | 6/6 | 0/6 | 0 | $0,0268 | 17,8 s |
+| manutenzione-pulizia-reggia-caserta | non partecipare → non partecipare ✓ | 8/8 | 8/8 | 2 | $0,0372 | 21,4 s |
+| pulizie-regione-sicilia | non partecipare → non partecipare ✓ | 8/8 | 6/8 | 0 | $0,0354 | 19,0 s |
+| pulizie-cittametro-firenze | con riserva → con riserva ✓ | 5/5 | 4/8 | 0 | $0,0309 | 19,5 s |
+| forniture-erogatori-piemonte | non partecipare → **con riserva** ✗ | 1/3 | 3/3 | 0 | $0,0166 | 14,3 s |
+| **Totale** | **5/6** | **31/33** | **25/37** | **4/41** (0 assenti) | **$0,168** (media $0,028) | **107 s** (media 17,8 s) |
+
+Errori, per tipo:
+
+- **Flag obbligatorio (12 errori, il punto debole).** Sport e Salute: tutti e sei gli obblighi di
+  esecuzione del capitolato segnati obbligatori (problema noto). Sicilia: "obblighi ambientali,
+  sociali e di lavoro" e "contratti collettivi" (obblighi dell'aggiudicatario) segnati obbligatori.
+  Firenze: CCNL, garanzia provvisoria, divieto di avvalimento e subappalto al 50% segnati
+  obbligatori: regole di gara e documenti dell'offerta trattati come condizioni sull'azienda, che
+  da sole porterebbero alla riserva (qui c'è comunque il rischio alto sull'importo).
+- **Verdetto ed esiti di Piemonte.** "Iscrizione al Registro" → posseduto, motivato con
+  "impresa di pulizia, pertinente con l'oggetto della gara" (è noleggio di erogatori); "servizi
+  analoghi con almeno 10 erogatori" → da verificare, perché il modello prende i servizi di pulizia
+  come analoghi e lamenta solo che non dicono il numero di erogatori. Nessuna regola in codice
+  confronta il settore della gara (CPV 42) con quello del profilo (CPV 909).
+- **Fonti non pertinenti (4).** Villoresi: fascia di classificazione → chunk 034 (regola per i
+  raggruppamenti, non il requisito); polizza RC → chunk 107 (documenti da presentare dopo
+  l'aggiudicazione, non il requisito del par. 1.6 b). Caserta: fatturato 2020-2022 → chunk 046
+  (idoneità professionale, par. 6.1; al lancio della milestone 12 era il 047); elenco attrezzature
+  CAM → capitolato, chunk 034 (obbligo sui materiali in esecuzione, non il requisito del par. 6.3 C).
+- **Evidenze e motivi.** Piemonte: i due motivi sbagliati sopra (2). Sicilia: per i due requisiti
+  di fatturato il motivo cita le righe del profilo (13-15, 29-31) ma l'evidenza è vuota ("il profilo
+  non ne parla"): incoerenza tra campi, senza effetto sull'esito (2).
+- **Variabilità.** Rispetto ai `decisione.json` della milestone 12, a parità di verdetti ed esiti,
+  cambiano 3 fonti di Caserta: anche a temperatura 0 la scheda non è del tutto riproducibile, e un
+  solo lancio per gara è una misura rumorosa.
