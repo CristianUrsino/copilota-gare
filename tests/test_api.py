@@ -88,7 +88,7 @@ class RunnerFinto:
         context.fonti += ["con-scheda-disciplinare-001", "con-scheda-disciplinare-001"]
         context.token_embedding += 1000
         uso = Usage(requests=2, input_tokens=1_000_000, output_tokens=0)
-        return SimpleNamespace(final_output=f"risposta a: {domanda}", new_items=[],
+        return SimpleNamespace(final_output=f"risposta a: {domanda}", new_items=[], interruptions=[],
                                context_wrapper=SimpleNamespace(usage=uso))
 
 

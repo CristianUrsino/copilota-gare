@@ -12,8 +12,10 @@ import argparse
 import json
 import os
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
@@ -22,6 +24,7 @@ import aikit.vectorstore as vectorstore  # noqa: E402
 import decisione  # noqa: E402  (scripts/decisione.py, accanto a questo file)
 import file_gara  # noqa: E402  (scripts/file_gara.py, accanto a questo file)
 import storico  # noqa: E402  (scripts/storico.py, accanto a questo file)
+import notion_scadenze  # noqa: E402  (scripts/notion_scadenze.py, accanto a questo file)
 from agents import (  # noqa: E402
     Agent, MaxTurnsExceeded, ModelSettings, RunContextWrapper, Runner, SQLiteSession, ToolCallItem, Usage,
     function_tool,
@@ -366,10 +369,12 @@ def istruzioni(gara: str | None, scheda: dict | None) -> str:
             f"{json.dumps(scheda, ensure_ascii=False, indent=2)}")
 
 
-def crea_agente(gara: str | None, temperatura: float | None = None) -> tuple[Agent, dict | None]:
+def crea_agente(gara: str | None, temperatura: float | None = None,
+                notion: bool = False) -> tuple[Agent, dict | None]:
     """L'agente della chat e la scheda della gara (None senza gara).
 
-    temperatura None lascia il default del modello (la chat); la griglia usa 0.
+    temperatura None lascia il default del modello (la chat); la griglia usa 0. Con notion (solo la
+    CLI, che chiede la conferma all'utente) e una gara, anche il tool delle scadenze su Notion.
     """
     scheda = carica_scheda(gara) if gara else None
     if scheda:
@@ -377,9 +382,47 @@ def crea_agente(gara: str | None, temperatura: float | None = None) -> tuple[Age
                      scheda_decisione]
     else:
         strumenti = [cerca_documenti, query_db]
-    agente = Agent(name="Copilota gare", instructions=istruzioni(gara, scheda), model=MODELLO,
+    testo = istruzioni(gara, scheda)
+    if notion and scheda:
+        strumenti.append(crea_scadenze_notion)
+        testo += f"\n\n{ISTRUZIONI_NOTION}"
+    agente = Agent(name="Copilota gare", instructions=testo, model=MODELLO,
                    tools=strumenti, model_settings=ModelSettings(temperature=temperatura))
     return agente, scheda
+
+
+ISTRUZIONI_NOTION = """L'azienda usa anche un database Notion per le scadenze. Se l'utente chiede di creare (o mettere
+in Notion) le scadenze della gara, chiama crea_scadenze_notion: il programma mostra all'utente l'elenco preso
+dalla scheda (nome, data, tipo) e crea le pagine solo se l'utente conferma. Non usarlo se non è richiesto, e non
+dire che le pagine sono state create se il tool non lo conferma: riporta il suo esito voce per voce."""
+
+
+@function_tool(needs_approval=True)
+async def crea_scadenze_notion(contesto: RunContextWrapper[Contesto]) -> str:
+    """Crea nel database Notion dell'azienda una pagina per ogni scadenza della gara (nome, data, tipo),
+    prese dalla scheda della gara. Prima della creazione il programma mostra l'elenco all'utente e chiede
+    la conferma: se l'utente non conferma, non si crea niente. Restituisce l'esito voce per voce."""
+    config = notion_scadenze.configurazione()
+    if config is None:
+        return "Errore: Notion non è configurato (manca NOTION_TOKEN nel .env)."
+    try:
+        return await notion_scadenze.crea_scadenze(contesto.context.gara, contesto.context.scheda or {}, config)
+    except ValueError as errore:  # risposta di errore di Notion (token, database, colonne)
+        return f"Errore da Notion, nessuna pagina creata dopo questo punto: {errore}"
+
+
+def conferma_da_terminale(interruzione, contesto: Contesto) -> bool:
+    """La conferma dell'utente prima di un tool che chiede l'approvazione: l'elenco delle scadenze
+    (costruito dal codice, non dal modello) e un sì esplicito; tutto il resto è un no."""
+    if interruzione.name == "crea_scadenze_notion":
+        scadenze, saltate = notion_scadenze.scadenze_dalla_scheda(contesto.gara or "", contesto.scheda or {})
+        print("\n   Scadenze da creare in Notion (nome | data | tipo):")
+        print("   " + notion_scadenze.testo_proposta(scadenze, saltate).replace("\n", "\n   "))
+        domanda = "   Creo queste pagine in Notion? [s = sì, altro = no] "
+    else:
+        print(f"\n   Il modello vuole chiamare {interruzione.name} con {interruzione.arguments}.")
+        domanda = "   Procedo? [s = sì, altro = no] "
+    return input(domanda).strip().lower() in {"s", "si", "sì"}
 
 
 def costo_turno(uso: Usage, token_embedding: int) -> tuple[float, int]:
@@ -413,11 +456,23 @@ class Turno:
 
 
 def esegui_turno(agente: Agent, gara: str | None, scheda: dict | None, domanda: str,
-                 sessione: SQLiteSession) -> Turno:
-    """Una domanda all'agente nella sessione data; il limite di passaggi dà una risposta di cortesia."""
+                 sessione: SQLiteSession, conferma: Callable[[Any, Contesto], bool] | None = None) -> Turno:
+    """Una domanda all'agente nella sessione data; il limite di passaggi dà una risposta di cortesia.
+
+    Se il run si ferma su un tool che chiede l'approvazione (crea_scadenze_notion), decide conferma
+    (interruzione, contesto) -> sì/no; senza conferma (API, griglia) è sempre un no.
+    """
     contesto = Contesto(gara, scheda)
     try:
         risultato = Runner.run_sync(agente, domanda, session=sessione, context=contesto)
+        while risultato.interruptions:
+            stato = risultato.to_state()
+            for interruzione in risultato.interruptions:
+                if conferma is not None and conferma(interruzione, contesto):
+                    stato.approve(interruzione)
+                else:
+                    stato.reject(interruzione)
+            risultato = Runner.run_sync(agente, stato, session=sessione)
     except MaxTurnsExceeded as errore:
         uso = errore.run_data.context_wrapper.usage if errore.run_data is not None else None
         costo, token = costo_turno(uso, contesto.token_embedding) if uso is not None else (0.0, 0)
@@ -451,10 +506,14 @@ def main() -> None:
     if not os.getenv("OPENAI_API_KEY"):
         sys.exit("OPENAI_API_KEY mancante: inseriscila nel file .env (vedi .env.example).")
 
-    agente, scheda = crea_agente(argomenti.gara)
+    try:
+        notion = notion_scadenze.configurazione() is not None  # senza NOTION_TOKEN l'MCP non si attiva
+    except ValueError as errore:
+        sys.exit(str(errore))
+    agente, scheda = crea_agente(argomenti.gara, notion=notion)
     sessione = SQLiteSession(argomenti.sessione, FILE_SESSIONI)
     print(f"Sessione '{argomenti.sessione}'" + (f", gara {argomenti.gara}" if argomenti.gara else "")
-          + ". Riga vuota o 'esci' per uscire.")
+          + (", scadenze su Notion attive" if notion and scheda else "") + ". Riga vuota o 'esci' per uscire.")
 
     # Totale della conversazione in corso: riparte da zero a ogni avvio, non si salva.
     costo_totale = 0.0
@@ -466,7 +525,7 @@ def main() -> None:
             break
         if domanda.lower() in COMANDI_USCITA:
             break
-        turno = esegui_turno(agente, argomenti.gara, scheda, domanda, sessione)
+        turno = esegui_turno(agente, argomenti.gara, scheda, domanda, sessione, conferma=conferma_da_terminale)
         if turno.interrotto:
             print(f"\nAgente: {turno.risposta}")
             if turno.uso is not None:  # l'SDK allega l'uso dei token fino all'interruzione

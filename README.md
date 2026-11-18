@@ -82,6 +82,16 @@ A ogni push e pull request GitHub Actions ([.github/workflows/ci.yml](.github/wo
 
 Con `--gara` l'agente può anche elencare, cercare e leggere (a pagine, in sola lettura) i file della cartella della gara, compresi gli allegati in `dati/gare/<gara>/allegati/`: gli allegati non vengono indicizzati, si leggono a richiesta.
 
+### Scadenze su Notion (MCP, facoltativo)
+
+Con `--gara` la chat può creare le scadenze della gara come pagine di un database Notion, tramite il server MCP ufficiale di Notion (`@notionhq/notion-mcp-server`, avviato con `npx`: serve Node.js).
+
+1. Su Notion crea un'integrazione interna (notion.so/profile/integrations) e copia il token.
+2. Crea un database con una colonna titolo, una colonna di tipo **data** e, se vuoi, una colonna **Tipo** (selezione o testo); dal menu `...` del database, *Connessioni*, aggiungi l'integrazione.
+3. Nel `.env`: `NOTION_TOKEN=` (il token) e `NOTION_DATABASE_ID=` (l'ID nel link del database).
+
+Uso: `python scripts/chat.py --sessione <nome> --gara <gara>`, poi per esempio "crea le scadenze su Notion". Il programma mostra l'elenco preso dalla scheda (nome, data, tipo; le date mancanti o non valide sono escluse, con il motivo) e crea le pagine solo dopo un `s` esplicito: la conferma è imposta dal codice (approvazione del tool), non dal modello. Il modello non riceve i tool del server MCP: il codice usa solo la lettura delle colonne del database e la creazione di pagine, niente modifiche o cancellazioni. Senza `NOTION_TOKEN` la funzione non si attiva e la chat funziona come prima. Le scadenze su Notion funzionano dalla CLI locale: non dall'API web né dal container Docker, che non ha Node.js.
+
 La scheda "partecipare o no" confronta i requisiti della gara con il profilo dell'azienda (`dati/profilo_azienda.md`): il modello classifica ogni requisito come posseduto, mancante o da verificare, citando il passo del documento e le righe del profilo; storico, controlli (importo, regione, scadenza) e verdetto sono calcolati in codice con regole fisse. Con `--gara` la chat la legge con il tool `scheda_decisione`, senza ricalcolarla. Due semplificazioni dei controlli: una gara fuori dalle regioni operative è un rischio medio (non porta da sola alla riserva) e l'importo a base di gara si confronta con il fatturato medio annuo senza dividerlo per la durata del contratto.
 
 ## Dati
