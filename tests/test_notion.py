@@ -103,9 +103,10 @@ def creazioni(monkeypatch) -> list:
     return registro
 
 
-def turno(tmp_path: Path, conferma):
+def turno(tmp_path: Path, conferma, risposta_finale: str = "Fatto."):
     """Un turno con un modello finto che chiede crea_scadenze_notion e poi risponde."""
-    modello = ScriptedModel([[function_call("crea_scadenze_notion", {}, call_id="c1")], [assistant_message("Fatto.")]])
+    modello = ScriptedModel([[function_call("crea_scadenze_notion", {}, call_id="c1")],
+                             [assistant_message(risposta_finale)]])
     agente = Agent(name="Prova", instructions="", tools=[chat.crea_scadenze_notion], model=modello)
     risultato = chat.esegui_turno(agente, GARA, SCHEDA, "Crea le scadenze su Notion",
                                   SQLiteSession("prova", tmp_path / "s.db"), conferma=conferma)
@@ -118,12 +119,18 @@ def test_con_il_no_non_si_crea_niente(tmp_path: Path, creazioni: list) -> None:
     viste = []
     _, output = turno(tmp_path, lambda interruzione, contesto: viste.append(interruzione.name) or False)
     assert viste == ["crea_scadenze_notion"]  # il run si è fermato a chiedere
-    assert creazioni == [] and "not approved" in output
+    assert creazioni == [] and output == chat.RISPOSTA_NOTION_RIFIUTATA
+
+
+def test_dopo_il_no_risposta_chiara_senza_riproporre(tmp_path: Path, creazioni: list) -> None:
+    risultato, _ = turno(tmp_path, lambda interruzione, contesto: False,
+                         risposta_finale="Vuoi che crei comunque le scadenze su Notion?")
+    assert risultato.risposta == "Non ho creato nessuna pagina perché non hai confermato."
 
 
 def test_senza_funzione_di_conferma_e_un_no(tmp_path: Path, creazioni: list) -> None:
     _, output = turno(tmp_path, None)  # API e griglia
-    assert creazioni == [] and "not approved" in output
+    assert creazioni == [] and output == chat.RISPOSTA_NOTION_RIFIUTATA
 
 
 def test_con_il_si_si_crea(tmp_path: Path, creazioni: list) -> None:

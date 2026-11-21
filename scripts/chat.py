@@ -397,6 +397,10 @@ dalla scheda (nome, data, tipo) e crea le pagine solo se l'utente conferma. Non 
 dire che le pagine sono state create se il tool non lo conferma: riporta il suo esito voce per voce."""
 
 
+# Esito del tool per il modello e risposta all'utente quando la creazione non è confermata.
+RISPOSTA_NOTION_RIFIUTATA = "Non ho creato nessuna pagina perché non hai confermato."
+
+
 @function_tool(needs_approval=True)
 async def crea_scadenze_notion(contesto: RunContextWrapper[Contesto]) -> str:
     """Crea nel database Notion dell'azienda una pagina per ogni scadenza della gara (nome, data, tipo),
@@ -460,9 +464,11 @@ def esegui_turno(agente: Agent, gara: str | None, scheda: dict | None, domanda: 
     """Una domanda all'agente nella sessione data; il limite di passaggi dà una risposta di cortesia.
 
     Se il run si ferma su un tool che chiede l'approvazione (crea_scadenze_notion), decide conferma
-    (interruzione, contesto) -> sì/no; senza conferma (API, griglia) è sempre un no.
+    (interruzione, contesto) -> sì/no; senza conferma (API, griglia) è sempre un no. Dopo un no la
+    risposta è fissata dal codice (RISPOSTA_NOTION_RIFIUTATA), non dal modello.
     """
     contesto = Contesto(gara, scheda)
+    rifiutato = False
     try:
         risultato = Runner.run_sync(agente, domanda, session=sessione, context=contesto)
         while risultato.interruptions:
@@ -471,7 +477,8 @@ def esegui_turno(agente: Agent, gara: str | None, scheda: dict | None, domanda: 
                 if conferma is not None and conferma(interruzione, contesto):
                     stato.approve(interruzione)
                 else:
-                    stato.reject(interruzione)
+                    stato.reject(interruzione, rejection_message=RISPOSTA_NOTION_RIFIUTATA)
+                    rifiutato = True
             risultato = Runner.run_sync(agente, stato, session=sessione)
     except MaxTurnsExceeded as errore:
         uso = errore.run_data.context_wrapper.usage if errore.run_data is not None else None
@@ -482,7 +489,8 @@ def esegui_turno(agente: Agent, gara: str | None, scheda: dict | None, domanda: 
     uso = risultato.context_wrapper.usage
     costo, token = costo_turno(uso, contesto.token_embedding)
     chiamate = [f"{c.name}({c.arguments})" for c in chiamate_tool(risultato)]
-    return Turno(str(risultato.final_output), costo, token, list(dict.fromkeys(contesto.fonti)),
+    risposta = RISPOSTA_NOTION_RIFIUTATA if rifiutato else str(risultato.final_output)
+    return Turno(risposta, costo, token, list(dict.fromkeys(contesto.fonti)),
                  list(dict.fromkeys(contesto.file_consultati)), chiamate, uso, contesto.token_embedding)
 
 
