@@ -6,8 +6,9 @@ in NOTION_TOKEN; il database è NOTION_DATABASE_ID. Senza token l'MCP non si att
 L'elenco delle scadenze lo costruisce il codice dalla scheda della gara; il modello non riceve i
 tool del server: chiede la creazione con il tool crea_scadenze_notion della chat, che ha bisogno
 dell'approvazione dell'utente (needs_approval). Dopo il sì il codice apre il server, legge le
-colonne del database e crea una pagina per scadenza. Del server si tengono solo i tool che servono
-(tool_filter): leggere le colonne del database e creare pagine; niente modifiche o cancellazioni.
+colonne del database e crea una pagina per scadenza, se nel database non c'è già una pagina con lo
+stesso titolo e la stessa data. Del server si tengono solo i tool che servono (tool_filter): leggere
+le colonne del database, cercare le pagine esistenti e creare pagine; niente modifiche o cancellazioni.
 """
 import json
 import os
@@ -15,7 +16,7 @@ from dataclasses import dataclass
 from datetime import date
 
 PACCHETTO = "@notionhq/notion-mcp-server@2.6.1"
-TOOL_AMMESSI = ["API-retrieve-a-database", "API-retrieve-a-data-source", "API-post-page"]
+TOOL_AMMESSI = ["API-retrieve-a-database", "API-retrieve-a-data-source", "API-query-data-source", "API-post-page"]
 
 # Campi data della scheda (scripts/estrai_scheda.py) che diventano scadenze, con il loro tipo.
 CAMPI_SCADENZA = {"scadenza_offerte": "Scadenza offerte"}
@@ -71,13 +72,19 @@ def testo_proposta(scadenze: list[Scadenza], saltate: list[str], oggi: date | No
     return "\n".join(righe)
 
 
-def proprieta(scadenza: Scadenza, colonne: dict[str, str]) -> dict:
-    """Le proprietà della pagina per le colonne del database (nome -> tipo): titolo e data
-    obbligatori; la colonna "Tipo", se c'è, come select o testo."""
+def colonne_titolo_data(colonne: dict[str, str]) -> tuple[str, str]:
+    """I nomi della colonna titolo e della prima colonna di tipo data (obbligatorie)."""
     titolo = next((nome for nome, tipo in colonne.items() if tipo == "title"), None)
     colonna_data = next((nome for nome, tipo in colonne.items() if tipo == "date"), None)
     if titolo is None or colonna_data is None:
         raise ValueError("il database Notion deve avere una colonna titolo e una colonna di tipo data")
+    return titolo, colonna_data
+
+
+def proprieta(scadenza: Scadenza, colonne: dict[str, str]) -> dict:
+    """Le proprietà della pagina per le colonne del database (nome -> tipo): titolo e data
+    obbligatori; la colonna "Tipo", se c'è, come select o testo."""
+    titolo, colonna_data = colonne_titolo_data(colonne)
     valori = {titolo: {"title": [{"text": {"content": scadenza.nome}}]},
               colonna_data: {"date": {"start": scadenza.data.isoformat()}}}
     colonna_tipo = next((nome for nome in colonne if nome.lower() == "tipo"), None)
@@ -115,22 +122,38 @@ async def _chiama(server, tool: str, argomenti: dict) -> dict:
     return dati
 
 
-async def colonne_database(server, database_id: str) -> dict[str, str]:
-    """Nome -> tipo delle colonne del database (dalla sua prima data source, API Notion 2025-09-03)."""
+async def sorgente_database(server, database_id: str) -> tuple[str, dict[str, str]]:
+    """L'id della prima data source del database (API Notion 2025-09-03) e le sue colonne, nome -> tipo."""
     database = await _chiama(server, "API-retrieve-a-database", {"database_id": database_id})
     sorgenti = database.get("data_sources") or []
     if not sorgenti:
         raise ValueError("il database Notion non ha data source")
     sorgente = await _chiama(server, "API-retrieve-a-data-source", {"data_source_id": sorgenti[0]["id"]})
-    return {nome: valore["type"] for nome, valore in sorgente["properties"].items()}
+    return sorgenti[0]["id"], {nome: valore["type"] for nome, valore in sorgente["properties"].items()}
+
+
+async def pagina_esistente(server, sorgente_id: str, colonne: dict[str, str], scadenza: Scadenza) -> dict | None:
+    """La pagina del database con lo stesso titolo e la stessa data della scadenza, se c'è (sola lettura)."""
+    titolo, colonna_data = colonne_titolo_data(colonne)
+    filtro = {"and": [{"property": titolo, "title": {"equals": scadenza.nome}},
+                      {"property": colonna_data, "date": {"equals": scadenza.data.isoformat()}}]}
+    risposta = await _chiama(server, "API-query-data-source",
+                             {"data_source_id": sorgente_id, "filter": filtro, "page_size": 1})
+    return next(iter(risposta.get("results") or []), None)
 
 
 async def crea_pagine(server, database_id: str, scadenze: list[Scadenza]) -> list[str]:
-    """Una pagina per scadenza nel database; una riga di esito per scadenza (link o errore)."""
-    colonne = await colonne_database(server, database_id)
+    """Una pagina per scadenza nel database, saltando quelle già presenti; una riga di esito per
+    scadenza (link, già presente o errore)."""
+    sorgente_id, colonne = await sorgente_database(server, database_id)
     esiti = []
     for scadenza in scadenze:
         try:
+            esistente = await pagina_esistente(server, sorgente_id, colonne, scadenza)
+            if esistente is not None:
+                esiti.append(f"già presente in Notion: {scadenza.nome} ({scadenza.data:%d/%m/%Y}) "
+                             f"{esistente.get('url', '')}".rstrip())
+                continue
             pagina = await _chiama(server, "API-post-page", {"parent": {"database_id": database_id},
                                                              "properties": proprieta(scadenza, colonne)})
             esiti.append(f"creata: {scadenza.nome} ({scadenza.data:%d/%m/%Y}) {pagina.get('url', '')}".rstrip())

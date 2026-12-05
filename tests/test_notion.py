@@ -153,9 +153,10 @@ def test_la_conferma_da_terminale_mostra_l_elenco_e_vuole_un_si(monkeypatch, cap
 class ServerFinto:
     """Al posto del server MCP: risponde ai tool di Notion e registra le chiamate."""
 
-    def __init__(self, errore_pagina: bool = False) -> None:
+    def __init__(self, errore_pagina: bool = False, gia_presente: bool = False) -> None:
         self.chiamate: list = []
         self.errore_pagina = errore_pagina
+        self.gia_presente = gia_presente
 
     async def call_tool(self, nome, argomenti):
         self.chiamate.append((nome, argomenti))
@@ -163,6 +164,8 @@ class ServerFinto:
             "API-retrieve-a-database": {"object": "database", "data_sources": [{"id": "ds-1"}]},
             "API-retrieve-a-data-source": {"properties": {"Nome": {"type": "title"}, "Data": {"type": "date"},
                                                           "Tipo": {"type": "select"}}},
+            "API-query-data-source": {"object": "list", "results": (
+                [{"object": "page", "url": "https://www.notion.so/esistente"}] if self.gia_presente else [])},
             "API-post-page": ({"object": "error", "message": "validation_error"} if self.errore_pagina
                               else {"object": "page", "url": "https://www.notion.so/pagina-1"}),
         }
@@ -172,8 +175,13 @@ class ServerFinto:
 def test_crea_pagine_nel_database_indicato() -> None:
     server = ServerFinto()
     esiti = asyncio.run(notion_scadenze.crea_pagine(server, "db-123", [SCADENZA]))
-    assert [nome for nome, _ in server.chiamate] == ["API-retrieve-a-database", "API-retrieve-a-data-source", "API-post-page"]
+    assert [nome for nome, _ in server.chiamate] == ["API-retrieve-a-database", "API-retrieve-a-data-source",
+                                                     "API-query-data-source", "API-post-page"]
     assert all(nome in notion_scadenze.TOOL_AMMESSI for nome, _ in server.chiamate)
+    ricerca = server.chiamate[2][1]
+    assert ricerca["data_source_id"] == "ds-1"
+    assert ricerca["filter"] == {"and": [{"property": "Nome", "title": {"equals": "Scadenza offerte – g"}},
+                                         {"property": "Data", "date": {"equals": "2027-01-30"}}]}
     pagina = server.chiamate[-1][1]
     assert pagina["parent"] == {"database_id": "db-123"}
     assert pagina["properties"]["Data"] == {"date": {"start": "2027-01-30"}}
@@ -185,6 +193,14 @@ def test_errore_di_notion_riportato_senza_inventare() -> None:
     assert esiti == ["non creata: Scadenza offerte – g: API-post-page: validation_error"]
 
 
+def test_pagina_gia_presente_non_ricreata() -> None:
+    server = ServerFinto(gia_presente=True)
+    esiti = asyncio.run(notion_scadenze.crea_pagine(server, "db-123", [SCADENZA]))
+    assert "API-post-page" not in [nome for nome, _ in server.chiamate]
+    assert esiti == ["già presente in Notion: Scadenza offerte – g (30/01/2027) https://www.notion.so/esistente"]
+
+
 def test_tool_ammessi_senza_cancellazioni() -> None:
-    assert notion_scadenze.TOOL_AMMESSI == ["API-retrieve-a-database", "API-retrieve-a-data-source", "API-post-page"]
+    assert notion_scadenze.TOOL_AMMESSI == ["API-retrieve-a-database", "API-retrieve-a-data-source",
+                                            "API-query-data-source", "API-post-page"]
     assert not any(parola in t for t in notion_scadenze.TOOL_AMMESSI for parola in ("delete", "patch", "update", "move"))
