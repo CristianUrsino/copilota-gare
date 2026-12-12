@@ -131,6 +131,18 @@ def test_chat_senza_token_dice_che_notion_non_e_configurato(client: TestClient, 
     assert chat.RISPOSTA_NOTION_NON_CONFIGURATO in RunnerFinto.istruzioni
 
 
+@pytest.mark.parametrize("gara", ["con-scheda", None])
+def test_chat_con_token_dice_che_le_scadenze_si_creano_da_terminale(
+        client: TestClient, monkeypatch: pytest.MonkeyPatch, gara: str | None) -> None:
+    monkeypatch.setattr(chat, "Runner", RunnerFinto)
+    monkeypatch.setenv("NOTION_TOKEN", "ntn_x")
+    monkeypatch.setenv("NOTION_DATABASE_ID", "db")
+    client.post("/chat", json={"gara": gara, "sessione": "s", "messaggio": "Crea le scadenze su Notion"})
+    assert ("Dalla pagina web le scadenze su Notion non sono disponibili: si creano dalla chat da terminale "
+            "con --gara (vedi README).") in RunnerFinto.istruzioni
+    assert chat.RISPOSTA_NOTION_NON_CONFIGURATO not in RunnerFinto.istruzioni
+
+
 @pytest.mark.parametrize("corpo, codice", [
     ({"gara": "inesistente", "sessione": "s", "messaggio": "ciao"}, 404),
     ({"gara": "senza-scheda", "sessione": "s", "messaggio": "ciao"}, 404),

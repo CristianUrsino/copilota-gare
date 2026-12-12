@@ -396,7 +396,7 @@ def crea_agente(gara: str | None, temperatura: float | None = None,
         strumenti.append(crea_scadenze_notion)
         testo += f"\n\n{ISTRUZIONI_NOTION}"
     elif notion is False:
-        testo += f"\n\n{ISTRUZIONI_SENZA_NOTION}"
+        testo += f"\n\n{istruzioni_senza_notion(RISPOSTA_NOTION_NON_CONFIGURATO)}"
     agente = Agent(name="Copilota gare", instructions=testo, model=MODELLO,
                    tools=strumenti, model_settings=ModelSettings(temperature=temperatura))
     return agente, scheda
@@ -410,8 +410,12 @@ dire che le pagine sono state create se il tool non lo conferma: riporta il suo 
 
 RISPOSTA_NOTION_NON_CONFIGURATO = ("Notion non è configurato: per creare le scadenze servono NOTION_TOKEN e "
                                    "NOTION_DATABASE_ID nel file .env (vedi README).")
-ISTRUZIONI_SENZA_NOTION = f"""Se l'utente chiede di creare (o mettere in Notion) le scadenze della gara, non è una domanda
-fuori tema: senza chiamare tool rispondi esattamente "{RISPOSTA_NOTION_NON_CONFIGURATO}\""""
+
+
+def istruzioni_senza_notion(risposta: str) -> str:
+    """Per l'agente che non può creare scadenze: la risposta fissa da dare a chi le chiede."""
+    return f"""Se l'utente chiede di creare (o mettere in Notion) le scadenze della gara, non è una domanda
+fuori tema: senza chiamare tool rispondi esattamente "{risposta}\""""
 
 
 # Esito del tool per il modello e risposta all'utente quando la creazione non è confermata.

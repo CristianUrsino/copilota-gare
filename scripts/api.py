@@ -139,6 +139,8 @@ class Messaggio(BaseModel):
     messaggio: str = Field(min_length=1, max_length=4000)
 
 
+RISPOSTA_NOTION_DAL_WEB = ("Dalla pagina web le scadenze su Notion non sono disponibili: si creano dalla chat da "
+                           "terminale con --gara (vedi README).")
 _del_thread = threading.local()
 
 
@@ -163,8 +165,11 @@ def conversa(richiesta: Messaggio) -> dict:
     """Un turno della chat, nella stessa sessione SQLite della CLI (dati/sessioni.db)."""
     if richiesta.gara is not None:
         scheda_della_gara(richiesta.gara)  # 404 se la gara o la scheda mancano
-    # Le scadenze si creano solo dalla CLI: qui l'agente sa solo dire se Notion non è configurato.
-    agente, scheda_gara = chat.crea_agente(richiesta.gara, notion=None if notion_configurato() else False)
+    # Le scadenze si creano solo dalla CLI: qui l'agente sa solo dire perché non può crearle.
+    configurato = notion_configurato()
+    agente, scheda_gara = chat.crea_agente(richiesta.gara, notion=None if configurato else False)
+    if configurato:
+        agente.instructions += f"\n\n{chat.istruzioni_senza_notion(RISPOSTA_NOTION_DAL_WEB)}"
     agente.model = modello_del_thread()
     sessione = SQLiteSession(richiesta.sessione, chat.FILE_SESSIONI)
     turno = chat.esegui_turno(agente, richiesta.gara, scheda_gara, richiesta.messaggio, sessione)
