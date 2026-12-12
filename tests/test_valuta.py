@@ -128,3 +128,16 @@ def test_esecuzione_in_errore_conserva_la_traccia(monkeypatch) -> None:
                                   'leggi_file({"percorso": "disciplinare.pdf"})']
     assert (risultato.esito_tool, risultato.esito_retrieval, risultato.esito_risposta) == (False, False, False)
     assert "**errore**: MaxTurnsExceeded" in valuta.strada(risultato)
+
+
+def test_report_su_un_altro_file_di_domande(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(valuta, "righe_storico", lambda: 718)
+    domanda = {"id": "prova", "domanda": "Quanto?", "gara": None, "tool_attesi": [], "fonte_attesa": {},
+               "fatti_attesi": [], "fatti_vietati": [], "risposta_vera": "Niente."}
+    report = tmp_path / "verifica-risultati.md"
+    valuta.scrivi_report([[valuta.Risultato(domanda)]], report, valuta.RADICE / "dati" / "verifica.json")
+    testo = report.read_text(encoding="utf-8")
+    assert testo.startswith("# Valutazione su `dati/verifica.json`: risultati")
+    assert "--domande dati/verifica.json --report" in testo
+    assert "Domande e risposte vere in `dati/verifica.json`." in testo
+    assert "griglia.json" not in testo

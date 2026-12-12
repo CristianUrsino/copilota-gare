@@ -3,6 +3,7 @@
 Uso (dalla radice della repo, con OPENAI_API_KEY nel .env, indice Chroma e dati/gare.db del campione):
     python scripts/valuta.py                    # una esecuzione per domanda
     python scripts/valuta.py --ripetizioni 3    # ogni domanda 3 volte (la baseline)
+    python scripts/valuta.py --ripetizioni 3 --domande dati/verifica.json --report docs/verifica-risultati.md
 
 Ogni domanda gira con lo stesso agente di scripts/chat.py, a temperatura 0 e in una sessione nuova.
 Tre esiti separati, con controlli automatici (nessun LLM come giudice):
@@ -275,15 +276,29 @@ def righe_risposte(ripetizioni: list[Risultato]) -> list[str]:
     return righe
 
 
-def scrivi_report(esecuzioni: list[list[Risultato]], percorso: Path) -> None:
+def relativo(percorso: Path) -> str:
+    """Il percorso rispetto alla radice della repo, se è dentro; altrimenti com'è."""
+    try:
+        return percorso.resolve().relative_to(RADICE).as_posix()
+    except ValueError:
+        return percorso.as_posix()
+
+
+def scrivi_report(esecuzioni: list[list[Risultato]], percorso: Path, file_domande: Path = FILE_GRIGLIA) -> None:
     n_ripetizioni = len(esecuzioni[0])
+    domande = relativo(file_domande)
+    if file_domande.resolve() == FILE_GRIGLIA:
+        titolo, inizio, opzioni = "Griglia di valutazione: risultati", "Baseline della milestone 8, eseguita", ""
+    else:
+        titolo, inizio = f"Valutazione su `{domande}`: risultati", "Eseguita"
+        opzioni = f" --domande {domande} --report {relativo(percorso)}"
     righe = [
-        "# Griglia di valutazione: risultati",
+        f"# {titolo}",
         "",
-        f"Baseline della milestone 8, eseguita il {date.today().isoformat()} con "
-        f"`python scripts/valuta.py --ripetizioni {n_ripetizioni}`: modello `{chat.MODELLO}`, temperatura "
+        f"{inizio} il {date.today().isoformat()} con "
+        f"`python scripts/valuta.py --ripetizioni {n_ripetizioni}{opzioni}`: modello `{chat.MODELLO}`, temperatura "
         f"{TEMPERATURA:g}, una sessione nuova per ogni domanda e ripetizione, storico `dati/gare.db` con "
-        f"{righe_storico()} gare. Domande e risposte vere in `dati/griglia.json`.",
+        f"{righe_storico()} gare. Domande e risposte vere in `{domande}`.",
         "",
         "Esiti: **tool** = chiamati i tool attesi (nessuno se fuori tema); **retrieval** = i tool hanno "
         "restituito la fonte attesa; **risposta** = presenti i fatti attesi e assenti quelli vietati. "
@@ -326,6 +341,10 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description="Esegue la griglia di valutazione sull'agente della chat.")
     parser.add_argument("--ripetizioni", type=int, default=1, help="esecuzioni di ogni domanda (default 1)")
+    parser.add_argument("--domande", type=Path, default=FILE_GRIGLIA,
+                        help="file JSON delle domande, nel formato di dati/griglia.json (default: la griglia)")
+    parser.add_argument("--report", type=Path, default=FILE_RISULTATI,
+                        help="file Markdown dei risultati (default docs/griglia-risultati.md)")
     argomenti = parser.parse_args()
     if argomenti.ripetizioni < 1:
         sys.exit("--ripetizioni deve essere almeno 1.")
@@ -338,16 +357,18 @@ def main() -> None:
     except (FileNotFoundError, sqlite3.Error) as errore:
         sys.exit(str(errore))
 
-    griglia = json.loads(FILE_GRIGLIA.read_text(encoding="utf-8"))
+    if not argomenti.domande.is_file():
+        sys.exit(f"File delle domande non trovato: {argomenti.domande}")
+    griglia = json.loads(argomenti.domande.read_text(encoding="utf-8"))
     esecuzioni = []
     for domanda in griglia["domande"]:
         ripetizioni = [esegui(domanda, griglia["non_trovato"]) for _ in range(argomenti.ripetizioni)]
         esecuzioni.append(ripetizioni)
         esiti = "  ".join(f"{c.removeprefix('esito_')} {conteggio(ripetizioni, c)}" for c in CONTROLLI)
         print(f"{domanda['id']:34s} {esiti}  ${sum(r.costo for r in ripetizioni):.4f}")
-    scrivi_report(esecuzioni, FILE_RISULTATI)
+    scrivi_report(esecuzioni, argomenti.report, argomenti.domande)
     print("\n" + " · ".join(f"{c.removeprefix('esito_')} {totale(esecuzioni, c)}" for c in CONTROLLI))
-    print(f"Costo ${sum(r.costo for rip in esecuzioni for r in rip):.4f} · report: {FILE_RISULTATI}")
+    print(f"Costo ${sum(r.costo for rip in esecuzioni for r in rip):.4f} · report: {argomenti.report}")
 
 
 if __name__ == "__main__":
