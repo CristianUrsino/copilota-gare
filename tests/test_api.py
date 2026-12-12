@@ -83,9 +83,16 @@ def test_decisione_errore_del_modello(client: TestClient, monkeypatch: pytest.Mo
 class RunnerFinto:
     """Al posto di agents.Runner: un turno con una ricerca nei documenti, senza chiamare OpenAI."""
 
+    istruzioni = ""  # quelle dell'ultimo agente
+
     @staticmethod
     def run_sync(agente, domanda, session, context):
-        context.fonti += ["con-scheda-disciplinare-001", "con-scheda-disciplinare-001"]
+        RunnerFinto.istruzioni = agente.instructions
+        disciplinare = {"fonte": "disciplinare.pdf", "gara": "con-scheda", "tipo": "gara"}
+        codice = {"fonte": "Codice dei contratti (D.Lgs 36/2023)", "tipo": "normativa", "articolo": "92"}
+        context.passi += [{"id": "con-scheda-disciplinare-001", **disciplinare},
+                          {"id": "con-scheda-disciplinare-002", **disciplinare}, {"id": "codice-art-92-01", **codice}]
+        context.file_consultati += ["disciplinare.pdf", "allegati/bando.pdf"]
         context.token_embedding += 1000
         uso = Usage(requests=2, input_tokens=1_000_000, output_tokens=0)
         return SimpleNamespace(final_output=f"risposta a: {domanda}", new_items=[], interruptions=[],
@@ -97,7 +104,8 @@ def test_chat_con_fonti_e_costi(client: TestClient, monkeypatch: pytest.MonkeyPa
     corpo = {"gara": "con-scheda", "sessione": "prova", "messaggio": "Qual è il CIG?"}
     primo = client.post("/chat", json=corpo).json()
     assert primo["risposta"] == "risposta a: Qual è il CIG?"
-    assert primo["fonti"] == ["con-scheda-disciplinare-001"]  # senza doppioni
+    assert primo["fonti"] == ["disciplinare.pdf – con-scheda", "Codice, art. 92",
+                              "allegati/bando.pdf – con-scheda"]  # leggibili e senza doppioni
     costo_turno = 0.40 + 1000 / 1_000_000 * chat.PREZZO_EMBEDDING  # 1M token in di gpt-4.1-mini + embedding
     assert primo["costo_turno_usd"] == pytest.approx(costo_turno)
     secondo = client.post("/chat", json=corpo).json()
@@ -108,6 +116,15 @@ def test_chat_senza_gara(client: TestClient, monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(chat, "Runner", RunnerFinto)
     risposta = client.post("/chat", json={"sessione": "s", "messaggio": "Cos'è il soccorso istruttorio?"})
     assert risposta.status_code == 200
+
+
+@pytest.mark.parametrize("gara", ["con-scheda", None])
+def test_chat_senza_token_dice_che_notion_non_e_configurato(client: TestClient, monkeypatch: pytest.MonkeyPatch,
+                                                            gara: str | None) -> None:
+    monkeypatch.setattr(chat, "Runner", RunnerFinto)
+    monkeypatch.delenv("NOTION_TOKEN", raising=False)
+    client.post("/chat", json={"gara": gara, "sessione": "s", "messaggio": "Crea le scadenze su Notion"})
+    assert chat.RISPOSTA_NOTION_NON_CONFIGURATO in RunnerFinto.istruzioni
 
 
 @pytest.mark.parametrize("corpo, codice", [

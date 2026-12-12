@@ -57,7 +57,6 @@
   .msg.utente { background: var(--sfondo); border: 1px solid var(--bordo); align-self: flex-end; max-width: 85%; }
   .msg.agente { background: var(--carta); border: 1px solid var(--accento); }
   .meta { margin-top: 6px; font-size: 12px; color: var(--tenue); white-space: normal; }
-  .chip { display: inline-block; padding: 1px 7px; margin: 2px 4px 0 0; border: 1px solid var(--bordo); border-radius: 999px; font-size: 12px; }
   .vuoto { color: var(--tenue); font-style: italic; }
 </style>
 </head>
@@ -246,9 +245,8 @@ async function invia(evento) {
       body: JSON.stringify({ gara: $("gara").value || null, sessione: $("sessione").value.trim(), messaggio: testo }) });
     attesa.textContent = r.risposta;
     const meta = elemento("div", null, "meta");
-    const fonti = [...r.fonti, ...r.file_consultati];
-    meta.append(elemento("span", fonti.length ? "Fonti: " : "Nessuna fonte consultata. "));
-    for (const f of fonti) meta.append(elemento("span", f, "chip"));
+    meta.append(elemento("div", r.fonti.length ? "Fonti:" : "Nessuna fonte consultata."));
+    if (r.fonti.length) meta.append(lista(r.fonti));
     meta.append(elemento("div", `Costo della risposta ${dollari(r.costo_turno_usd)} · della sessione ${dollari(r.costo_sessione_usd)}`));
     attesa.append(meta);
     $("costo-sessione").textContent = `Sessione: ${dollari(r.costo_sessione_usd)}`;

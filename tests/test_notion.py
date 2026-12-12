@@ -88,6 +88,15 @@ def test_tool_notion_solo_se_richiesto_e_con_gara() -> None:
     assert "Notion" not in chat.crea_agente(GARA)[0].instructions
 
 
+@pytest.mark.parametrize("gara", [GARA, None])
+def test_senza_token_l_agente_dice_che_notion_non_e_configurato(gara: str | None) -> None:
+    agente, _ = chat.crea_agente(gara, notion=False)
+    assert "crea_scadenze_notion" not in [t.name for t in agente.tools]
+    assert chat.RISPOSTA_NOTION_NON_CONFIGURATO in agente.instructions
+    for parola in ("non è configurato", "NOTION_TOKEN", "NOTION_DATABASE_ID", ".env", "README"):
+        assert parola in chat.RISPOSTA_NOTION_NON_CONFIGURATO
+
+
 # --- Flusso: senza conferma nessuna creazione ---
 
 @pytest.fixture

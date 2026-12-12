@@ -28,6 +28,7 @@ sys.path.insert(0, str(RADICE / "scripts"))
 import chat  # noqa: E402
 import estrai_scheda  # noqa: E402
 import indicizza_documenti  # noqa: E402
+import notion_scadenze  # noqa: E402
 import scheda_decisione  # noqa: E402
 from agents import SQLiteSession  # noqa: E402
 from openai import OpenAI  # noqa: E402
@@ -137,12 +138,20 @@ class Messaggio(BaseModel):
     messaggio: str = Field(min_length=1, max_length=4000)
 
 
+def notion_configurato() -> bool:
+    try:
+        return notion_scadenze.configurazione() is not None
+    except ValueError:  # token senza database
+        return False
+
+
 @app.post("/chat")
 def conversa(richiesta: Messaggio) -> dict:
     """Un turno della chat, nella stessa sessione SQLite della CLI (dati/sessioni.db)."""
     if richiesta.gara is not None:
         scheda_della_gara(richiesta.gara)  # 404 se la gara o la scheda mancano
-    agente, scheda_gara = chat.crea_agente(richiesta.gara)
+    # Le scadenze si creano solo dalla CLI: qui l'agente sa solo dire se Notion non è configurato.
+    agente, scheda_gara = chat.crea_agente(richiesta.gara, notion=None if notion_configurato() else False)
     sessione = SQLiteSession(richiesta.sessione, chat.FILE_SESSIONI)
     turno = chat.esegui_turno(agente, richiesta.gara, scheda_gara, richiesta.messaggio, sessione)
     costi_sessioni[richiesta.sessione] = costi_sessioni.get(richiesta.sessione, 0.0) + turno.costo

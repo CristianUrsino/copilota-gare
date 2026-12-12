@@ -160,6 +160,14 @@ def formatta_chunk(chunk: dict) -> str:
     return f"[fonte: {fonte}]\n{chunk['testo']}"
 
 
+def fonti_leggibili(contesto: Contesto) -> list[str]:
+    """Le fonti del turno per l'utente, senza doppioni: "disciplinare.pdf – <gara>", "Codice, art. 92"."""
+    fonti = [f"Codice, art. {p['articolo']}" if p.get("tipo") == "normativa" else f"{p['fonte']} – {p['gara']}"
+             for p in contesto.passi]
+    fonti += [f"{file} – {contesto.gara}" for file in contesto.file_consultati]
+    return list(dict.fromkeys(fonti))
+
+
 def gare_disponibili() -> dict[str, str]:
     """Cartella -> oggetto (dalla scheda, se c'è) di ogni gara in dati/gare/."""
     gare = {}
@@ -370,11 +378,12 @@ def istruzioni(gara: str | None, scheda: dict | None) -> str:
 
 
 def crea_agente(gara: str | None, temperatura: float | None = None,
-                notion: bool = False) -> tuple[Agent, dict | None]:
+                notion: bool | None = None) -> tuple[Agent, dict | None]:
     """L'agente della chat e la scheda della gara (None senza gara).
 
-    temperatura None lascia il default del modello (la chat); la griglia usa 0. Con notion (solo la
-    CLI, che chiede la conferma all'utente) e una gara, anche il tool delle scadenze su Notion.
+    temperatura None lascia il default del modello (la chat); la griglia usa 0. Con notion True (solo la
+    CLI, che chiede la conferma all'utente) e una gara, anche il tool delle scadenze su Notion; con False
+    l'agente sa che Notion non è configurato; con None (la griglia) le istruzioni non ne parlano.
     """
     scheda = carica_scheda(gara) if gara else None
     if scheda:
@@ -386,6 +395,8 @@ def crea_agente(gara: str | None, temperatura: float | None = None,
     if notion and scheda:
         strumenti.append(crea_scadenze_notion)
         testo += f"\n\n{ISTRUZIONI_NOTION}"
+    elif notion is False:
+        testo += f"\n\n{ISTRUZIONI_SENZA_NOTION}"
     agente = Agent(name="Copilota gare", instructions=testo, model=MODELLO,
                    tools=strumenti, model_settings=ModelSettings(temperature=temperatura))
     return agente, scheda
@@ -395,6 +406,12 @@ ISTRUZIONI_NOTION = """L'azienda usa anche un database Notion per le scadenze. S
 in Notion) le scadenze della gara, chiama crea_scadenze_notion: il programma mostra all'utente l'elenco preso
 dalla scheda (nome, data, tipo) e crea le pagine solo se l'utente conferma. Non usarlo se non è richiesto, e non
 dire che le pagine sono state create se il tool non lo conferma: riporta il suo esito voce per voce."""
+
+
+RISPOSTA_NOTION_NON_CONFIGURATO = ("Notion non è configurato: per creare le scadenze servono NOTION_TOKEN e "
+                                   "NOTION_DATABASE_ID nel file .env (vedi README).")
+ISTRUZIONI_SENZA_NOTION = f"""Se l'utente chiede di creare (o mettere in Notion) le scadenze della gara, non è una domanda
+fuori tema: senza chiamare tool rispondi esattamente "{RISPOSTA_NOTION_NON_CONFIGURATO}\""""
 
 
 # Esito del tool per il modello e risposta all'utente quando la creazione non è confermata.
@@ -451,7 +468,7 @@ class Turno:
     risposta: str
     costo: float  # USD, modello + embedding
     token: int
-    fonti: list[str]  # id dei chunk restituiti da cerca_documenti, senza doppioni
+    fonti: list[str]  # documenti, articoli e file consultati, leggibili e senza doppioni
     file_consultati: list[str]  # file letti o trovati dai tool sui file
     chiamate: list[str]  # "tool(argomenti)"
     uso: Usage | None  # None se il turno è stato interrotto senza dati sull'uso
@@ -483,14 +500,14 @@ def esegui_turno(agente: Agent, gara: str | None, scheda: dict | None, domanda: 
     except MaxTurnsExceeded as errore:
         uso = errore.run_data.context_wrapper.usage if errore.run_data is not None else None
         costo, token = costo_turno(uso, contesto.token_embedding) if uso is not None else (0.0, 0)
-        return Turno(RISPOSTA_INTERROTTA, costo, token, list(dict.fromkeys(contesto.fonti)),
+        return Turno(RISPOSTA_INTERROTTA, costo, token, fonti_leggibili(contesto),
                      list(dict.fromkeys(contesto.file_consultati)), [], uso, contesto.token_embedding,
                      interrotto=True)
     uso = risultato.context_wrapper.usage
     costo, token = costo_turno(uso, contesto.token_embedding)
     chiamate = [f"{c.name}({c.arguments})" for c in chiamate_tool(risultato)]
     risposta = RISPOSTA_NOTION_RIFIUTATA if rifiutato else str(risultato.final_output)
-    return Turno(risposta, costo, token, list(dict.fromkeys(contesto.fonti)),
+    return Turno(risposta, costo, token, fonti_leggibili(contesto),
                  list(dict.fromkeys(contesto.file_consultati)), chiamate, uso, contesto.token_embedding)
 
 
