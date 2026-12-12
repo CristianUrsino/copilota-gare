@@ -31,12 +31,16 @@ Emersi dalla griglia dopo le correzioni (commit 3166bfd); risultati in `docs/gri
 ## Milestone 10: prove sulla ricerca
 
 Ogni prova si misura con la griglia (3 ripetizioni) contro la baseline della milestone 10
-(commit d0a9fc6: tool 15,3/17, retrieval 9,0/15, risposta 8,7/16).
+(commit d0a9fc6: tool 15,3/17, retrieval 9,0/15, risposta 9,0/16). La risposta 9,0 è ricalcolata
+sulle stesse risposte dopo la correzione del controllo di "non trovato" (commit aeaaa7b); il primo
+calcolo dava 8,7 perché la risposta giusta di villoresi-non-nei-documenti non era riconosciuta in una
+delle 3 ripetizioni.
 
 **BM25 ibrido: scartato.** Schema della lezione M3 L04: `rank-bm25` (`BM25Okapi`) sui testi
 della collection con gli stessi filtri, tokenizzazione italiana (parole vuote, numeri composti
 interi e a pezzi, "art. 100" → `art100`), 10 candidati per ricerca fusi con RRF (60). Risultato:
-tool 15,0, retrieval **6,7** (da 9,0), risposta **7,0** (da 8,7).
+tool 15,0, retrieval **6,7** (da 9,0), risposta **7,0** (da 8,7: misura fatta prima del commit
+aeaaa7b, con il vecchio controllo di "non trovato").
 - Peggiorate: villoresi-fatturato (retrieval e risposta da 3/3 a 0/3: con "requisiti fatturato"
   BM25 porta in alto i chunk 034-036, le regole per i raggruppamenti dove "requisiti" si ripete, al
   posto del 030), regressione-fatturato-senza-gara (retrieval da 3/3 a 0/3, stessa causa),
@@ -86,6 +90,8 @@ chunk che lo precede nello stesso documento (stesso file della gara, o stesso ar
 senza duplicati e nell'ordine del documento; il controllo del retrieval conta anche questi chunk.
 Risultato: tool 15,0, retrieval **10,0** (da 9,0), risposta **11,0** (da 9,0); costo medio per
 risposta $0,0029 come prima ($0,148 la griglia, contro $0,147).
+Il guadagno sulle risposte (9,0 → 11,0) non dipende dal cambio della metrica di retrieval: il
+controllo della risposta guarda solo i fatti nel testo della risposta, non i chunk restituiti.
 - Migliorate: caserta-certificazioni (retrieval e risposta da 0/3 a 3/3: il chunk 050 con la ISO
   9001 arriva come precedente del 051), regressione-fatturato-senza-gara (risposta da 0/3 a 3/3).
 - Oscillazione nota: caserta-importo sul tool (da 1/3 a 0/3: risponde dalla scheda senza tool).
