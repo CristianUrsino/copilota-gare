@@ -138,7 +138,7 @@ Licenza dei dati MIT: CC-BY 4.0, da citare nel README.
 | 16 | API e frontend | Secondario | Media | Tutto il flusso si usa dal browser, in locale. | **Fatta.** API FastAPI e pagina web in locale, con caricamento di gare nuove. |
 | 17 | Docker e CI | Secondario | Media | L'app parte con un comando Docker e la CI è verde. | **Fatta.** Immagine Docker con volume per lo stato; CI con `pytest` e build dell'immagine. |
 | 18 | Deploy e security | Secondario | Difficile | L'app risponde da un indirizzo pubblico senza esporre le chiavi. | **Rinviata** (sviluppo futuro). |
-| 19 | README finale (setup + presentazione scritta) | Necessario | Facile | Un estraneo capisce, installa e avvia il progetto leggendo solo il README. | **Fatta.** README con presentazione, demo, risultati e setup. |
+| 19 | README finale (setup + presentazione scritta) | Necessario | Facile | Un estraneo capisce, installa e avvia il progetto leggendo solo il README. | **Fatta.** README con presentazione, demo, risultati e setup verificato da un clone pulito. |
 
 La priorità dice cosa si può tagliare se il tempo stringe; l'ordine di lavoro è quello della sezione 3.
 
