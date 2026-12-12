@@ -2,13 +2,236 @@
 
 [![CI](https://github.com/CristianUrsino/copilota-gare/actions/workflows/ci.yml/badge.svg)](https://github.com/CristianUrsino/copilota-gare/actions/workflows/ci.yml)
 
-Un assistente AI che aiuta le PMI a leggere i bandi pubblici e a decidere se partecipare, basato sugli open data di ANAC e MIT.
+Un assistente AI che aiuta una piccola impresa a leggere i bandi di gara pubblici e a decidere se partecipare: risponde alle domande citando i documenti, confronta i requisiti con il profilo dell'azienda, guarda com'è andata in gare simili e mette le scadenze su Notion.
 
-Il piano del progetto è in [docs/PIANO.md](docs/PIANO.md).
+Progetto finale del corso AI Engineering (Boolean). Il piano completo, con decisioni e milestone, è in [docs/PIANO.md](docs/PIANO.md).
+
+**Indice:** [Il problema](#il-problema-e-cosa-fa-il-copilota) · [Demo](#demo) · [Architettura](#architettura) · [Tecnologie](#tecnologie-del-corso) · [Qualità e valutazione](#qualità-e-valutazione) · [Sicurezza](#sicurezza) · [Sviluppi futuri](#sviluppi-futuri) · [Setup](#setup) · [Test, CI e costi](#test-ci-e-costi) · [Dati e licenze](#dati-e-licenze) · [Struttura del repo](#struttura-del-repo)
+
+## Il problema e cosa fa il copilota
+
+Gli enti pubblici (comuni, regioni, aziende sanitarie...) comprano servizi e forniture con **gare d'appalto**. Ogni gara pubblica un **bando** e un **disciplinare**, spesso con un **capitolato** e altri allegati: decine o centinaia di pagine che dicono cosa si compra, quanto vale l'appalto (**importo a base di gara**), entro quando presentare l'offerta e quali **requisiti** deve avere l'impresa (fatturato minimo, certificazioni, servizi simili già svolti). Le regole generali stanno nel **Codice dei contratti pubblici** (D.Lgs. 36/2023).
+
+Per una PMI senza un ufficio gare, capire se una gara fa per lei costa ore di lettura per ogni bando. Il copilota fa questo lavoro preliminare:
+
+- **risponde alle domande sul bando** citando il file e il passo da cui prende la risposta, e sul Codice citando l'articolo;
+- **estrae la scheda della gara**: CIG, ente, CPV (il codice che classifica l'oggetto dell'appalto), regione, importo, scadenza, criterio di aggiudicazione, requisiti;
+- **interroga lo storico** di oltre 700 gare aggiudicate (open data del MIT) per dire com'è andata in gare simili: quante, con quale ribasso;
+- **compila la scheda "partecipare o no"**: ogni requisito confrontato con il profilo dell'azienda (posseduto, mancante, da verificare) e un verdetto calcolato con regole fisse;
+- **crea le scadenze su Notion**, dopo la conferma dell'utente.
+
+L'azienda cliente è finta ([dati/profilo_azienda.md](dati/profilo_azienda.md)): un'impresa di pulizie emiliana. Le sei gare di prova sono gare pubbliche reali.
+
+## Demo
+
+### Domande dalla CLI, con le citazioni
+
+```
+python scripts/chat.py --sessione demo --gara pulizie-villoresi
+```
+
+Gli estratti che seguono sono copiati da [docs/griglia-risultati.md](docs/griglia-risultati.md), che registra per ogni domanda i tool chiamati, la risposta e il costo.
+
+*Quanti giorni ha il concorrente per rispondere al soccorso istruttorio?* Tool: `cerca_documenti({"domanda":"soccorso istruttorio termine risposta"})`, costo $0.0034.
+
+> Il concorrente ha un termine di 7 giorni naturali e consecutivi per rispondere al soccorso istruttorio, cioè per rendere, integrare o regolarizzare le dichiarazioni necessarie richieste dalla stazione appaltante. In caso di mancata risposta entro questo termine, il concorrente viene escluso dalla procedura di gara. [...]
+>
+> Fonti:
+> - disciplinare.pdf, gara pulizie-villoresi, sez. 1.1.10 Soccorso istruttorio
+> - Codice dei contratti (D.Lgs 36/2023), art. 101
+
+*Secondo il bando di gara che si trova tra gli allegati, qual è il termine per il ricevimento delle offerte?* Il bando è un allegato non indicizzato: l'agente lo trova con `cerca_nei_file({"testo":"termine ricevimento offerte"})`, costo $0.0026.
+
+> Secondo il bando di gara contenuto nel file allegati/notice_20-1.pdf della gara pulizie-villoresi, il termine per il ricevimento delle offerte è il 10/06/2024 alle ore 12:00 (ora locale). [fonte: allegati/notice_20-1.pdf, gara pulizie-villoresi]
+
+Con `--gara` l'agente sa su quale gara lavora. Chiusa e riaperta la chat con lo stesso `--sessione`, riprende la conversazione. Le domande sullo storico diventano una query SQL in sola lettura con il tool `query_db`.
+
+### La scheda "partecipare o no"
+
+I tre esiti possibili sulle gare di prova: verdetto e motivazione copiati dai `decisione.json` salvati in `dati/gare/<gara>/`.
+
+```
+pulizie-villoresi                    → partecipare
+  nessun requisito obbligatorio mancante o da verificare, nessun rischio alto
+
+pulizie-cittametro-firenze           → partecipare con riserva
+  rischio alto (importo): supera il fatturato medio annuo (importo € 165.000.000; fatturato medio annuo € 2.330.000; contratto più grande gestito € 1.200.000)
+
+manutenzione-pulizia-reggia-caserta  → non partecipare
+  requisito obbligatorio mancante: Certificazione SA 8000 responsabilità sociale
+  requisito obbligatorio mancante: Certificazione ISO 45001:2018 sicurezza sul lavoro
+  requisito obbligatorio mancante: Certificazione ISO/IEC 27001:2013 sicurezza delle informazioni
+```
+
+Ogni requisito porta la fonte nel documento e la riga del profilo usata come prova (alcuni campi di un requisito di Villoresi):
+
+```json
+{
+  "requisito": "Polizza assicurativa responsabilità civile con massimale annuo minimo €500000",
+  "obbligatorio": true,
+  "esito": "posseduto",
+  "evidenza_profilo": "- Polizza assicurativa RCT/RCO in corso di validità, massimale € 5.000.000 per sinistro e per anno",
+  "fonte_file": "disciplinare.pdf"
+}
+```
+
+La scheda contiene anche i controlli in codice (importo rispetto al fatturato, regione), l'avviso se la scadenza è passata e lo storico delle gare simili, diviso tra procedure competitive e affidamenti diretti.
+
+### Dal browser
+
+```
+uvicorn api:app --app-dir scripts
+```
+
+Su http://127.0.0.1:8000 si sceglie una gara o se ne carica una nuova (PDF o DOCX), si vede la scheda estratta, si calcola la scheda "partecipare o no" e si usa la chat con fonti e costi. Le API sono uno strato sottile sopra gli stessi script della CLI (documentazione su `/docs`):
+
+| Metodo e percorso | Cosa fa |
+|---|---|
+| `GET /gare` | elenco delle gare |
+| `GET /gare/{gara}/scheda` | scheda estratta |
+| `POST /gare/{gara}/decisione` | scheda "partecipare o no", ricalcolata e salvata |
+| `POST /chat` | `{gara, sessione, messaggio}` → risposta, fonti, costo; stessa sessione della CLI |
+| `POST /gare` | caricamento di una gara nuova: cartella, indicizzazione ed estrazione della scheda |
+
+### Scadenze su Notion
+
+Dalla CLI, con `NOTION_TOKEN` nel `.env`, il programma mostra l'elenco preso dalla scheda e chiede la conferma. Output di un'esecuzione vera su Villoresi, dove la pagina era già nel database:
+
+```
+   Scadenze da creare in Notion (nome | data | tipo):
+   - Scadenza offerte – pulizie-villoresi | 20/06/2024 | Scadenza offerte (data già passata)
+   Creo queste pagine in Notion? [s = sì, altro = no] s
+già presente in Notion: Scadenza offerte – pulizie-villoresi (20/06/2024) https://app.notion.com/p/...
+```
+
+Se la pagina non c'è, il tool la crea e l'esito è `creata:` con il link. Con una risposta diversa da `s` il copilota risponde "Non ho creato nessuna pagina perché non hai confermato."
+
+## Architettura
+
+```mermaid
+flowchart LR
+    subgraph Dati
+        DOC["Documenti delle gare<br/>PDF, DOCX"]
+        COD["Codice dei contratti<br/>D.Lgs. 36/2023"]
+        MIT["Esiti MIT SCP<br/>CSV open data"]
+        PRO["Profilo azienda<br/>Markdown"]
+    end
+    DOC -->|"lettura, pulizia, chunk"| CHR[("Indice Chroma<br/>embedding OpenAI")]
+    COD -->|"un chunk per articolo"| CHR
+    MIT -->|costruisci_db.py| SQL[("Storico SQLite<br/>gare.db")]
+    DOC -->|"structured output"| SCH["Scheda gara<br/>scheda.json"]
+    SCH --> DEC
+    PRO --> DEC
+    CHR --> DEC
+    SQL --> DEC
+    DEC["Scheda decisione<br/>requisiti: modello<br/>verdetto: codice"]
+    subgraph AG["Agente (Agents SDK)"]
+        T1[cerca_documenti]
+        T2[query_db / gare_simili]
+        T3[file della gara]
+        T4[scheda_decisione]
+        T5[crea_scadenze_notion]
+    end
+    CHR --> T1
+    SQL --> T2
+    DOC --> T3
+    DEC --> T4
+    SCH -->|"nelle istruzioni"| AG
+    AG --> CLI["CLI<br/>chat.py"]
+    AG --> API["API FastAPI<br/>+ pagina web"]
+    T5 -->|"dopo il sì"| MCP["Server MCP Notion"] --> NOT[("Database Notion")]
+```
+
+**Il verdetto lo calcola il codice, non il modello.** Il modello fa la parte in cui è bravo: leggere i requisiti nel disciplinare e confrontarli con il profilo, citando il passo e la riga del profilo. Le regole del verdetto sono fisse e scritte in codice: un requisito obbligatorio mancante porta a "non partecipare"; uno da verificare, o un importo oltre il fatturato annuo, porta a "con riserva". Così lo stesso input dà sempre lo stesso verdetto, e ogni verdetto si spiega con la regola che è scattata. Anche i controlli su importo e regione e le statistiche dello storico sono calcolati in codice.
+
+**Dati puntuali dalla scheda strutturata, RAG per le domande aperte.** Scadenza, importo, CIG e criterio stanno spesso in tabelle che la ricerca semantica recupera male. Per questo vengono estratti una volta, con uno schema Pydantic validato, nella scheda della gara, che l'agente trova già nelle istruzioni. La ricerca nei documenti (RAG) resta per le domande aperte: requisiti, procedure, articoli del Codice. Il Codice è diviso per articolo, così la citazione è precisa.
+
+**Ogni risultato con il chunk precedente.** Un requisito spesso comincia alla fine di un chunk e continua nel successivo: per esempio la ISO 9001 della Reggia di Caserta sta nel chunk prima di quello che la ricerca trova. La ricerca restituisce ogni passo insieme al chunk che lo precede nello stesso documento: è la modifica che ha migliorato di più la griglia (retrieval da 9,0 a 10,0, risposte da 9,0 a 11,0).
+
+Altre scelte:
+- lo storico si confronta per **divisione CPV + regione**, con ripiego su tipo di appalto + regione quando il CPV manca;
+- l'agente può **leggere gli allegati non indicizzati** con tool di sola lettura sulla cartella della gara;
+- il downloader dello storico è **separato dall'app**, che legge solo il database.
+
+## Tecnologie del corso
+
+| Tecnologia | Dove si usa |
+|---|---|
+| Loader PDF/DOCX, pulizia, chunking (`aikit`) | [scripts/indicizza_documenti.py](scripts/indicizza_documenti.py), [scripts/file_gara.py](scripts/file_gara.py) |
+| Embeddings OpenAI e Chroma | indice di gare e Codice; `cerca_documenti` in [scripts/chat.py](scripts/chat.py) |
+| Structured output con Pydantic | scheda gara ([scripts/estrai_scheda.py](scripts/estrai_scheda.py)), requisiti ([scripts/decisione.py](scripts/decisione.py)) |
+| RAG con citazioni | [scripts/chat.py](scripts/chat.py) |
+| Tool SQL su SQLite in sola lettura | [scripts/storico.py](scripts/storico.py) |
+| Agents SDK: tool, sessioni, approvazione dei tool | [scripts/chat.py](scripts/chat.py) |
+| Memoria su file (profilo azienda) | [dati/profilo_azienda.md](dati/profilo_azienda.md), letto da [scripts/decisione.py](scripts/decisione.py) |
+| Agente su cartella (elenca, cerca, leggi) | [scripts/file_gara.py](scripts/file_gara.py) |
+| Token e costi | costo per risposta e per sessione in [scripts/chat.py](scripts/chat.py) |
+| Griglia di valutazione | [scripts/valuta.py](scripts/valuta.py), [scripts/valuta_schede.py](scripts/valuta_schede.py) |
+| Test con `pytest` | [tests/](tests/) |
+| FastAPI e frontend | [scripts/api.py](scripts/api.py), [web/index.html](web/index.html) |
+| Docker e CI | [Dockerfile](Dockerfile), [.github/workflows/](.github/workflows/) |
+| MCP (server ufficiale di Notion) | [scripts/notion_scadenze.py](scripts/notion_scadenze.py) |
+
+Modelli: `gpt-4.1-mini` per la chat e l'estrazione della scheda, `gpt-4.1` per i requisiti della scheda decisione, `text-embedding-3-small` per l'indice.
+
+## Qualità e valutazione
+
+**Metodo.** Ogni modifica si misura prima di essere tenuta:
+- **la griglia** ([dati/griglia.json](dati/griglia.json)): 17 domande con la risposta vera verificata sui documenti, su bandi, Codice, storico, allegati e una domanda fuori tema. Ogni domanda si controlla su tre livelli: tool giusti, fonte giusta tra i risultati, fatti giusti nella risposta. I controlli sono automatici, senza un LLM come giudice. Ogni giro si fa 3 volte, a temperatura 0;
+- **il controllo delle schede**: le schede "partecipare o no" delle 6 gare confrontate con un controllo fatto a mano ([dati/controllo_schede.json](dati/controllo_schede.json)).
+
+**Numeri attuali** (medie sulle 3 ripetizioni):
+
+| Griglia | |
+|---|---|
+| tool giusti | 15,0 / 17 |
+| fonte giusta tra i risultati | 10,0 / 15 |
+| risposta giusta | 11,0 / 16 |
+
+I totali sono diversi perché non tutti i controlli valgono per ogni domanda. Per la domanda fuori tema non c'è né una fonte né una risposta da controllare. Per la domanda su un dato assente dai documenti non c'è una fonte attesa.
+
+| Schede sulle 6 gare | |
+|---|---|
+| verdetti giusti | 5 / 6 |
+| esiti dei requisiti giusti | 31 / 33 |
+
+Il caso fuori settore (noleggio di erogatori d'acqua in Piemonte, per un'impresa di pulizie) chiede di giudicare se due attività diverse siano "servizi analoghi": la scheda lo segnala "con riserva" invece di "non partecipare".
+
+**Scelte guidate dalla misura.** Ogni tecnica è stata aggiunta da sola e misurata sulla griglia (e sulle schede, quando le riguardava). Si è tenuta solo se migliorava i risultati. I numeri sono medie su 3 ripetizioni, confrontate con la versione in uso in quel momento:
+
+| Tecnica | Misura sui nostri documenti | Decisione |
+|---|---|---|
+| Chunk precedente nei risultati | retrieval da 9,0 a 10,0 e risposte da 9,0 a 11,0: il passo che inizia nel chunk prima arriva insieme al risultato | **adottato** |
+| Ricerca ibrida BM25 | retrieval da 9,0 a 6,7: con le query brevi dell'agente premia le parole frequenti in tutti i disciplinari | non adottata |
+| Re-ranking Cohere | retrieval da 9,0 a 7,3 e costo della griglia da $0,147 a $0,199: riordina bene rispetto a query troppo generiche | non adottato |
+| Lettura dei PDF con `pymupdf4llm` | retrieval da 10,0 a 8,0 e verdetti da 5,0 a 4,3: tabelle intere ma chunk diversi, e circa 60 s di lettura per documento | non adottata |
+| Ricerca anche con la domanda dell'utente | retrieval da 10,0 a 9,0: il nome della gara nella domanda porta i passi di presentazione | non adottata |
+| Specialisti in parallelo + critico per la scheda | flag "obbligatorio" giusti da 25,3 a 35,3 su 37, ma verdetti giusti da 5,0 a 3,7 su 6 e costo per gara da $0,028 a $0,079 | non adottati |
+| Skill (`SKILL.md`) per la scheda | il modello non la apriva (0 su 3) e le istruzioni fisse crescevano di 125 token | non adottata |
+
+Dettagli e numeri: [docs/griglia-risultati.md](docs/griglia-risultati.md) (ultimo giro della griglia, risposta per risposta), [docs/controllo-schede.md](docs/controllo-schede.md) (controllo a mano), [docs/note-griglia.md](docs/note-griglia.md) (ogni esperimento con i numeri prima e dopo), [docs/specialisti.md](docs/specialisti.md).
+
+## Sicurezza
+
+- **SQL in sola lettura.** La query scritta dal modello deve essere una sola `SELECT`, gira su una connessione SQLite aperta in sola lettura (`mode=ro`) e restituisce al massimo 50 righe ([scripts/storico.py](scripts/storico.py)).
+- **Percorsi confinati.** I tool sui file accettano solo percorsi relativi alla cartella della gara: niente percorsi assoluti, e il percorso, risolti `..` e link simbolici, deve restare dentro la cartella ([scripts/file_gara.py](scripts/file_gara.py)). La CI su Linux ha trovato un caso che su Windows non si vedeva: `..\segreto.txt` su Linux era un nome di file e non una risalita. Ora `\` è sempre un separatore.
+- **Upload controllato.** Il nome della gara diventa uno slug (minuscole, cifre, trattini), sono ammessi solo PDF e DOCX, al massimo 10 file da 20 MB, una gara esistente non si sovrascrive. Se l'indicizzazione o l'estrazione falliscono, cartella e chunk vengono tolti.
+- **Nessun segreto nell'immagine.** `.env`, database e indice sono esclusi dall'immagine Docker ([.dockerignore](.dockerignore)). La chiave arriva solo all'avvio con `--env-file` e il container gira con un utente non root.
+- **Notion: conferma imposta dal codice.** Il tool che crea le pagine richiede l'approvazione: il programma mostra l'elenco costruito dal codice (non dal modello) e procede solo con un `s` esplicito. Il modello non vede i tool del server MCP. Il codice ne usa solo quattro: lettura del database, lettura delle colonne, ricerca delle pagine esistenti, creazione di pagine. Niente modifiche o cancellazioni.
+
+## Sviluppi futuri
+
+- **Pubblicazione online e messa in sicurezza** (milestone 18, rinviata). Il progetto usa la chiave OpenAI del corso, e un'app pubblica permetterebbe a chiunque di spenderla. Per pubblicarla servono una chiave dedicata con limite di spesa, login, limite di richieste per utente, HTTPS e i segreti nel gestore del servizio cloud.
+- **Storico completo con aggiornamento ogni 24 ore.** `costruisci_db.py --scarica` scarica già il CSV completo del MIT (oggi ne tiene solo il 2023). Il downloader è separato dall'app e lo storico ha una riga per CIG, quindi basta un job pianificato.
+- **Numero di offerenti per gara.** Non è nel CSV del MIT: si trova nei dati di trasparenza pubblicati da ogni ente, e renderebbe più precisa la stima della concorrenza.
+- **Più date per gara.** Sopralluogo e termine per i chiarimenti, da aggiungere alla scheda: le scadenze su Notion si estendono con una riga in `CAMPI_SCADENZA`.
+- **Ricerca migliore su tabelle e normativa.** Lettura delle tabelle dei disciplinari come tabelle e ricerca per riferimento esatto agli articoli del Codice, da misurare su domande nuove.
 
 ## Setup
 
-Richiede Python 3.12 (o >= 3.10).
+Serve Python 3.12. Le scadenze su Notion richiedono anche Node.js.
+
+**1. Ambiente**
 
 Windows (PowerShell):
 
@@ -26,74 +249,94 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-`aikit/hybrid.py` e `aikit/rerank.py` (BM25 e re-ranking Cohere, dalla libreria del corso) non sono usati: richiedono `rank-bm25` e `cohere`, che non sono installati (ricerca ibrida e re-ranking scartati alla milestone 10, vedi `docs/note-griglia.md`).
+**2. Chiavi**: copia [.env.example](.env.example) in `.env` e compila:
 
-## Uso
-
-Dalla radice della repo:
-
-```
-python scripts/costruisci_db.py            # costruisce dati/gare.db dal campione incluso (offline)
-python scripts/costruisci_db.py --scarica  # costruisce dati/gare.db dai dati completi del MIT (~500 MB)
-python scripts/indicizza_documenti.py      # costruisce l'indice Chroma (gare + Codice); richiede OPENAI_API_KEY nel .env
-python scripts/estrai_scheda.py            # estrae la scheda di ogni gara in dati/gare/<gara>/scheda.json; richiede OPENAI_API_KEY
-python scripts/scheda_decisione.py --gara pulizie-villoresi   # scheda "partecipare o no" → dati/gare/<gara>/decisione.json; richiede scheda.json, indice, gare.db e OPENAI_API_KEY
-python scripts/chat.py --sessione <nome>   # chat con l'agente (documenti, Codice, storico); richiede indice, gare.db e OPENAI_API_KEY
-python scripts/chat.py --sessione <nome> --gara pulizie-villoresi   # ... su una gara (cartella in dati/gare/, serve la scheda.json)
-python scripts/valuta.py --ripetizioni 3   # griglia di valutazione (dati/griglia.json) → docs/griglia-risultati.md; richiede OPENAI_API_KEY
-python scripts/valuta_schede.py --lanci 3 --cartella <cartella>   # schede "partecipare o no" sulle 6 gare contro il controllo a mano (dati/controllo_schede.json): verdetti, esiti, flag, fonti, costo, tempo; --solo-conteggi riconta i lanci già salvati
-pytest                                     # test automatici (nessuna chiamata all'LLM)
-```
-
-La chat salva la conversazione in `dati/sessioni.db`: riaprendola con lo stesso `--sessione` riprende da dove era rimasta. Riga vuota o `esci` per uscire.
-
-### API e pagina web (in locale)
-
-```
-uvicorn api:app --app-dir scripts          # poi apri http://127.0.0.1:8000 (documentazione delle API su /docs)
-```
-
-Servono gli stessi prerequisiti della CLI (`.env` con `OPENAI_API_KEY`, indice Chroma, `dati/gare.db`). La pagina permette di scegliere una gara o caricarne una nuova, vedere la scheda estratta, calcolare la scheda "partecipare o no" e usare la chat con fonti e costi. Le API (`scripts/api.py`) sono uno strato sottile sopra gli script:
-
-| Metodo e percorso | Cosa fa |
+| Variabile | |
 |---|---|
-| `GET /gare` | elenco delle gare (cartella e oggetto dalla scheda) |
-| `GET /gare/{gara}/scheda` | scheda estratta |
-| `POST /gare/{gara}/decisione` | scheda "partecipare o no", ricalcolata e salvata in `decisione.json` (costo in `costo_usd`) |
-| `POST /chat` | `{gara, sessione, messaggio}` → risposta, fonti, costo del turno e della sessione; la sessione è la stessa di `scripts/chat.py --sessione` |
-| `POST /gare` | caricamento di una gara nuova (form con `nome` e uno o più `file`): crea `dati/gare/<nome>/`, indicizza solo quella gara ed estrae la scheda |
+| `OPENAI_API_KEY` | obbligatoria (modello ed embedding) |
+| `NOTION_TOKEN`, `NOTION_DATABASE_ID` | facoltative: senza token le scadenze su Notion non si attivano e il resto funziona uguale |
 
-Caricamento: il nome diventa uno slug (minuscole, cifre e trattini; niente percorsi), sono ammessi solo PDF e DOCX fino a 20 MB l'uno (al massimo 10 file), una gara già esistente dà errore. Se l'indicizzazione o l'estrazione non riescono, la cartella e i chunk aggiunti vengono tolti. Il costo della sessione è il totale da quando l'API è partita, come nella CLI.
+**3. Storico e indice** (dalla radice della repo):
 
-### Con Docker
+```
+python scripts/costruisci_db.py            # dati/gare.db dal campione incluso, offline
+python scripts/indicizza_documenti.py      # indice Chroma di gare e Codice (embedding OpenAI)
+```
 
-Dalla radice della repo, con il file `.env` (serve solo `OPENAI_API_KEY`):
+Le schede delle 6 gare di prova (`scheda.json`, `decisione.json`) sono già nel repository. Per rigenerarle:
+
+```
+python scripts/estrai_scheda.py                                 # scheda di ogni gara
+python scripts/scheda_decisione.py --gara pulizie-villoresi     # scheda "partecipare o no" di una gara
+```
+
+**4. Uso**
+
+```
+python scripts/chat.py --sessione <nome>                              # chat su documenti, Codice e storico
+python scripts/chat.py --sessione <nome> --gara pulizie-villoresi     # chat su una gara
+uvicorn api:app --app-dir scripts                                     # API e pagina web su http://127.0.0.1:8000
+```
+
+Le gare disponibili sono le cartelle di [dati/gare/](dati/gare/). La chat salva la conversazione in `dati/sessioni.db`: con lo stesso `--sessione` riprende da dove era rimasta. Riga vuota o `esci` per uscire.
+
+**Scadenze su Notion** (facoltativo):
+1. crea un'integrazione interna su notion.so/profile/integrations e copia il token;
+2. crea un database con una colonna titolo, una colonna di tipo data e, se vuoi, una colonna `Tipo` (selezione o testo);
+3. dal menu `...` del database, *Connessioni*, aggiungi l'integrazione;
+4. metti nel `.env` il token e l'ID del database (la stringa di 32 caratteri nel link, prima di `?v=`).
+
+Funziona dalla CLI con `--gara`: non dalla pagina web né dal container, che non ha Node.js.
+
+**Con Docker** (serve solo il `.env` con `OPENAI_API_KEY`):
 
 ```
 docker build -t copilota-gare .
 docker run --rm --env-file .env -p 8000:8000 -v copilota-stato:/app/stato copilota-gare
 ```
 
-Poi apri http://127.0.0.1:8000. Al primo avvio il container costruisce lo storico dal campione e l'indice dei documenti (qualche minuto, embedding OpenAI); indice, storico e sessioni della chat restano nel volume `copilota-stato`, quindi gli avvii successivi partono in pochi secondi senza ricostruire nulla. La chiave non entra nell'immagine: arriva solo all'avvio con `--env-file`. Il container gira con un utente non root. Le gare caricate dalla pagina restano nel container e si perdono quando viene eliminato (con `--rm`, alla chiusura).
+Poi apri http://127.0.0.1:8000. Al primo avvio il container costruisce storico e indice (qualche minuto). Il volume `copilota-stato` li conserva, insieme alle sessioni della chat, quindi gli avvii successivi partono in pochi secondi. Le gare caricate dalla pagina restano nel container e si perdono quando viene eliminato.
 
-### Integrazione continua
+## Test, CI e costi
 
-A ogni push e pull request GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) installa le dipendenze, lancia `pytest` (test con servizi finti, nessuna chiave) e verifica che l'immagine Docker si costruisca. La griglia di valutazione con il modello vero ha un workflow separato, solo manuale ([.github/workflows/griglia.yml](.github/workflows/griglia.yml)): Actions → Griglia → Run workflow; usa il secret `OPENAI_API_KEY` del repository, costruisce storico e indice, esegue la griglia con 1 ripetizione e salva `docs/griglia-risultati.md` come artifact dell'esecuzione.
+```
+pytest
+```
 
-Con `--gara` l'agente può anche elencare, cercare e leggere (a pagine, in sola lettura) i file della cartella della gara, compresi gli allegati in `dati/gare/<gara>/allegati/`: gli allegati non vengono indicizzati, si leggono a richiesta.
+I test non chiamano servizi esterni: modello, embedding, Notion e server MCP sono sostituiti da versioni finte. A ogni push la CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) installa le dipendenze, lancia `pytest` e costruisce l'immagine Docker. La griglia con il modello vero ha un workflow manuale a parte ([.github/workflows/griglia.yml](.github/workflows/griglia.yml)), che usa il secret `OPENAI_API_KEY` del repository.
 
-### Scadenze su Notion (MCP, facoltativo)
+Costi tipici, misurati sui report:
 
-Con `--gara` la chat può creare le scadenze della gara come pagine di un database Notion, tramite il server MCP ufficiale di Notion (`@notionhq/notion-mcp-server`, avviato con `npx`: serve Node.js).
+| | Costo |
+|---|---|
+| una domanda in chat | circa $0,003 |
+| una scheda "partecipare o no" (`gpt-4.1`) | in media $0,028 |
+| un giro della griglia (17 domande) | circa $0,05; con 3 ripetizioni $0,148 |
 
-1. Su Notion crea un'integrazione interna (notion.so/profile/integrations) e copia il token.
-2. Crea un database con una colonna titolo, una colonna di tipo **data** e, se vuoi, una colonna **Tipo** (selezione o testo); dal menu `...` del database, *Connessioni*, aggiungi l'integrazione.
-3. Nel `.env`: `NOTION_TOKEN=` (il token) e `NOTION_DATABASE_ID=` (l'ID nel link del database).
+## Dati e licenze
 
-Uso: `python scripts/chat.py --sessione <nome> --gara <gara>`, poi per esempio "crea le scadenze su Notion". Il programma mostra l'elenco preso dalla scheda (nome, data, tipo; le date mancanti o non valide sono escluse, con il motivo) e crea le pagine solo dopo un `s` esplicito: la conferma è imposta dal codice (approvazione del tool), non dal modello. Il modello non riceve i tool del server MCP: il codice usa solo la lettura delle colonne del database e la creazione di pagine, niente modifiche o cancellazioni. Senza `NOTION_TOKEN` la funzione non si attiva e la chat funziona come prima. Le scadenze su Notion funzionano dalla CLI locale: non dall'API web né dal container Docker, che non ha Node.js.
+- **Storico delle gare**: esiti di gara 2023 dalla Banca Dati SCP del Ministero delle Infrastrutture e dei Trasporti ([dati.mit.gov.it](https://dati.mit.gov.it)), licenza [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it). Nel repository c'è un campione ([dati/campione_esiti.csv](dati/campione_esiti.csv)) da cui si costruisce `gare.db`. Sono escluse le colonne con nomi e codici fiscali di aggiudicatari e responsabili del procedimento.
+- **Codice dei contratti pubblici**: D.Lgs. 36/2023 ([dati/normativa/](dati/normativa/)), atto normativo pubblico.
+- **Gare di prova**: bandi, disciplinari e capitolati pubblicati dalle stazioni appaltanti, tenuti come pubblicati ([dati/gare/](dati/gare/)).
+- **Profilo azienda**: azienda inventata, nessun dato reale.
 
-La scheda "partecipare o no" confronta i requisiti della gara con il profilo dell'azienda (`dati/profilo_azienda.md`): il modello classifica ogni requisito come posseduto, mancante o da verificare, citando il passo del documento e le righe del profilo; storico, controlli (importo, regione, scadenza) e verdetto sono calcolati in codice con regole fisse. Con `--gara` la chat la legge con il tool `scheda_decisione`, senza ricalcolarla. Due semplificazioni dei controlli: una gara fuori dalle regioni operative è un rischio medio (non porta da sola alla riserva) e l'importo a base di gara si confronta con il fatturato medio annuo senza dividerlo per la durata del contratto.
+## Struttura del repo
 
-## Dati
-
-Storico gare dalla Banca Dati SCP del MIT ([dati.mit.gov.it](https://dati.mit.gov.it)), licenza CC-BY 4.0.
+```
+aikit/             libreria del corso: loader, chunking, embedding, vectorstore, client LLM
+dati/
+  gare/<gara>/     documenti, scheda.json e decisione.json di ogni gara di prova
+  normativa/       Codice dei contratti
+  campione_esiti.csv, profilo_azienda.md, griglia.json, controllo_schede.json
+docs/              piano del progetto, risultati della griglia, controllo delle schede, esperimenti
+scripts/
+  costruisci_db.py, indicizza_documenti.py, estrai_scheda.py   dati, indice, scheda gara
+  chat.py, storico.py, file_gara.py                            agente e tool
+  decisione.py, scheda_decisione.py                            scheda "partecipare o no"
+  notion_scadenze.py                                           scadenze su Notion (MCP)
+  api.py                                                       API FastAPI
+  valuta.py, valuta_schede.py                                  valutazione
+web/               pagina web
+tests/             test pytest
+docker/, Dockerfile, .github/workflows/
+```

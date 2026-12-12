@@ -115,28 +115,28 @@ Licenza dei dati MIT: CC-BY 4.0, da citare nel README.
 
 ## 7. Milestone
 
-| # | Milestone | Priorità | Difficoltà | Fatto quando |
-|---|---|---|---|---|
-| 0 | Setup della repo | Necessario | Facile | La repo esiste su GitHub (privata) e il README dice cosa farà il progetto. |
-| 1 | Dati dello storico gare | Necessario | Media | Un comando ricostruisce `gare.db`; una SELECT a mano filtrata per `cpv_divisione` e `regione` dà risultati sensati. |
-| 2 | Gare di prova e profilo azienda | Necessario | Facile | Le cartelle delle gare esistono e il profilo azienda è scritto. |
-| 3 | Indicizzazione dei documenti | Necessario | Media | Una ricerca sulla collection restituisce chunk pertinenti, con il nome del file. |
-| 4 | Estrazione della scheda gara | Necessario | Media | Su tutte le gare di prova la scheda è valida, i campi affidabili sono giusti e il CPV estratto trova gare simili nello storico. |
-| 5 | Agente base con RAG e sessioni | Necessario | Media | Una domanda sul bando cita il chunk giusto; chiusa e riaperta la chat, l'agente ricorda la gara. |
-| 6 | Tracciamento dei costi | Secondario | Facile | Ogni risposta mostra quanto è costata. |
-| 7 | Tool `query_db` sullo storico | Necessario | Media | Una domanda sullo storico dà lo stesso numero di una SELECT scritta a mano. |
-| 8 | Griglia di valutazione | Necessario | Facile | 10-15 domande con risposta vera, strada presa ed esito. |
-| 9 | Test automatici | Secondario | Facile | `pytest` passa con un comando. |
-| 10 | Ricerca migliore: BM25 e re-ranking | Secondario | Media | La griglia migliora rispetto alla milestone 8. |
-| 11 | Agente su cartella | Secondario | Facile | Una domanda su un allegato non indicizzato trova la risposta leggendo il file. |
-| 12 | Scheda partecipare o no | Necessario | Media | Su 3 gare di prova la scheda è coerente con un controllo fatto a mano. |
-| 13 | Più agenti: specialisti e critico | Secondario | Difficile | La scheda è migliore della milestone 12 sulle stesse gare, a un costo misurato. |
-| 14 | Skill della scheda | Opzionale | Facile | L'agente apre la skill solo quando serve (si vede nella traccia). |
-| 15 | MCP con Trello o Notion | Opzionale | Media | Dopo il sì dell'utente, sulla bacheca compaiono le schede con le date giuste. |
-| 16 | API e frontend (M5, provvisorio) | Necessario | Media | Tutto il flusso si usa dal browser, in locale. |
-| 17 | Docker e CI (M5, provvisorio) | Secondario | Media | L'app parte con un comando Docker e la CI è verde. |
-| 18 | Deploy e security (M5, provvisorio) — **rinviata** | Secondario | Difficile | L'app risponde da un indirizzo pubblico senza esporre le chiavi. Rinviata: vedi sotto. |
-| 19 | README finale (setup + presentazione scritta) | Necessario | Facile | Un estraneo capisce, installa e avvia il progetto leggendo solo il README; i docenti sono aggiunti come collaboratori. |
+| # | Milestone | Priorità | Difficoltà | Fatto quando | Stato finale |
+|---|---|---|---|---|---|
+| 0 | Setup della repo | Necessario | Facile | La repo esiste su GitHub (privata) e il README dice cosa farà il progetto. | **Fatta.** Repo su GitHub con README. |
+| 1 | Dati dello storico gare | Necessario | Media | Un comando ricostruisce `gare.db`; una SELECT a mano filtrata per `cpv_divisione` e `regione` dà risultati sensati. | **Fatta.** `costruisci_db.py` costruisce `gare.db` dal campione (718 gare del 2023) o dal CSV completo del MIT. |
+| 2 | Gare di prova e profilo azienda | Necessario | Facile | Le cartelle delle gare esistono e il profilo azienda è scritto. | **Fatta.** 6 gare di prova (una fuori settore) e profilo dell'azienda finta. |
+| 3 | Indicizzazione dei documenti | Necessario | Media | Una ricerca sulla collection restituisce chunk pertinenti, con il nome del file. | **Fatta.** Indice Chroma di gare e Codice (un chunk per articolo), con file e chunk nei metadati. |
+| 4 | Estrazione della scheda gara | Necessario | Media | Su tutte le gare di prova la scheda è valida, i campi affidabili sono giusti e il CPV estratto trova gare simili nello storico. | **Fatta.** Scheda validata con Pydantic su tutte le gare; CPV e regione agganciano lo storico, con ripiego se il CPV manca. |
+| 5 | Agente base con RAG e sessioni | Necessario | Media | Una domanda sul bando cita il chunk giusto; chiusa e riaperta la chat, l'agente ricorda la gara. | **Fatta.** Agente con `cerca_documenti`, citazioni e sessioni SQLite. |
+| 6 | Tracciamento dei costi | Secondario | Facile | Ogni risposta mostra quanto è costata. | **Fatta.** Costo per risposta e per sessione (modello + embedding). |
+| 7 | Tool `query_db` sullo storico | Necessario | Media | Una domanda sullo storico dà lo stesso numero di una SELECT scritta a mano. | **Fatta.** `query_db` in sola lettura e `gare_simili`. |
+| 8 | Griglia di valutazione | Necessario | Facile | 10-15 domande con risposta vera, strada presa ed esito. | **Fatta.** 17 domande, 3 ripetizioni a temperatura 0, controlli automatici senza LLM giudice. |
+| 9 | Test automatici | Secondario | Facile | `pytest` passa con un comando. | **Fatta.** `pytest` con servizi finti, eseguito dalla CI. |
+| 10 | Ricerca migliore: BM25 e re-ranking | Secondario | Media | La griglia migliora rispetto alla milestone 8. | **Fatta.** BM25 e re-ranking scartati perché peggioravano il retrieval (6,7 e 7,3 su 15, da 9,0); tenuto il chunk precedente (retrieval 10,0, risposte 11,0). |
+| 11 | Agente su cartella | Secondario | Facile | Una domanda su un allegato non indicizzato trova la risposta leggendo il file. | **Fatta.** Tool di sola lettura sulla cartella della gara; le due domande sugli allegati passano 3/3. |
+| 12 | Scheda partecipare o no | Necessario | Media | Su 3 gare di prova la scheda è coerente con un controllo fatto a mano. | **Fatta.** Verdetto in codice; 3/3 sulle gare del controllo a mano, 5/6 sulle 6 gare. |
+| 13 | Più agenti: specialisti e critico | Secondario | Difficile | La scheda è migliore della milestone 12 sulle stesse gare, a un costo misurato. | **Scartata.** Nessuna versione batteva la baseline: verdetti da 5,0/6 a 3,0-5,0/6, costo per gara da $0,028 a $0,056-0,092. |
+| 14 | Skill della scheda | Opzionale | Facile | L'agente apre la skill solo quando serve (si vede nella traccia). | **Scartata.** `gpt-4.1-mini` non apriva mai la skill (0/3) e le istruzioni fisse crescevano di 125 token. |
+| 15 | MCP con Trello o Notion | Opzionale | Media | Dopo il sì dell'utente, sulla bacheca compaiono le schede con le date giuste. | **Fatta** con Notion: conferma imposta dal codice, risposta fissa dopo il no, niente doppioni; pagina creata su un database reale. Il giro dalla chat con il modello va riprovato quando c'è credito OpenAI. |
+| 16 | API e frontend (M5, provvisorio) | Necessario | Media | Tutto il flusso si usa dal browser, in locale. | **Fatta.** API FastAPI e pagina web in locale, con caricamento di gare nuove. |
+| 17 | Docker e CI (M5, provvisorio) | Secondario | Media | L'app parte con un comando Docker e la CI è verde. | **Fatta.** Immagine Docker con volume per lo stato; CI con `pytest` e build dell'immagine. |
+| 18 | Deploy e security (M5, provvisorio) — **rinviata** | Secondario | Difficile | L'app risponde da un indirizzo pubblico senza esporre le chiavi. Rinviata: vedi sotto. | **Rinviata.** La chiave OpenAI è quella del corso: un'app pubblica la esporrebbe (vedi sotto). |
+| 19 | README finale (setup + presentazione scritta) | Necessario | Facile | Un estraneo capisce, installa e avvia il progetto leggendo solo il README; i docenti sono aggiunti come collaboratori. | **In chiusura.** README finale scritto; restano la revisione e i docenti come collaboratori. |
 
 La priorità dice cosa si può tagliare se il tempo stringe, non l'ordine: le milestone si fanno in ordine di numero, saltando le Secondarie e Opzionali se serve.
 
