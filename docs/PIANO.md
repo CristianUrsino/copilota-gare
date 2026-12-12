@@ -1,6 +1,6 @@
 # Copilota gare d'appalto — Piano del progetto
 
-> Piano di lavoro usato per guidare lo sviluppo con Claude Code: vincoli, priorità, decisioni e milestone; mantenuto per mostrare come è stato organizzato il progetto. La presentazione del progetto finito è nel [README](../README.md).
+> **Piano di lavoro usato per guidare lo sviluppo con Claude Code: vincoli, priorità, decisioni, milestone e appunti vari; mantenuto per mostrare come è stato organizzato il progetto. La presentazione del progetto finito è nel [README](../README.md).**
 
 Progetto finale del corso AI Engineering (Boolean). Questo documento raccoglie idea, vincoli, decisioni, priorità, milestone con il loro stato finale, criticità e le regole di qualità del codice.
 
@@ -20,8 +20,6 @@ L'assistente:
 4. **Produce una scheda "partecipare o no?"**: requisiti posseduti e mancanti, rischi, competitività, confrontando gara, storico e profilo dell'azienda.
 5. **(Opzionale) Organizza il lavoro**: crea su Trello o Notion le attività con le scadenze della gara.
 
-Frase per il CV: "Un assistente AI che aiuta le PMI a leggere i bandi pubblici e a decidere se partecipare, basato sugli open data di ANAC e MIT."
-
 ---
 
 ## 2. Vincoli e modalità di consegna
@@ -31,7 +29,7 @@ Frase per il CV: "Un assistente AI che aiuta le PMI a leggere i bandi pubblici e
 - **Tempo a disposizione**: circa 6 giorni da 8 ore (~48 ore). Non è legato alle ore in aula.
 - **Consegna, non presentazione**: si consegna solo la repo su GitHub. Nessuna presentazione dal vivo e nessun PDF o slide. Il README finale fa anche da presentazione scritta del progetto, oltre a contenere le istruzioni di setup.
 - **Portata**: è un progetto per il corso. Deve funzionare bene su una quantità di dati limitata, non su tutto lo storico nazionale.
-- **Stack del corso** (da rispettare, versioni fissate): Python >= 3.10, `openai`, `openai-agents==0.22.3`, `chromadb`, `pydantic`, `rank-bm25`, `cohere`, `pypdf`, `python-docx`, `beautifulsoup4`, `markdown-it-py`, `mcp`, `pytest`, `python-dotenv`. Base di partenza: la libreria del corso `aikit` (loader, chunk, embeddings, vectorstore, client LLM).
+- **Stack del corso** (da rispettare, versioni fissate): Python >= 3.10, `openai`, `openai-agents==0.22.3`, `chromadb`, `pydantic`, `rank-bm25`, `cohere`, `pypdf`, `python-docx`, `beautifulsoup4`, `markdown-it-py`, `mcp`, `pytest`, `python-dotenv`. Base di partenza: la libreria del corso `aikit` (loader, chunk, embeddings, vectorstore, client LLM). (Nel progetto finale: Python 3.12; BM25 e Cohere valutati e non adottati.)
 
 ---
 
@@ -46,7 +44,13 @@ Obiettivo: un ottimo progetto, non un elenco di tutti gli argomenti del corso. O
 5. Inutile per il funzionamento -> escluso
 6. Concetto teorico non implementabile -> escluso
 
-Nelle milestone le priorità 1, 2 e 3 diventano **Necessario**, **Secondario** e **Opzionale**. Ordine di lavoro: prima tutto il Necessario (il nucleo), poi il Secondario se resta tempo, infine l'Opzionale.
+Nelle milestone le priorità 1, 2 e 3 diventano **Necessario**, **Secondario** e **Opzionale**. Ordine di lavoro:
+
+1. le correzioni, prima di ogni lavoro nuovo;
+2. Necessario e Secondario facile, in ordine di numero di milestone;
+3. Secondario di difficoltà media o difficile;
+4. Opzionale;
+5. README finale, per ultimo.
 
 ---
 
@@ -64,7 +68,7 @@ Nelle milestone le priorità 1, 2 e 3 diventano **Necessario**, **Secondario** e
 | Sessioni | M3 L11 | la chat ricorda la gara | 1 |
 | Memoria su file: profilo azienda | M4 L13 | requisiti dell'azienda | 1 |
 | Griglia di valutazione e debugging RAG | M3 L6, L12 | verificare che le risposte siano giuste | 1 |
-| API FastAPI e frontend | M5 L1-3 | interfaccia per usare e mostrare l'app | 1 |
+| API FastAPI e frontend | M5 L1-3 | interfaccia per usare e mostrare l'app | 2 |
 | Ricerca ibrida BM25 | M3 L4 | riferimenti esatti (CIG, articoli) | 2 |
 | Re-ranking Cohere | M3 L5 | passaggi migliori | 2 |
 | Token e costi | M2 L2-3 | costo per gara analizzata | 2 |
@@ -85,7 +89,7 @@ Nelle milestone le priorità 1, 2 e 3 diventano **Necessario**, **Secondario** e
 
 | Fonte | Contenuto | Come si prende | Dove finisce |
 |---|---|---|---|
-| ANAC open data (OCDS) e MIT banca dati SCP (bandi, esiti) | storico gare: oggetto, settore, CPV, regione, importi, ribasso | script di download e filtro | SQLite `gare.db` (`query_db`) |
+| ANAC open data (OCDS) e MIT banca dati SCP (bandi, esiti) (nel progetto finale solo MIT) | storico gare: oggetto, settore, CPV, regione, importi, ribasso | script di download e filtro | SQLite `gare.db` (`query_db`) |
 | Portali delle stazioni appaltanti | 5-8 gare di prova (bando, disciplinare, capitolato) | a mano, una cartella per gara: `dati/gare/<CIG o nome>/` | cartelle + Chroma |
 | Bandi dell'utente | gara da analizzare | upload dall'app | cartella della gara + Chroma |
 | Codice dei contratti (D.Lgs. 36/2023) | testo normativo | a mano, una volta | Chroma |
@@ -131,12 +135,12 @@ Licenza dei dati MIT: CC-BY 4.0, da citare nel README.
 | 13 | Più agenti: specialisti e critico | Secondario | Difficile | La scheda è migliore della milestone 12 sulle stesse gare, a un costo misurato. | **Scartata.** Nessuna versione batteva la baseline: verdetti da 5,0/6 a 3,0-5,0/6, costo per gara da $0,028 a $0,056-0,092. |
 | 14 | Skill della scheda | Opzionale | Facile | L'agente apre la skill solo quando serve (si vede nella traccia). | **Scartata.** `gpt-4.1-mini` non apriva mai la skill (0/3) e le istruzioni fisse crescevano di 125 token. |
 | 15 | MCP con Trello o Notion | Opzionale | Media | Dopo il sì dell'utente, sulla bacheca compaiono le schede con le date giuste. | **Fatta** con Notion: conferma imposta dal codice, risposta fissa dopo il no, niente doppioni; pagina creata su un database reale; il flusso dalla chat è coperto dai test. |
-| 16 | API e frontend | Necessario | Media | Tutto il flusso si usa dal browser, in locale. | **Fatta.** API FastAPI e pagina web in locale, con caricamento di gare nuove. |
+| 16 | API e frontend | Secondario | Media | Tutto il flusso si usa dal browser, in locale. | **Fatta.** API FastAPI e pagina web in locale, con caricamento di gare nuove. |
 | 17 | Docker e CI | Secondario | Media | L'app parte con un comando Docker e la CI è verde. | **Fatta.** Immagine Docker con volume per lo stato; CI con `pytest` e build dell'immagine. |
 | 18 | Deploy e security | Secondario | Difficile | L'app risponde da un indirizzo pubblico senza esporre le chiavi. | **Rinviata** (sviluppo futuro). |
-| 19 | README finale (setup + presentazione scritta) | Necessario | Facile | Un estraneo capisce, installa e avvia il progetto leggendo solo il README; i docenti sono aggiunti come collaboratori. | **Fatta.** README con presentazione, demo, risultati e setup, verificato da un clone pulito. |
+| 19 | README finale (setup + presentazione scritta) | Necessario | Facile | Un estraneo capisce, installa e avvia il progetto leggendo solo il README. | **Fatta.** README con presentazione, demo, risultati e setup. |
 
-La priorità dice cosa si può tagliare se il tempo stringe, non l'ordine: le milestone si fanno in ordine di numero, saltando le Secondarie e Opzionali se serve.
+La priorità dice cosa si può tagliare se il tempo stringe; l'ordine di lavoro è quello della sezione 3.
 
 ---
 
@@ -146,7 +150,7 @@ La priorità dice cosa si può tagliare se il tempo stringe, non l'ordine: le mi
 |---|---|---|
 | Numero di offerenti non disponibile nel CSV unico | Alta | competitività su ribasso e importi (decisione 4) |
 | Aggancio tra gara caricata e storico | Alta | CPV + regione, con ripiego (decisione 3) |
-| Tempo limitato (~48 ore) | Media | prima tutto il Necessario, poi il Secondario; API, Docker e deploy (16-18) in coda |
+| Tempo limitato (~48 ore) | Media | ordine di lavoro della sezione 3; API, Docker e deploy (16-18) in coda |
 | Chunking del Codice | Media | spezzato per articolo (decisione 6) |
 | Estrazione dei requisiti ambiziosa | Media | schema a due livelli (decisione 5) |
 | SQL generato dal modello | Media | sola lettura, solo SELECT (decisione 7) |
