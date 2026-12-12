@@ -6,6 +6,13 @@ Un assistente AI che aiuta una piccola impresa a leggere i bandi di gara pubblic
 
 Progetto finale del corso AI Engineering (Boolean). Il piano di lavoro usato durante lo sviluppo (vincoli, priorità, decisioni e milestone con lo stato finale) è in [docs/PIANO.md](docs/PIANO.md).
 
+> **In breve**
+> - Legge i bandi di gara, risponde citando file e passo, compila la scheda "partecipare o no" (verdetto calcolato in codice), confronta con lo storico MIT e mette le scadenze su Notion.
+> - Avvio: `pip install -r requirements.txt`, `OPENAI_API_KEY` nel `.env`, `python scripts/costruisci_db.py` e `python scripts/indicizza_documenti.py`, poi `python scripts/chat.py --sessione demo --gara pulizie-villoresi` oppure `uvicorn api:app --app-dir scripts` ([Setup](#setup)).
+> - Griglia, 17 domande × 3 ripetizioni: tool 15,0/17, fonte 10,0/15, risposta 11,0/16.
+> - Set di verifica, 8 domande nuove lanciate una volta: tool 8,0/8, fonte 5,0/8, risposta 7,0/8 secondo il controllo automatico (6/8 a una rilettura delle risposte).
+> - 212 test `pytest` senza rete, eseguiti dalla CI a ogni push.
+
 **Indice:** [Il problema](#il-problema-e-cosa-fa-il-copilota) · [Demo](#demo) · [Architettura](#architettura) · [Tecnologie](#tecnologie-del-corso) · [Qualità e valutazione](#qualità-e-valutazione) · [Sicurezza](#sicurezza) · [Sviluppi futuri](#sviluppi-futuri) · [Setup](#setup) · [Test, CI e costi](#test-ci-e-costi) · [Dati e licenze](#dati-e-licenze) · [Struttura del repo](#struttura-del-repo)
 
 ## Il problema e cosa fa il copilota
@@ -190,6 +197,8 @@ Modelli: `gpt-4.1-mini` per la chat e l'estrazione della scheda, `gpt-4.1` per i
 
 I totali sono diversi perché non tutti i controlli valgono per ogni domanda. Per la domanda fuori tema non c'è né una fonte né una risposta da controllare. Per la domanda su un dato assente dai documenti non c'è una fonte attesa.
 
+**Set di verifica.** 8 domande nuove sugli stessi documenti (2 sul Codice, 5 su quattro gare, 1 sullo storico), committate prima del lancio e lanciate una sola volta, senza modifiche dopo: tool 8,0/8, fonte giusta 5,0/8, risposta giusta 7,0/8 secondo il controllo automatico, 6/8 a una rilettura delle risposte ([docs/verifica-risultati.md](docs/verifica-risultati.md)). Il controllo automatico conta come giusta piemonte-garanzia-provvisoria, che a una rilettura non lo è. I numeri sono in linea con quelli della griglia: le scelte fatte durante lo sviluppo reggono su domande nuove.
+
 | Schede sulle 6 gare | |
 |---|---|
 | verdetti giusti | 5 / 6 |
@@ -203,7 +212,7 @@ Il caso fuori settore (noleggio di erogatori d'acqua in Piemonte, per un'impresa
 |---|---|---|
 | Chunk precedente nei risultati | retrieval da 9,0 a 10,0 e risposte da 9,0 a 11,0: il passo che inizia nel chunk prima arriva insieme al risultato | **adottato** |
 | Ricerca ibrida BM25 | retrieval da 9,0 a 6,7: con le query brevi dell'agente premia le parole frequenti in tutti i disciplinari | non adottata |
-| Re-ranking Cohere | retrieval da 9,0 a 7,3 e costo della griglia da $0,147 a $0,199: riordina bene rispetto a query troppo generiche | non adottato |
+| Re-ranking Cohere | retrieval da 9,0 a 7,3 e costo della griglia da $0,147 a $0,199: riordina rispetto alla query dell'agente, che è troppo generica | non adottato |
 | Lettura dei PDF con `pymupdf4llm` | retrieval da 10,0 a 8,0 e verdetti da 5,0 a 4,3: tabelle intere ma chunk diversi, e circa 60 s di lettura per documento | non adottata |
 | Ricerca anche con la domanda dell'utente | retrieval da 10,0 a 9,0: il nome della gara nella domanda porta i passi di presentazione | non adottata |
 | Specialisti in parallelo + critico per la scheda | flag "obbligatorio" giusti da 25,3 a 35,3 su 37, ma verdetti giusti da 5,0 a 3,7 su 6 e costo per gara da $0,028 a $0,079 | non adottati |
