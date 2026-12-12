@@ -4,7 +4,7 @@
 
 Un assistente AI che aiuta una piccola impresa a leggere i bandi di gara pubblici e a decidere se partecipare: risponde alle domande citando i documenti, confronta i requisiti con il profilo dell'azienda, guarda com'è andata in gare simili e mette le scadenze su Notion.
 
-Progetto finale del corso AI Engineering (Boolean). Il piano completo, con decisioni e milestone, è in [docs/PIANO.md](docs/PIANO.md).
+Progetto finale del corso AI Engineering (Boolean). Il piano di lavoro usato durante lo sviluppo (vincoli, priorità, decisioni e milestone con lo stato finale) è in [docs/PIANO.md](docs/PIANO.md).
 
 **Indice:** [Il problema](#il-problema-e-cosa-fa-il-copilota) · [Demo](#demo) · [Architettura](#architettura) · [Tecnologie](#tecnologie-del-corso) · [Qualità e valutazione](#qualità-e-valutazione) · [Sicurezza](#sicurezza) · [Sviluppi futuri](#sviluppi-futuri) · [Setup](#setup) · [Test, CI e costi](#test-ci-e-costi) · [Dati e licenze](#dati-e-licenze) · [Struttura del repo](#struttura-del-repo)
 
@@ -221,7 +221,7 @@ Dettagli e numeri: [docs/griglia-risultati.md](docs/griglia-risultati.md) (ultim
 
 ## Sviluppi futuri
 
-- **Pubblicazione online e messa in sicurezza** (milestone 18, rinviata). Il progetto usa la chiave OpenAI del corso, e un'app pubblica permetterebbe a chiunque di spenderla. Per pubblicarla servono una chiave dedicata con limite di spesa, login, limite di richieste per utente, HTTPS e i segreti nel gestore del servizio cloud.
+- **Pubblicazione online e messa in sicurezza** (milestone 18): servirebbero login, limiti di richieste e di spesa per utente, HTTPS e segreti gestiti dal servizio cloud.
 - **Storico completo con aggiornamento ogni 24 ore.** `costruisci_db.py --scarica` scarica già il CSV completo del MIT (oggi ne tiene solo il 2023). Il downloader è separato dall'app e lo storico ha una riga per CIG, quindi basta un job pianificato.
 - **Numero di offerenti per gara.** Non è nel CSV del MIT: si trova nei dati di trasparenza pubblicati da ogni ente, e renderebbe più precisa la stima della concorrenza.
 - **Più date per gara.** Sopralluogo e termine per i chiarimenti, da aggiungere alla scheda: le scadenze su Notion si estendono con una riga in `CAMPI_SCADENZA`.

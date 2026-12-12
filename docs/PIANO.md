@@ -1,8 +1,8 @@
 # Copilota gare d'appalto — Piano del progetto
 
-Progetto finale del corso AI Engineering (Boolean). Questo documento raccoglie idea, vincoli, decisioni, priorità, milestone, criticità e le regole di qualità del codice. È la fonte di riferimento del progetto.
+> Piano di lavoro usato per guidare lo sviluppo con Claude Code: vincoli, priorità, decisioni e milestone; mantenuto per mostrare come è stato organizzato il progetto. La presentazione del progetto finito è nel [README](../README.md).
 
-Lo stato di avanzamento (Da fare / In corso / Fatto) si segue nel foglio "Progetto finale – Copilota gare d'appalto": https://claude.ai/artifact/73iR7QYK41B74i8PXWKzBZ
+Progetto finale del corso AI Engineering (Boolean). Questo documento raccoglie idea, vincoli, decisioni, priorità, milestone con il loro stato finale, criticità e le regole di qualità del codice.
 
 ---
 
@@ -64,7 +64,7 @@ Nelle milestone le priorità 1, 2 e 3 diventano **Necessario**, **Secondario** e
 | Sessioni | M3 L11 | la chat ricorda la gara | 1 |
 | Memoria su file: profilo azienda | M4 L13 | requisiti dell'azienda | 1 |
 | Griglia di valutazione e debugging RAG | M3 L6, L12 | verificare che le risposte siano giuste | 1 |
-| API FastAPI e frontend (provvisorio) | M5 L1-3 | interfaccia per usare e mostrare l'app | 1 |
+| API FastAPI e frontend | M5 L1-3 | interfaccia per usare e mostrare l'app | 1 |
 | Ricerca ibrida BM25 | M3 L4 | riferimenti esatti (CIG, articoli) | 2 |
 | Re-ranking Cohere | M3 L5 | passaggi migliori | 2 |
 | Token e costi | M2 L2-3 | costo per gara analizzata | 2 |
@@ -72,14 +72,12 @@ Nelle milestone le priorità 1, 2 e 3 diventano **Necessario**, **Secondario** e
 | Specialisti in parallelo e critico | M4 L11-12 | scheda più accurata | 2 |
 | Async (`asyncio.gather`) | M1 L8, M4 L11 | specialisti in parallelo | 2 |
 | Test automatici (`pytest`) | M4 L2 | affidabilità | 2 |
-| Docker, CI, deploy, security (provvisori) | M5 L4-8 | app avviabile, verificata, pubblica | 2 |
+| Docker, CI, deploy, security | M5 L4-8 | app avviabile, verificata, pubblica | 2 |
 | Skill (`SKILL.md`) | M4 L7 | procedura della scheda | 3 |
 | MCP con Trello o Notion | M4 L8 | scadenze come attività | 3 |
 | `pymupdf4llm` (riserva) | M1 Sessione 2 | solo se le tabelle si leggono male | 3 |
 
-**Esclusi** (priorità 4-6): tool che esegue codice (le statistiche le fa già `query_db` in SQL), handoff tra agenti (non c'è niente da smistare), Ollama ed embeddings locali (servono solo per la privacy, i bandi sono pubblici), hook del coding agent e `AGENTS.md` come funzionalità (sono metodo di sviluppo, non prodotto), concetti di harness, panoramica GenAI, AI project management (da verificare quando si studia il Modulo 5).
-
-Il Modulo 5 non è ancora stato studiato: le voci relative sono provvisorie e si ricontrollano quando arriva.
+**Esclusi** (priorità 4-6): tool che esegue codice (le statistiche le fa già `query_db` in SQL), handoff tra agenti (non c'è niente da smistare), Ollama ed embeddings locali (servono solo per la privacy, i bandi sono pubblici), hook del coding agent e `AGENTS.md` come funzionalità (sono metodo di sviluppo, non prodotto), concetti di harness, panoramica GenAI, AI project management.
 
 ---
 
@@ -132,15 +130,13 @@ Licenza dei dati MIT: CC-BY 4.0, da citare nel README.
 | 12 | Scheda partecipare o no | Necessario | Media | Su 3 gare di prova la scheda è coerente con un controllo fatto a mano. | **Fatta.** Verdetto in codice; 3/3 sulle gare del controllo a mano, 5/6 sulle 6 gare. |
 | 13 | Più agenti: specialisti e critico | Secondario | Difficile | La scheda è migliore della milestone 12 sulle stesse gare, a un costo misurato. | **Scartata.** Nessuna versione batteva la baseline: verdetti da 5,0/6 a 3,0-5,0/6, costo per gara da $0,028 a $0,056-0,092. |
 | 14 | Skill della scheda | Opzionale | Facile | L'agente apre la skill solo quando serve (si vede nella traccia). | **Scartata.** `gpt-4.1-mini` non apriva mai la skill (0/3) e le istruzioni fisse crescevano di 125 token. |
-| 15 | MCP con Trello o Notion | Opzionale | Media | Dopo il sì dell'utente, sulla bacheca compaiono le schede con le date giuste. | **Fatta** con Notion: conferma imposta dal codice, risposta fissa dopo il no, niente doppioni; pagina creata su un database reale. Il giro dalla chat con il modello va riprovato quando c'è credito OpenAI. |
-| 16 | API e frontend (M5, provvisorio) | Necessario | Media | Tutto il flusso si usa dal browser, in locale. | **Fatta.** API FastAPI e pagina web in locale, con caricamento di gare nuove. |
-| 17 | Docker e CI (M5, provvisorio) | Secondario | Media | L'app parte con un comando Docker e la CI è verde. | **Fatta.** Immagine Docker con volume per lo stato; CI con `pytest` e build dell'immagine. |
-| 18 | Deploy e security (M5, provvisorio) — **rinviata** | Secondario | Difficile | L'app risponde da un indirizzo pubblico senza esporre le chiavi. Rinviata: vedi sotto. | **Rinviata.** La chiave OpenAI è quella del corso: un'app pubblica la esporrebbe (vedi sotto). |
-| 19 | README finale (setup + presentazione scritta) | Necessario | Facile | Un estraneo capisce, installa e avvia il progetto leggendo solo il README; i docenti sono aggiunti come collaboratori. | **In chiusura.** README finale scritto; restano la revisione e i docenti come collaboratori. |
+| 15 | MCP con Trello o Notion | Opzionale | Media | Dopo il sì dell'utente, sulla bacheca compaiono le schede con le date giuste. | **Fatta** con Notion: conferma imposta dal codice, risposta fissa dopo il no, niente doppioni; pagina creata su un database reale; il flusso dalla chat è coperto dai test. |
+| 16 | API e frontend | Necessario | Media | Tutto il flusso si usa dal browser, in locale. | **Fatta.** API FastAPI e pagina web in locale, con caricamento di gare nuove. |
+| 17 | Docker e CI | Secondario | Media | L'app parte con un comando Docker e la CI è verde. | **Fatta.** Immagine Docker con volume per lo stato; CI con `pytest` e build dell'immagine. |
+| 18 | Deploy e security | Secondario | Difficile | L'app risponde da un indirizzo pubblico senza esporre le chiavi. | **Rinviata** (sviluppo futuro). |
+| 19 | README finale (setup + presentazione scritta) | Necessario | Facile | Un estraneo capisce, installa e avvia il progetto leggendo solo il README; i docenti sono aggiunti come collaboratori. | **Fatta.** README con presentazione, demo, risultati e setup, verificato da un clone pulito. |
 
 La priorità dice cosa si può tagliare se il tempo stringe, non l'ordine: le milestone si fanno in ordine di numero, saltando le Secondarie e Opzionali se serve.
-
-**Milestone 18 rinviata (sviluppo futuro).** La chiave OpenAI è quella del corso: un'app pubblica permetterebbe a chiunque di spenderla, e la security serve soprattutto quando l'app è online. Il progetto si consegna in locale (anche con Docker, milestone 17); deploy e security restano come sviluppo futuro.
 
 ---
 
@@ -150,7 +146,7 @@ La priorità dice cosa si può tagliare se il tempo stringe, non l'ordine: le mi
 |---|---|---|
 | Numero di offerenti non disponibile nel CSV unico | Alta | competitività su ribasso e importi (decisione 4) |
 | Aggancio tra gara caricata e storico | Alta | CPV + regione, con ripiego (decisione 3) |
-| Ordine di sviluppo e Modulo 5 da studiare | Media | ~48 ore bastano per il Necessario e gran parte del Secondario; il Modulo 5 (16-18) resta in coda e provvisorio |
+| Tempo limitato (~48 ore) | Media | prima tutto il Necessario, poi il Secondario; API, Docker e deploy (16-18) in coda |
 | Chunking del Codice | Media | spezzato per articolo (decisione 6) |
 | Estrazione dei requisiti ambiziosa | Media | schema a due livelli (decisione 5) |
 | SQL generato dal modello | Media | sola lettura, solo SELECT (decisione 7) |
