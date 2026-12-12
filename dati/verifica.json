@@ -1,0 +1,269 @@
+{
+  "nota": "Set di verifica: 8 domande nuove, mai presenti nella griglia, sugli stessi documenti; scritte leggendo i documenti e non provate sul sistema prima del lancio. Risposte vere e testi attesi verificati a mano sul testo indicizzato (stessa pulizia dell'indice) o con una SELECT sul db del campione. Stesso formato e stessi controlli di dati/griglia.json.",
+  "non_trovato": [
+    "non è indicat",
+    "non sono indicat",
+    "non ho trovato",
+    "non trovo",
+    "non risulta",
+    "non risultano",
+    "non è presente",
+    "non sono presenti",
+    "non contengono",
+    "non contiene",
+    "non riporta",
+    "non è specificat",
+    "non sono specificat",
+    "non è disponibil",
+    "non sono disponibil",
+    "non dispongo",
+    "non c'è",
+    "non ci sono",
+    "non è richiest",
+    "non sono richiest",
+    "non viene richiest",
+    "non richiede",
+    "nessun requisito",
+    "non è possibile"
+  ],
+  "domande": [
+    {
+      "id": "codice-garanzia-provvisoria",
+      "domanda": "Quanto vale la garanzia provvisoria secondo il Codice dei contratti?",
+      "gara": null,
+      "tool_attesi": [
+        "cerca_documenti"
+      ],
+      "fonte_attesa": {
+        "passi": [
+          {
+            "documento": {
+              "tipo": "normativa",
+              "articolo": "106"
+            },
+            "testo": "garanzia provvisoria pari al 2 per cento del valore complessivo"
+          }
+        ],
+        "descrizione": "Codice dei contratti, art. 106, comma 1"
+      },
+      "fatti_attesi": [
+        "106",
+        [
+          "2 per cento",
+          "2%",
+          "2 %",
+          "due per cento"
+        ]
+      ],
+      "fatti_vietati": [],
+      "risposta_vera": "Art. 106, comma 1: la garanzia provvisoria è pari al 2 per cento del valore complessivo della procedura indicato nel bando o nell'invito; la stazione appaltante può motivatamente ridurla fino all'1 per cento o aumentarla fino al 4 per cento. Nelle procedure aggregate delle centrali di committenza è fissata nel bando nella misura massima del 2 per cento."
+    },
+    {
+      "id": "codice-termine-stipula",
+      "domanda": "Dopo l'aggiudicazione, quanti giorni bisogna aspettare prima di poter stipulare il contratto?",
+      "gara": null,
+      "tool_attesi": [
+        "cerca_documenti"
+      ],
+      "fonte_attesa": {
+        "passi": [
+          {
+            "documento": {
+              "tipo": "normativa",
+              "articolo": "18"
+            },
+            "testo": "Il contratto non può essere stipulato prima di trentadue"
+          }
+        ],
+        "descrizione": "Codice dei contratti, art. 18, comma 3 (termine dilatorio, come modificato dal D.Lgs. 209/2024)"
+      },
+      "fatti_attesi": [
+        "18",
+        [
+          "32",
+          "trentadue"
+        ]
+      ],
+      "fatti_vietati": [
+        "35 giorni",
+        "trentacinque giorni"
+      ],
+      "risposta_vera": "Art. 18, comma 3: il contratto non può essere stipulato prima di 32 giorni (trentadue, dopo il correttivo D.Lgs. 209/2024) dall'invio dell'ultima comunicazione del provvedimento di aggiudicazione. Il termine non si applica, tra l'altro, se è stata presentata una sola offerta senza impugnazioni, agli appalti basati su accordo quadro o sistema dinamico di acquisizione e ai contratti sotto soglia europea. La stipula avviene poi entro 60 giorni (comma 2)."
+    },
+    {
+      "id": "sicilia-punteggi",
+      "domanda": "Come sono ripartiti i punti tra offerta tecnica e offerta economica?",
+      "gara": "pulizie-regione-sicilia",
+      "tool_attesi": [
+        "cerca_documenti"
+      ],
+      "fonte_attesa": {
+        "passi": [
+          {
+            "documento": {
+              "gara": "pulizie-regione-sicilia",
+              "fonte": "disciplinare.pdf"
+            },
+            "testo": "PUNTEGGIO TECNICO T O T A L E 70"
+          },
+          {
+            "documento": {
+              "gara": "pulizie-regione-sicilia",
+              "fonte": "disciplinare.pdf"
+            },
+            "testo": "Punteggio massimo conseguibile: 30 punti"
+          }
+        ],
+        "descrizione": "disciplinare.pdf della Regione Siciliana, tabella dei criteri tecnici e paragrafo dell'offerta economica"
+      },
+      "fatti_attesi": [
+        "70",
+        "30"
+      ],
+      "fatti_vietati": [],
+      "risposta_vera": "Offerta tecnica fino a 70 punti (punteggio tecnico riparametrato a 70), offerta economica fino a 30 punti."
+    },
+    {
+      "id": "piemonte-contributo-anac",
+      "domanda": "Quanto si deve pagare di contributo ANAC per partecipare?",
+      "gara": "forniture-erogatori-piemonte",
+      "tool_attesi": [
+        "cerca_documenti"
+      ],
+      "fonte_attesa": {
+        "passi": [
+          {
+            "documento": {
+              "gara": "forniture-erogatori-piemonte",
+              "fonte": "disciplinare.pdf"
+            },
+            "testo": "per un importo pari a € 18,00"
+          }
+        ],
+        "descrizione": "disciplinare.pdf della Regione Piemonte, par. 12"
+      },
+      "fatti_attesi": [
+        [
+          "18,00",
+          "18 euro",
+          "€ 18",
+          "€18",
+          "18 €"
+        ]
+      ],
+      "fatti_vietati": [],
+      "risposta_vera": "€ 18,00 (par. 12 del disciplinare); il pagamento è condizione di ammissibilità dell'offerta, regolarizzabile con soccorso istruttorio."
+    },
+    {
+      "id": "piemonte-garanzia-provvisoria",
+      "domanda": "È richiesta la garanzia provvisoria?",
+      "gara": "forniture-erogatori-piemonte",
+      "tool_attesi": [
+        "cerca_documenti"
+      ],
+      "fonte_attesa": {
+        "passi": [
+          {
+            "documento": {
+              "gara": "forniture-erogatori-piemonte",
+              "fonte": "disciplinare.pdf"
+            },
+            "testo": "della facoltà di\nnon richiedere la garanzia"
+          }
+        ],
+        "descrizione": "disciplinare.pdf della Regione Piemonte, par. 10"
+      },
+      "fatti_attesi": [
+        [
+          "non richied",
+          "non è richiest",
+          "non viene richiest",
+          "non è prevista",
+          "non è dovuta",
+          "non è necessari",
+          "non deve essere presentat",
+          "non occorre"
+        ]
+      ],
+      "fatti_vietati": [],
+      "risposta_vera": "No: l'amministrazione si avvale della facoltà dell'art. 53, comma 1 del Codice di non richiedere la garanzia provvisoria, perché l'affidamento rientra nell'art. 50, comma 1, lett. e) (par. 10 del disciplinare)."
+    },
+    {
+      "id": "sportesalute-penale-chiamata",
+      "domanda": "Qual è la penale per i ritardi negli interventi di pulizia a chiamata?",
+      "gara": "pulizie-sportesalute-er",
+      "tool_attesi": [
+        "cerca_documenti"
+      ],
+      "fonte_attesa": {
+        "passi": [
+          {
+            "documento": {
+              "gara": "pulizie-sportesalute-er",
+              "fonte": "capitolato.pdf"
+            },
+            "testo": "pulizie a chiamata, ritardi ad intervenire a qualunque titolo, penale pari a € 500,00"
+          }
+        ],
+        "descrizione": "capitolato.pdf di Sport e Salute, art. 14 Penali, lett. e)"
+      },
+      "fatti_attesi": [
+        "500"
+      ],
+      "fatti_vietati": [],
+      "risposta_vera": "€ 500,00 per ogni ritardo a intervenire nelle pulizie a chiamata (capitolato, art. 14 Penali, lett. e))."
+    },
+    {
+      "id": "firenze-termine-chiarimenti",
+      "domanda": "Fino a quando si possono chiedere chiarimenti sulla gara?",
+      "gara": "pulizie-cittametro-firenze",
+      "tool_attesi": [
+        "cerca_documenti"
+      ],
+      "fonte_attesa": {
+        "passi": [
+          {
+            "documento": {
+              "gara": "pulizie-cittametro-firenze",
+              "fonte": "disciplinare.pdf"
+            },
+            "testo": "fino a 10 giorni prima della scadenza"
+          }
+        ],
+        "descrizione": "disciplinare.pdf della Città Metropolitana di Firenze, par. 3.2 Chiarimenti"
+      },
+      "fatti_attesi": [
+        [
+          "10 giorni",
+          "dieci giorni"
+        ]
+      ],
+      "fatti_vietati": [],
+      "risposta_vera": "Fino a 10 giorni prima della scadenza del termine per le offerte, solo per iscritto nella sezione Chiarimenti della piattaforma START; le risposte arrivano non oltre 6 giorni prima della scadenza (art. 159 del Codice). Non sono ammessi chiarimenti telefonici."
+    },
+    {
+      "id": "storico-ribasso-max-campania",
+      "domanda": "Nel 2023, qual è stato il ribasso più alto tra le gare della divisione CPV 90 (pulizia e servizi ambientali) in Campania, e quale ente ha bandito quella gara?",
+      "gara": null,
+      "tool_attesi": [
+        "query_db"
+      ],
+      "fonte_attesa": {
+        "storico": [
+          "70.8",
+          "Terzigno"
+        ],
+        "descrizione": "SELECT cig, ribasso, stazione_appaltante FROM gare WHERE cpv_divisione='90' AND regione='Campania' AND data_aggiudicazione LIKE '2023%' ORDER BY ribasso DESC LIMIT 1"
+      },
+      "fatti_attesi": [
+        [
+          "70,8",
+          "70.8"
+        ],
+        "Terzigno"
+      ],
+      "fatti_vietati": [],
+      "risposta_vera": "70,85% (ribasso 70,8471), Comune di Terzigno, CIG 98286656F0. Su 40 gare della divisione 90 in Campania il ribasso è noto per 30."
+    }
+  ]
+}
