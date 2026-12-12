@@ -1,7 +1,6 @@
 """llm_client.py — parla col modello e tiene il conto della spesa.
 
-È il client costruito a Modulo 2 · Lezione 3, promosso in aikit/ (coi prezzi inclusi, che a
-Modulo 2 · Lezione 3 stavano in pricing.py). NON si tocca, si importa:
+Uso:
 
     from aikit.llm_client import LLMClient
 
@@ -19,13 +18,12 @@ load_dotenv()
 # fonte openai.com/api/pricing — cambiano nel tempo, vanno verificati)
 PRICING = {
     "gpt-4.1-mini": {"input": 0.40, "output": 1.60},
-    "gpt-5.6-luna": {"input": 0.20, "output": 1.20},   # da Modulo 3 · Lezione 9 (prezzi del 30/07/2026)
     "gpt-4.1":      {"input": 2.00, "output": 8.00},
 }
 
 
 def cost_usd(model, input_tokens, output_tokens):
-    """Costo in dollari di una chiamata, dati i token consumati (Modulo 2 · Lezione 2)."""
+    """Costo in dollari di una chiamata, dati i token consumati."""
     prezzi = PRICING[model]
     return (input_tokens / 1_000_000 * prezzi["input"]
             + output_tokens / 1_000_000 * prezzi["output"])

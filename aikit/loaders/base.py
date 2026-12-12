@@ -1,8 +1,8 @@
 """Il formato interno unico: ogni loader normalizza qui dentro.
 
 text     — il contenuto estratto dal file
-metadata — da dove arriva (source, page, type): servirà per citazioni (Modulo 2 · Lezione 11) e
-           per filtrare le ricerche nel vector DB (Modulo 2 · Lezione 9)
+metadata — da dove arriva (source, page, type): serve per le citazioni e
+           per filtrare le ricerche nel vector DB
 
 È volutamente minimale: più è sottile, meno somiglia a un framework. La scegliamo
 `dataclass` (e non un `dict`) per type hint, autocomplete e un posto naturale dove

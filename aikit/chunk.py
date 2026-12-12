@@ -1,15 +1,6 @@
-"""chunk.py — le tre strategie di chunking di Modulo 2 · Lezione 10, da oggi nel toolkit aikit/.
+"""chunk.py — tre strategie di chunking: a dimensione fissa, ricorsiva sui separatori, semantica.
 
-Sono le funzioni che avete scritto a Modulo 2 · Lezione 10 (fixed, recursive) più quella
-mostrata in demo dal docente (semantic), promosse in aikit/ — lo stesso
-percorso di embeddings.py, search.py e vectorstore.py. NON si toccano, si
-importano:
-
-    from aikit.chunk import chunk_fixed, chunk_recursive, carica_documenti
-
-Oggi (Modulo 2 · Lezione 12) servono per il Lab 2: si ri-chunka con una configurazione diversa,
-si re-indicizza `lumen_chunks` (`aikit.vectorstore.crea_collection`, che
-CANCELLA e ricrea) e si confronta la risposta finale sulle stesse query.
+    from aikit.chunk import chunk_fixed, chunk_recursive
 """
 from pathlib import Path
 
