@@ -11,7 +11,7 @@ Progetto finale del corso AI Engineering (Boolean). Il piano di lavoro usato dur
 > - Avvio: `pip install -r requirements.txt`, `OPENAI_API_KEY` nel `.env`, `python scripts/costruisci_db.py` e `python scripts/indicizza_documenti.py`, poi `python scripts/chat.py --sessione demo --gara pulizie-villoresi` oppure `uvicorn api:app --app-dir scripts` ([Setup](#setup)).
 > - Griglia, 17 domande × 3 ripetizioni: tool 15,0/17, fonte 10,0/15, risposta 11,0/16.
 > - Set di verifica, 8 domande nuove lanciate una volta: tool 8,0/8, fonte 5,0/8, risposta 7,0/8 secondo il controllo automatico (6/8 a una rilettura delle risposte).
-> - 216 test `pytest` senza rete, eseguiti dalla CI a ogni push.
+> - 217 test `pytest` senza rete, eseguiti dalla CI a ogni push.
 
 **Indice:** [Il problema](#il-problema-e-cosa-fa-il-copilota) · [Demo](#demo) · [Architettura](#architettura) · [Tecnologie](#tecnologie-del-corso) · [Qualità e valutazione](#qualità-e-valutazione) · [Sicurezza](#sicurezza) · [Sviluppi futuri](#sviluppi-futuri) · [Setup](#setup) · [Test, CI e costi](#test-ci-e-costi) · [Dati e licenze](#dati-e-licenze) · [Struttura del repo](#struttura-del-repo)
 

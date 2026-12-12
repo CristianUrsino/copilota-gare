@@ -13,6 +13,7 @@ condivisa con scripts/chat.py.
 import re
 import shutil
 import sys
+import threading
 import unicodedata
 from pathlib import Path
 
@@ -30,8 +31,8 @@ import estrai_scheda  # noqa: E402
 import indicizza_documenti  # noqa: E402
 import notion_scadenze  # noqa: E402
 import scheda_decisione  # noqa: E402
-from agents import SQLiteSession  # noqa: E402
-from openai import OpenAI  # noqa: E402
+from agents import OpenAIResponsesModel, SQLiteSession  # noqa: E402
+from openai import AsyncOpenAI, OpenAI  # noqa: E402
 
 load_dotenv(RADICE / ".env")
 
@@ -138,6 +139,18 @@ class Messaggio(BaseModel):
     messaggio: str = Field(min_length=1, max_length=4000)
 
 
+_del_thread = threading.local()
+
+
+def modello_del_thread() -> OpenAIResponsesModel:
+    """Il modello della chat con un client OpenAI per thread. FastAPI esegue ogni richiesta in un thread e
+    Runner.run_sync usa l'event loop di quel thread: con il client unico dell'SDK una richiesta può
+    riusare una connessione legata al loop di un altro thread e restare bloccata."""
+    if not hasattr(_del_thread, "client"):
+        _del_thread.client = AsyncOpenAI()
+    return OpenAIResponsesModel(chat.MODELLO, _del_thread.client)
+
+
 def notion_configurato() -> bool:
     try:
         return notion_scadenze.configurazione() is not None
@@ -152,6 +165,7 @@ def conversa(richiesta: Messaggio) -> dict:
         scheda_della_gara(richiesta.gara)  # 404 se la gara o la scheda mancano
     # Le scadenze si creano solo dalla CLI: qui l'agente sa solo dire se Notion non è configurato.
     agente, scheda_gara = chat.crea_agente(richiesta.gara, notion=None if notion_configurato() else False)
+    agente.model = modello_del_thread()
     sessione = SQLiteSession(richiesta.sessione, chat.FILE_SESSIONI)
     turno = chat.esegui_turno(agente, richiesta.gara, scheda_gara, richiesta.messaggio, sessione)
     costi_sessioni[richiesta.sessione] = costi_sessioni.get(richiesta.sessione, 0.0) + turno.costo

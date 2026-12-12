@@ -1,5 +1,9 @@
 """Test di scripts/api.py con TestClient: OpenAI, Chroma e agente finti, gare in una cartella temporanea."""
 import json
+import threading
+import time
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -135,6 +139,62 @@ def test_chat_senza_token_dice_che_notion_non_e_configurato(client: TestClient, 
 ])
 def test_chat_richieste_rifiutate(client: TestClient, corpo: dict, codice: int) -> None:
     assert client.post("/chat", json=corpo).status_code == codice
+
+
+class OpenAILento(BaseHTTPRequestHandler):
+    """Un finto server OpenAI in locale: risponde "ok" dopo mezzo secondo e tiene aperta la connessione."""
+
+    protocol_version = "HTTP/1.1"
+
+    def do_POST(self) -> None:
+        self.rfile.read(int(self.headers["Content-Length"]))
+        time.sleep(0.5)
+        corpo = json.dumps({
+            "id": "resp_1", "object": "response", "created_at": 0, "model": chat.MODELLO, "status": "completed",
+            "parallel_tool_calls": True, "tool_choice": "auto", "tools": [],
+            "output": [{"id": "msg_1", "type": "message", "role": "assistant", "status": "completed",
+                        "content": [{"type": "output_text", "text": "ok", "annotations": []}]}],
+            "usage": {"input_tokens": 1, "output_tokens": 1, "total_tokens": 2,
+                      "input_tokens_details": {"cached_tokens": 0}, "output_tokens_details": {"reasoning_tokens": 0}},
+        }).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(corpo)))
+        self.end_headers()
+        self.wfile.write(corpo)
+
+    def log_message(self, *_) -> None:
+        pass
+
+
+@pytest.fixture
+def openai_lento(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    server = ThreadingHTTPServer(("127.0.0.1", 0), OpenAILento)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("OPENAI_BASE_URL", f"http://127.0.0.1:{server.server_port}/v1")
+    monkeypatch.setenv("OPENAI_AGENTS_DISABLE_TRACING", "1")
+    yield
+    server.shutdown()
+
+
+def test_chat_contemporanee(client: TestClient, openai_lento: None) -> None:
+    """Con l'SDK vero: le richieste girano in thread (ed event loop) diversi e non devono dividersi le connessioni."""
+    risposte = {}
+
+    def invia(sessione: str) -> None:
+        risposte[sessione] = client.post("/chat", json={"sessione": sessione, "messaggio": "ciao"}).json()["risposta"]
+
+    def insieme(*sessioni: str) -> None:
+        fili = [threading.Thread(target=invia, args=(s,), daemon=True) for s in sessioni]
+        for filo in fili:
+            filo.start()
+        scadenza = time.monotonic() + 15
+        for filo in fili:
+            filo.join(max(0, scadenza - time.monotonic()))
+
+    insieme("prima")  # lascia una connessione aperta, che le due successive potrebbero riusare
+    insieme("a", "b")
+    assert risposte == {"prima": "ok", "a": "ok", "b": "ok"}
 
 
 # --- Caricamento di una gara ---
